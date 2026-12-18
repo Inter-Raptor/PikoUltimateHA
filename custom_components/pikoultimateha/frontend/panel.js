@@ -1,6 +1,6 @@
-import {translator} from './i18n.js?v=090'
-import {yamlEditor} from './editor.js?v=090'
-import './pikoultimateha.js?v=090'
+import {translator} from './i18n.js?v=091'
+import {yamlEditor} from './editor.js?v=091'
+import './pikoultimateha.js?v=091'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -95,10 +95,49 @@ class Panel extends HTMLElement {
     });
     this.q = id => this.shadowRoot.getElementById(id)
   }
+  t(k){return translator(this.data?.settings.language??this.card?.trLang)(k)}
+  localize(){
+    const root=this.shadowRoot
+    this.lex?.disconnect()
+    const translate=n=>{
+      if(!n.parentElement||n.parentElement.closest('style,code,pre,textarea,#results button,#selected strong,#selected small,#language,#weather option[value]:not([value=""]),#life9,#preview,.entry>div:not(.row),.entry>h3,.entry>small,.result,#available'))return
+      const k=n.data.trim()
+      if(k&&k.length<500){
+        const label=this.t(k)
+        if(label!==k)n.data=n.data.replace(k,label)
+      }
+    }
+    const walk=n=>{
+      if(n.nodeType===3)return translate(n)
+      if(!n.querySelectorAll)return
+      const nodes=document.createTreeWalker(n,NodeFilter.SHOW_TEXT)
+      while(nodes.nextNode())translate(nodes.currentNode)
+      for(const el of [n,...n.querySelectorAll('[placeholder],[aria-label],[title]')]){
+        for(const a of ['placeholder','aria-label','title']){
+          const k=el.getAttribute?.(a)
+          if(k&&this.t(k)!==k)el.setAttribute(a,this.t(k))
+        }
+      }
+    }
+    const lang=this.data?.settings.language??this.card?.trLang
+    const a=root.querySelector('header a'),hint=root.querySelector('section>.hint')
+    if(a)a.textContent=this.t(this.localName==='puiko-reglages'?'Voir le jeu':'Réglages')
+    if(hint)hint.textContent=this.t('Aperçu en direct · les boutons agissent sur ton animal.')
+    if(this.q('stopTest'))this.q('stopTest').textContent=this.t('■ Arrêter le test · aucun point ajouté')
+    if(!lang||lang==='fr')return
+    walk(root)
+    this.lex=new MutationObserver(records=>{
+      this.lex.disconnect()
+      for(const r of records)for(const n of r.addedNodes)if(n.isConnected)walk(n)
+      this.lex.observe(root,{childList:true,subtree:true})
+    })
+    this.lex.observe(root,{childList:true,subtree:true})
+  }
   set hass(h) {
     this.h = h
     if (!this.card) this.start()
     if (!this.testing) this.card.hass = h
+    if(!this.data&&this.prevLang!==this.card.trLang){this.prevLang=this.card.trLang;this.localize()}
     if(this.q('life9'))this.life9()
     if (this.q('reading')) this.reading()
   }
@@ -154,13 +193,14 @@ class Panel extends HTMLElement {
     if(innerWidth<=800)this.card.scrollIntoView({block:'center',behavior:'smooth'})
   }
   navigate(tab) {
-    if (this.dirty && !confirm('Quitter sans enregistrer les changements ?')) return
+    if (this.dirty && !confirm(this.t('Quitter sans enregistrer les changements ?'))) return
     this.stopTest()
     this.dirty = false
     for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).setAttribute('aria-pressed', k === tab)
     const T=translator(this.data.settings.language)
     for(const [k,v] of Object.entries({home:'Animal',rules:'Réactions',alerts:'Alertes',links:'Ma carte'}))this.q(k).textContent=T(v)
     this[tab]()
+    this.localize()
     this.q('body').oninput = e => {
       if (!['search','testText','testTime'].includes(e.target.id)) this.dirty = true
     }
@@ -197,6 +237,8 @@ class Panel extends HTMLElement {
  <h3>Croissance</h3><div id=life9 class=notice></div>
  <label><input id=growth type=checkbox> Grandir sur 10 ans</label>
  <label id=fixedLabel>Âge fixe en jours (−1 pour figer l’âge actuel)<input id=fixed_age type=number min=-1 max=3650></label>
+ <label>Collection<select id=unlock_all><option value=no>Déblocage progressif</option><option value=yes>Tout débloquer</option></select></label>
+ <p class=hint>Les deux modes conservent chacun leur tenue. Les cadeaux continuent de s’accumuler en mode libre.</p>
  <label>Rythme des cadeaux<select id=gift_speed><option value=1>Classique</option><option value=10>Sur 10 ans</option></select></label>
  <label><input id=auto type=checkbox> Soins autonomes</label><p class=hint>Sous 35 %, Puiko remonte tout seul à 65 %. Aucun besoin de jouer.</p>
  <label><input id=show type=checkbox> Afficher les cinq boutons et les jauges</label>
@@ -235,21 +277,16 @@ class Panel extends HTMLElement {
       for (const k of ['nap', 'heat']) d[k] = q(k).valueAsNumber
       for (const k of Object.keys(needs))
         for (const f of ['rates', 'gains']) d[f][k] = q(f + k).valueAsNumber
-      Object.assign(d,{language:q('language').value,growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('gift_speed').value})
+      Object.assign(d,{language:q('language').value,unlock_all:q('unlock_all').value==='yes',growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('gift_speed').value})
       return d
     }
     q('language').value=c.language||'fr'
-    q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1;q('gift_speed').value=c.gift_speed||1
+    q('unlock_all').value=c.unlock_all?'yes':'no';q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1;q('gift_speed').value=c.gift_speed||1
     q('growth').onchange=()=>q('fixedLabel').hidden=q('growth').checked
     q('growth').onchange();this.life9()
     q('apply').onclick=()=>{const d=animalDraft();if(d)this.save(d,'home')}
     this.addBtn(q('body'),'Modifier en YAML',()=>{const cfg=animalDraft();if(cfg)yamlEditor(this,'animal',0,{cfg,form:o=>{this.home({...c,...o});this.dirty=true}})})
-    const translate=translator(c.language)
-    const nodes=document.createTreeWalker(q('body'),NodeFilter.SHOW_TEXT)
-    while(nodes.nextNode()){
-      const n=nodes.currentNode,k=n.data.trim()
-      if(k&&!n.parentElement.closest('#weather,#language,#life9'))n.data=n.data.replace(k,translate(k))
-    }
+
   }
   yamlTab(){
     const body=this.q('body')
@@ -257,7 +294,7 @@ class Panel extends HTMLElement {
     this.q('allYaml').onclick=()=>yamlEditor(this,'full')
     for(const [scope,title] of Object.entries({animal:'Animal',reactions:'Réactions',alerts:'Alertes',dashboard:'Cases'}))this.addBtn(this.q('scopes'),title,()=>yamlEditor(this,scope))
     if(!this.data.history?.length)this.q('backups').textContent='Les dix dernières versions apparaîtront ici après enregistrement.'
-    this.data.history?.forEach((at,history)=>this.addBtn(this.q('backups'),'Consulter · '+new Date(at*1000).toLocaleString('fr-FR'),()=>yamlEditor(this,'full',0,{history})))
+    this.data.history?.forEach((at,history)=>this.addBtn(this.q('backups'),this.t('Consulter ·')+' '+new Date(at*1000).toLocaleString(this.data.settings.language),()=>yamlEditor(this,'full',0,{history})))
   }
   addBtn(el,label,fn){
     const b=document.createElement('button');b.textContent=label;b.onclick=fn;el.append(b);return b
@@ -274,13 +311,13 @@ class Panel extends HTMLElement {
       q('tiles').replaceChildren()
       for(let i=0;i<+q('slots').value;i++){
         const el=document.createElement('div'),o=d.elements[i]
-        el.className='entry';el.textContent=(i+1)+' · '+(o?.name||o?.entity||'Vide')
+        el.className='entry';el.textContent=(i+1)+' · '+(o?.name||o?.entity||this.t('Vide'))
         const row=document.createElement('div');row.className='row';el.append(row)
         const edit=(obj=o)=>{this.tileForm(i,obj,draft());this.dirty=true}
         this.addBtn(row,'Configurer',()=>edit())
         if(o){
           this.addBtn(row,'YAML',()=>yamlEditor(this,'element',i,{cfg:draft(),form:edit}))
-          this.addBtn(row,'Vider',()=>{if(confirm('Vider cette case ?')){let a=structuredClone(draft());a.dashboard.elements[i]={type:'empty'};this.save(a,'links')}})
+          this.addBtn(row,'Vider',()=>{if(confirm(this.t('Vider cette case ?'))){let a=structuredClone(draft());a.dashboard.elements[i]={type:'empty'};this.save(a,'links')}})
         }
         q('tiles').append(el)
       }
@@ -289,7 +326,7 @@ class Panel extends HTMLElement {
   }
   tileForm(i,o,c){
     const q=this.q
-    q('body').innerHTML='<h2>Case '+(i+1)+'</h2><div id=fields></div><datalist id=available></datalist><div class=row id=buttons></div>'
+    q('body').innerHTML='<h2>'+this.t('Case')+' '+(i+1)+'</h2><div id=fields></div><datalist id=available></datalist><div class=row id=buttons></div>'
     for(const key of Object.keys(this.h.states))q('available').append(new Option(key,key))
     const actions={'none':'Rien','toggle':'Inverser','more-info':'Plus d’informations','navigate':'Naviguer','press':'Appuyer','run':'Scène ou script'}
     const fields={name:['Titre',''],type:['Affichage','value',{value:'Valeur',gauge:'Jauge',bar:'Barre',toggle:'Interrupteur',button:'Poussoir',empty:'Vide'}],entity:['Entité affichée',''],icon:['Icône','mdi:flash'],min:['Minimum',0],max:['Maximum',100],state_entity:['Retour d’état (sinon entité affichée)',''],active_state:['État actif','on'],tap:['Appui court','none',actions],hold:['Appui long','none',actions],target:['Cible des actions (sinon entité affichée)',''],path:['Chemin local pour naviguer',''],confirm:['Demander confirmation',false]}
@@ -309,7 +346,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=090</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.0 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=091</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.1 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }
@@ -333,6 +370,7 @@ class Panel extends HTMLElement {
     `<h2>Réactions</h2><p class=hint>Choisis un besoin, puis l’animation que déclenchera ton appareil.</p>
     <div class=row><button id=add class=gold>+ Ajouter une réaction</button></div><div id=list></div>`
     if(alerts){
+      q('testText').value=this.t('Le four est prêt !')
       q('defaultTime').value=c.message_seconds
       q('saveTime').onclick=()=>{if(q('defaultTime').reportValidity()&&q('defaultTime').value)this.save({...c,message_seconds:q('defaultTime').valueAsNumber},tab)}
       q('testMsg').onclick=async()=>{
@@ -363,7 +401,7 @@ class Panel extends HTMLElement {
       const el = document.createElement('div');
       el.className = 'entry'
       el.innerHTML = '<h3></h3><div></div><small></small><div class=row><button>Modifier</button><button></button><button>Supprimer</button></div>'
-      el.querySelector('h3').textContent = (alerts?(r.icon||'💬'):groups[category(r.action)][0]+' ·') + ' ' + (r.choices?.length>1?'Au hasard · '+r.choices.map(k=>actions[k][0]).join(' / '):actions[r.action][0]) + (r.enabled ? '' : ' · en pause')
+      el.querySelector('h3').textContent = (alerts?(r.icon||'💬'):this.t(groups[category(r.action)][0])+' ·') + ' ' + (r.choices?.length>1?this.t('Au hasard ·')+' '+r.choices.map(k=>this.t(actions[k][0])).join(' / '):this.t(actions[r.action][0])) + (r.enabled ? '' : ' · '+this.t('en pause'))
       el.querySelector('div').textContent = r.message
       if(r.label)el.querySelector('h3').textContent=r.label+' · '+el.querySelector('h3').textContent
       const rank=indices.indexOf(i)
@@ -388,13 +426,13 @@ class Panel extends HTMLElement {
       summary.style.whiteSpace='pre-line'
       summary.textContent=r.groups.map(group=>group.map(id=>{
         const f=r.conditions?.[id]||r
-        return id+' '+({gt:'>',lt:'<',eq:'=',range:'entre'})[f.op]+' '+f.target+(f.op==='range'?' et '+f.upper:'')
-      }).join(' ET ')).join('\nOU ')+'\n'+({
-        hold: 'En continu',
+        return id+' '+({gt:'>',lt:'<',eq:'=',range:this.t('entre')})[f.op]+' '+f.target+(f.op==='range'?' '+this.t('et')+' '+f.upper:'')
+      }).join(' '+this.t('ET')+' ')).join('\n'+this.t('OU')+' ')+'\n'+({
+        hold: this.t('En continu'),
         once: r.seconds + ' s',
-        repeat: r.seconds + ' s toutes les ' + r.repeat + ' min'
+        repeat: r.seconds + ' s '+this.t('toutes les')+' ' + r.repeat + ' min'
       })[r.mode]
-      if(r.need)summary.textContent+=' · '+needs[r.need]+' '+(r.amount>0?'+':'')+r.amount+({instant:' pts',minute:' pts/min',hour:' pts/h'})[r.gain_mode]
+      if(r.need)summary.textContent+=' · '+this.t(needs[r.need])+' '+(r.amount>0?'+':'')+r.amount+({instant:' pts',minute:' pts/min',hour:' pts/h'})[r.gain_mode]
       const [edit, pause, remove] = el.querySelectorAll('button')
       edit.onclick = () => this.edit(i);
       pause.textContent = r.enabled ? 'Suspendre' : 'Activer'
@@ -404,7 +442,7 @@ class Panel extends HTMLElement {
         this.save(d, this.isAlert?'alerts':'rules')
       }
       remove.onclick = () => {
-        if (confirm('Supprimer « '+(r.label||r.message)+' » ?')) {
+        if (confirm(this.t('Supprimer «')+' '+(r.label||r.message)+' » ?')) {
           let d = structuredClone(c);
           d.rules.splice(i, 1);
           this.save(d, this.isAlert?'alerts':'rules')
@@ -426,7 +464,7 @@ class Panel extends HTMLElement {
       c = this.data.settings,
       r = draft||c.rules[i]
     this.sources = r ? [...r.sources] : []
-    q('body').innerHTML = `<button id=returnList>‹ Mes ${this.isAlert?'alertes':'réactions'} (${c.rules.filter(x=>(x.action==='info')===this.isAlert).length})</button>
+    q('body').innerHTML = `<button id=returnList>${this.t(this.isAlert?'‹ Mes alertes':'‹ Mes réactions')} (${c.rules.filter(x=>(x.action==='info')===this.isAlert).length})</button>
  <h2>${this.isAlert?'Alerte':'Réaction'}</h2><input placeholder="Nom facultatif de la règle" maxlength=60 id=ruleName><div id=animFields><label>Catégorie<select id=category></select></label><label>Animation<select id=action></select></label><div id=gallery></div></div>
  <div class=row><button class=gold id=try>▶ ${this.isAlert?'Tester l’alerte':'Tester l’animation'}</button></div><div class=hint>9 secondes ici seulement · sans modifier les jauges</div><label id=collection>Bibliothèque · 128 icônes<select id=family></select></label>
  <div id=icons class=icons></div><label>Capteurs et appareils</label>
@@ -509,7 +547,7 @@ class Panel extends HTMLElement {
         alarm = ['fire', 'leak'].includes(a)
       fill({
         action: a,
-        message,
+        message:this.t(message),
         need,
         op,
         target,
@@ -538,7 +576,7 @@ class Panel extends HTMLElement {
     const joins=this.joins={}
     for(const group of r?.groups||[])group.forEach((id,j)=>joins[id]=j?'and':'or')
     const conditions=this.conditions=structuredClone(r?.conditions||{})
-    q('ruleName').value=(copy?'Copie · ':'')+(r?.label||'')
+    q('ruleName').value=(copy?this.t('Copie ·')+' ':'')+(r?.label||'')
     q('returnList').onclick=()=>q('back').click()
     let previewIndex=0
     q('try').onclick=()=>this.test({action:[...picked][previewIndex++ % picked.size],message:q('message').value,icon:alerts?this.icon:'',sources:this.sources,conditions,groups:buckets(this.sources,joins)})
@@ -618,9 +656,9 @@ class Panel extends HTMLElement {
           let active=picked.has(b.dataset.key)
           b.setAttribute('aria-pressed',String(active))
           b.classList.toggle('gold',active)
-          b.lastChild.textContent=(active?'✓ ':'')+actions[b.dataset.key][0]
+          b.lastChild.textContent=(active?'✓ ':'')+this.t(actions[b.dataset.key][0])
         }
-        q('selection').textContent=(picked.size>1?'Au hasard · ':'Sélection · ')+[...picked].map(k=>actions[k][0]).join(' / ')
+        q('selection').textContent=(picked.size>1?this.t('Au hasard ·')+' ':this.t('Sélection ·')+' ')+[...picked].map(k=>this.t(actions[k][0])).join(' / ')
       }
       for(const k of groups[cat].slice(1)){
         const b=document.createElement('button')
@@ -641,7 +679,7 @@ class Panel extends HTMLElement {
           if(picked.has(k))picked.delete(k);else picked.add(k)
           q('action').value=picked.has(old)?old:[...picked][0]
           const msg=q('message'),general={food:'Bon appétit !',water:'Pause boisson',wash:'Pause bien-être',rest:'Au repos',play:'Un peu de détente',other:'À la maison'}[cat]
-          if(msg.value===actions[old][1]||msg.value===general)msg.value=picked.size>1?general:actions[q('action').value][1]
+          if(msg.value===this.t(actions[old][1])||msg.value===this.t(general))msg.value=this.t(picked.size>1?general:actions[q('action').value][1])
           this.dirty=true;refresh();ui()
         }
       }
@@ -709,9 +747,9 @@ class Panel extends HTMLElement {
     const first=this.h.states[groups[found]?.[0]]||v[0]
     q('selected').querySelectorAll('.status').forEach((el,i)=>{
       const state=v[i]
-      el.textContent=(state?state.state+' '+(state.attributes.unit_of_measurement||''):'Indisponible')+' · '+(hits[i]?'Condition remplie':'Inactive')
+      el.textContent=(state?state.state+' '+(state.attributes.unit_of_measurement||''):'Indisponible')+' · '+(hits[i]?this.t('Condition remplie'):this.t('Inactive'))
     })
-    q('reading').textContent=v.length?groups.map((g,i)=>'Groupe '+(i+1)+' · '+(g.every(k=>hits[this.sources.indexOf(k)])?'validé':'inactif')).join('  /  '):'Ajoute une ou plusieurs sources, chacune avec sa condition.'
+    q('reading').textContent=v.length?groups.map((g,i)=>this.t('Groupe')+' '+(i+1)+' · '+(g.every(k=>hits[this.sources.indexOf(k)])?this.t('validé'):this.t('inactif'))).join('  /  '):'Ajoute une ou plusieurs sources, chacune avec sa condition.'
     q('preview').textContent = (q('action').value === 'info' ? this.icon + ' ' : '') + q('message').value.replaceAll('{valeur}', first?.state ?? '…').replaceAll('{unité}', first?.attributes.unit_of_measurement || '')
   }
 }

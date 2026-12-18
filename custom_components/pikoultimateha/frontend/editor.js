@@ -30,7 +30,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
  <div role=status class=result></div><div class=row><button id=cancel>Fermer</button><button id=form>Vers le formulaire</button><button class=gold disabled id=commit>Enregistrer</button></div>`
  modal.className='yam'
  const q=s=>modal.querySelector(s),t=q('textarea'),status=q('.result'),mode=q('#strategy')
- q('h2').textContent='YAML · '+scopeName[scope]
+ q('h2').textContent='YAML · '+panel.t(scopeName[scope])
  const list=['alerts','reactions'].includes(scope)
  const single=scope==='rule'||scope==='element'
  const alert=scope==='alerts'||opt.alert
@@ -41,7 +41,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
  if(list)mode.add(new Option('Fusionner par identifiant','merge'))
  if(opt.partial){mode.value='merge';mode.options[0].disabled=true}
  mode.hidden=mode.length===1
- const show=(s,bad=false)=>{status.textContent=s;status.classList.toggle('bad',bad)}
+ const show=(s,bad=false)=>{status.textContent=panel.t(s);status.classList.toggle('bad',bad)}
  let base='',dirty=false,checked=null,epoch=0
  function invalidate(){checked=null;epoch++;q('#commit').disabled=true;show('')}
  function sync(){q('.paint').scrollTop=q('.nums').scrollTop=t.scrollTop;q('.paint').scrollLeft=t.scrollLeft}
@@ -53,7 +53,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
    sync()
  }
  const close=()=>{modal.close();modal.remove()}
- q('#cancel').onclick=()=>{if(!dirty||confirm('Abandonner ce brouillon YAML ?'))close()}
+ q('#cancel').onclick=()=>{if(!dirty||confirm(panel.t('Abandonner ce brouillon YAML ?')))close()}
  modal.oncancel=e=>{e.preventDefault();q('#cancel').click()}
  modal.showModal();t.readOnly=true
  try{
@@ -115,8 +115,8 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
      const old=oldRules.find(x=>x.id===r.id)
      if(old)summary.push(...differences(old,r,r.label||r.message))
    }
-   summary.push(c.name+' · '+c.animal+' · '+c.dashboard.elements.length+' case(s) · '+c.dashboard.layout)
-   if(missing.length)summary.push('Entités absentes de cet écran · '+missing.join(', '))
+   summary.push(c.name+' · '+c.animal+' · '+c.dashboard.elements.length+' '+panel.t('Cases')+' · '+c.dashboard.layout)
+   if(missing.length)summary.push(panel.t('Entités absentes de cet écran ·')+' '+missing.join(', '))
    checked={c,obj};q('#commit').disabled=false;show(summary.join('\n'));return checked
   }catch(e){if(ticket===epoch)show(e.message||String(e),true)}
  }
@@ -124,7 +124,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
  q('#form').onclick=async()=>{const data=await check();if(data){close();opt.form(data.obj)}}
  q('#commit').onclick=async()=>{
   if(!checked||rev!==panel.data.revision)return show('Recharge les réglages avant de continuer.',true)
-  if(!confirm('Appliquer les modifications vérifiées ? La configuration précédente sera conservée.'))return
+  if(!confirm(panel.t('Appliquer les modifications vérifiées ? La configuration précédente sera conservée.')))return
   const c=checked.c; q('#commit').disabled=true
   await panel.save(c,tab)
   if(panel.data.revision!==rev)close()

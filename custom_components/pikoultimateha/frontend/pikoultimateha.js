@@ -1,4 +1,4 @@
-import {translator} from './i18n.js?v=090'
+import {translator} from './i18n.js?v=091'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -115,7 +115,7 @@ class Ultimate extends HTMLElement {
               action: key
             })
           } catch (e) {
-            this.q('output').textContent = e.message || 'Soin indisponible'
+            this.q('output').textContent = e.message || this.tr('Soin indisponible')
           } finally {
             this.pending = false
           }
@@ -126,7 +126,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=090')).closet(this)
+          this.closet??=(await import('./closet.js?v=091')).closet(this)
           this.closet.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
@@ -140,7 +140,7 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=090', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=091', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
@@ -156,14 +156,15 @@ class Ultimate extends HTMLElement {
     this.h = h;
     if (!this.cfg) return
     const state = this.cfg.entity ? h.states[this.cfg.entity] : h.states['sensor.puiko_ultimat'] || Object.values(h.states).find(x => x.attributes?.puiko_version)
+    this.trLang=state?.attributes?.language;this.tr=translator(this.trLang)
     const layout=state?.attributes?.dashboard
     this.latestBoard=layout
     if(layout&&layout.layout!=="off"){
       if(this.boardFn)this.boardFn(this,layout,h)
-      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=090').then(({board})=>{
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=091').then(({board})=>{
         this.boardFn=board
         if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
-      }).catch(()=>{this.loadingBoard=null;this.q("output").textContent="Cases indisponibles"})
+      }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})
     }else if(this.deck){
       this.deck.remove();this.deck=null;this.boardKey=null
       for(const k of ["display","gridTemplateColumns","gap"])this.style[k]=""
@@ -175,7 +176,7 @@ class Ultimate extends HTMLElement {
     const previous=this.wardrobe
     this.wardrobe=attrs.wardrobe
     this.updateCloset()
-    if(previous?.opened!==this.wardrobe?.opened)this.closet?.refresh()
+    if(previous?.unlock_all!==this.wardrobe?.unlock_all||previous?.opened!==this.wardrobe?.opened)this.closet?.refresh()
     this.q('header button').textContent=T('Journal')
     this.q('aside h3').textContent=T('Journal')
     this.q('aside button').textContent=T('Fermer')
@@ -236,14 +237,14 @@ class Ultimate extends HTMLElement {
     q('footer span').textContent = title
     q('footer small').textContent = a.forecast_type ? T('Aujourd’hui') : !a.weather_set && a.levels ? (a.autonomous ? T('Autonome') : T('Manuel')) : ''
     const bad = !state || ['unknown', 'unavailable'].includes(state.state)
-    q('output').textContent = bad ? 'Vérifie le capteur Puiko Ultimat' : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? 'Forte chaleur · Pense à boire !' : a.missing?.length ? 'Capteur indisponible · Voir journal' : ''
+    q('output').textContent = bad ? this.tr('Vérifie le capteur Puiko Ultimat') : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? this.tr('Forte chaleur · Pense à boire !') : a.missing?.length ? this.tr('Capteur indisponible · Voir journal') : ''
     q('output').className = ex?.priority >= 5 ? 'danger' : ''
     this.act = animation?.action || (hot ? 'heat' : cur === 'sunny' ? 'sun' : '')
     const info = ex?.action === 'info'
     if (info) q('output').textContent = (ex.icon || '💬') + '  ' + ex.text
     q('b').textContent = info || ['coffee','heat','wash','sun','food','play','water'].includes(this.act) ? '' : animation?.icon || icons[this.act] || ''
     if (!info && ((!ex && hot && !bad) || (['coffee','heat','wash'].includes(this.act) && ex?.priority < 5 && ['Pause café','Sous la douche','Il fait chaud','Il fait chaud au salon'].includes(ex.text)))) q('output').textContent=''
-    const frameKey = [this.pet,this.wardrobe?.stage,...(this.wardrobe?.wear||[]), this.act, animation?.at].join(':')
+    const frameKey = [this.pet,this.wardrobe?.stage,this.wardrobe?.plants?.join(","),...(this.wardrobe?.wear||[]), this.act, animation?.at].join(':')
     if (this.frameKey !== frameKey) {
       this.frameKey = frameKey;
       this.send()
@@ -258,7 +259,7 @@ class Ultimate extends HTMLElement {
     if (a.levels) line(this.stats.map(([k, _, label]) => T(label) + ' ' + a.levels[k] + ' %').join(' · '))
     for (let e of events) line(T('En cours')+' · ' + e.text)
     for (let s of a.missing || []) line(T('Indisponible')+' · ' + s)
-    for (let e of a.journal || []) line(new Date(e.at * 1000).toLocaleTimeString('fr-FR') + ' · ' + e.text)
+    for (let e of a.journal || []) line(new Date(e.at * 1000).toLocaleTimeString(this.trLang) + ' · ' + e.text)
     if (!list.children.length) line(T('Aucun événement'))
   }
 }

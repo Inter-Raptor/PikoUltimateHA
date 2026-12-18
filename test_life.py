@@ -27,7 +27,7 @@ class Life(unittest.TestCase):
    with self.assertRaises(ValueError):change(p,3650*DAY,s,i,j,'store')
   self.assertEqual(state(p,3650*DAY)['pending'],0)
   p=Pet(p.cfg,4000*DAY,p.d)
-  self.assertEqual(state(p,4000*DAY)['wear'],[20]*5+[8])
+  self.assertEqual(state(p,4000*DAY)['wear'],[20]*5+[8,20,12,20])
  def test_level(self):
   p=Pet(normalize({}),0)
   for k in ['wash','wash','play','food']:p.care(k,1)
@@ -40,4 +40,32 @@ class Life(unittest.TestCase):
  def test_yaml(self):
   cfg=normalize(dict(language='es',fixed_age=144,growth=False,gift_speed=10))
   self.assertEqual(parse(dump(cfg,'full',0),'full',False),cfg)
+ def test_free(self):
+  p=Pet(normalize({}),0)
+  change(p,0,5,1,0,'put')
+  p.cfg["unlock_all"]=True
+  for s,n in enumerate([20]*5+[8,20,12,20]):
+   for i in range(n+1):change(p,0,s,i,1,'wear')
+   with self.assertRaises(ValueError):change(p,0,s,n+1,1,'wear')
+  p=Pet(p.cfg,31*DAY,p.d)
+  self.assertEqual(state(p,31*DAY)["pending"],0)
+  self.assertEqual(state(p,31*DAY)["plants"][-1],30)
+  p.cfg["unlock_all"]=False
+  x=state(p,31*DAY)
+  self.assertEqual(x["wear"],[0]*5+[1,1,1,0])
+  self.assertEqual(x["opened"],1)
+  self.assertGreater(x["pending"],1)
+  with self.assertRaises(ValueError):change(p,31*DAY,5,8,1,'wear')
+  p.cfg["unlock_all"]=True
+  self.assertEqual(state(p,31*DAY)["wear"],[20]*5+[8,20,12,20])
+  self.assertEqual(parse(dump(p.cfg,'full',0),'full',False),p.cfg)
+ def test_090(self):
+  from standalone.progression import PREVIOUS
+  p=Pet(normalize({}),0)
+  v=p.d["life"];v.pop("claimed");v.pop("plants")
+  v.update(opened=105,wear=[20]*5+[8])
+  x=state(p,365*DAY)
+  self.assertEqual(x["claimed"],list(map(list,PREVIOUS)))
+  self.assertEqual(x["pending"],49)
+  self.assertEqual(x["wear"],[20]*5+[8,1,1,0])
 if __name__=='__main__':unittest.main()

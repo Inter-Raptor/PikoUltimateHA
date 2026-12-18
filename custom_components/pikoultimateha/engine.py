@@ -112,11 +112,12 @@ def normalize(raw):
         or (weather and not weather.startswith("weather."))
     ):
         raise ValueError("Vérifie le prénom, l’animal et la météo.")
-    if type(raw.get("growth",True))!=bool or raw.get("gift_speed",1) not in (1,10) or type(raw.get("gift_speed",1))!=int:
+    if type(raw.get("unlock_all",False))!=bool or type(raw.get("growth",True))!=bool or raw.get("gift_speed",1) not in (1,10) or type(raw.get("gift_speed",1))!=int:
         raise ValueError("Vérifie la croissance et la vitesse des cadeaux")
     if raw.get("language","fr") not in ("fr","en","es","de"): raise ValueError("Langue incorrecte")
     cfg = {
         "language":raw.get("language","fr"),
+        "unlock_all":raw.get("unlock_all",False),
         "growth":raw.get("growth",True),
         "fixed_age":integer(raw.get("fixed_age",-1),-1,3650),
         "gift_speed":raw.get("gift_speed",1),
@@ -288,6 +289,18 @@ class Pet:
         del self.d["journal"][20:]
         self.dirty = True
 
+    def care_text(self,key):
+        return {
+            "food": ("Bon appétit !","Enjoy your meal!","¡Buen provecho!","Guten Appetit!"),
+            "water": ("Un peu d’eau !","Some water!","¡Un poco de agua!","Etwas Wasser!"),
+            "wash": ("Sous la douche","In the shower","En la ducha","Unter der Dusche"),
+            "play": ("On joue !","Let's play!","¡A jugar!","Spielen wir!"),
+            "wake": ("Réveil","Wake up","Despertar","Aufwachen"),
+            "sleep": ("Sieste","Nap","Siesta","Schlaf"),
+            "left": ("Sieste · encore","Nap · time left","Siesta · quedan","Schlaf · noch"),
+            "error": ("Réveille ton animal avant ce soin.","Wake your pet first.","Despierta primero a tu mascota.","Wecke zuerst dein Tier."),
+        }[key][("fr","en","es","de").index(self.cfg["language"])]
+
     def care(self, a, t):
         self.advance(t)
         if a == "rest":
@@ -295,18 +308,13 @@ class Pet:
             self.d["until"] = 0 if waking else t + 60 * self.cfg["nap"]
             self.manual = None
             if not waking: credit(self,a,t)
-            self.log(t, a, "Réveil" if waking else "Sieste")
+            self.log(t, a, self.care_text("wake" if waking else "sleep"))
             return
         if self.d["until"] > t:
-            raise ValueError("Réveille ton animal avant ce soin.")
+            raise ValueError(self.care_text("error"))
         credit(self,a,t)
         self.change(a, self.cfg["gains"][a])
-        text = {
-            "food": "Bon appétit !",
-            "water": "Un peu d’eau !",
-            "wash": "Sous la douche",
-            "play": "On joue !",
-        }[a]
+        text = self.care_text(a)
         self.manual = {"at": t, "action": a, "text": text, "priority": 3}
         self.log(t, a, text)
 
@@ -323,7 +331,7 @@ class Pet:
                     "at": self.d["until"] - self.cfg["nap"] * 60,
                     "action": "sleep",
                     "priority": 3,
-                    "text": f"Sieste · encore {math.ceil((self.d['until'] - t) / 60)} min",
+                    "text": f"{self.care_text('left')} {math.ceil((self.d['until'] - t) / 60)} min",
                 }
             )
         # Each lane has its own winner, in saved order.

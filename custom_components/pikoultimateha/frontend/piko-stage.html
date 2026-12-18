@@ -1108,6 +1108,11 @@ window.addEventListener('message',e=>{
    data.e=wardrobe.wear.slice(0,5)
    data.n=Math.min(364,7*wardrobe.stage)
    outfit=wardrobe.wear[5]||0
+   data.p=wardrobe.wear[6]??1
+   data.l=wardrobe.wear[7]??1
+   data.j=wardrobe.wear[8]||0
+   data.g=(wardrobe.plants||[]).map(x=>x.toString(36)).join('')
+   landscape(data.l-1)
    if(old!==data.e[2]&&data.e[2])flip=now()+2600
  }
  if([0,1,2].includes(pet))data.a=pet
@@ -1210,6 +1215,9 @@ for(let i=-1;i<=1;i++)ball(leg,yellow,s*.54+i*.178,.127,.71-.04*i*i,.098,.094,.1
 let arm=group(body,s*.71,1.24,.26);arms.push(arm);ball(arm,green,0,-.217,.1,.202,.39,.213).rotation.x=-.48
 }
 dinoBits.push(...head.children.slice(firstBit).filter(m=>!eyes.includes(m)))
+const chosenToy=document.createElement('span')
+chosenToy.style.cssText='position:absolute;z-index:5;left:63%;top:53%;font:9cqw system-ui;filter:drop-shadow(0 3px 2px #1235)'
+document.querySelector('header').append(chosenToy)
 let apple=group(S),toy=group(S),foam=[]
 ball(apple,0xf52c1a,0,0,0,.34);ball(apple,0x269538,.11,.34,0,.18,.08,.08).rotation.z=.5
 ball(toy,0xff5481,0,0,0,.38);ball(toy,0xffdd52,0,0,0,.391,.14,.391)
@@ -2085,6 +2093,11 @@ tail.rotation.y=(active[2]?-.87:-.63)+.23*sin(t*(pet?10:2.66))
 eyes.forEach(e=>e.scale.y=pet?.067:1);arms.forEach(m=>m.rotation.z=0)
 arms.forEach((m,i)=>m.rotation.x=play?-1.5:pet||eat?-1:-.21+.17*sin(t*3+i))
 if(eat)u=t%1.5;apple.visible=eat;apple.position.set(-.72,(1.6+.38*sin(u*5))*root.scale.y,1.39);apple.scale.setScalar(Math.max(.02,1-u*.61))
+chosenToy.hidden=!(play&&data.j)
+if(!chosenToy.hidden){
+ if(chosenToy.textContent!==toyIcon[data.j])chosenToy.textContent=toyIcon[data.j]
+ chosenToy.style.transform='translateY('+(-90*Math.abs(sin(u*5)))+'%) rotate('+(22*sin(u*5))+'deg)'
+}
 toy.scale.setScalar(1);toy.visible=play&&!data.j;toy.position.set(1.44,.52+Math.abs(sin(u*6))*2.2,1);toy.rotation.z=u*5
 foam.forEach((m,i)=>{m.visible=bath;if(bath)m.position.set(sin(i*7+u)*1.21,.3+(i*.44+u*2)%3.5,1.12+.32*cos(i))})
 life(t,extraActs.has(reaction)||['wash','coffee','heat','sun','play','food','water'].includes(reaction)||ms<untilHA&&!!reaction||screen3!=='home'||!!page10||!!game||a!==-1||asleep||down!==null||now()<flip,asleep);if(page10==='celebrate'){if(!$('#console').classList.contains('split'))root.scale.multiplyScalar(active[0]?.75:.9);arms[1].rotation.z=2.2+.22*sin(t*7);root.position.y+=.08*Math.abs(sin(t*3))}
@@ -2110,4 +2123,4 @@ if(reaction&&(ms<untilHA||['play','food'].includes(reaction))){
 }
 showerFrame(t);actProps(t);R.render(S,C)}
 requestAnimationFrame(frame)
-</script><style>main>*:not(header),header>*:not(#land,canvas){display:none!important}header canvas{pointer-events:none}body{pointer-events:none}</style></html>
+</script><style>main>*:not(header),header>*:not(#land,canvas,span){display:none!important}header canvas{pointer-events:none}body{pointer-events:none}</style></html>

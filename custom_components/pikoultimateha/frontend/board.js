@@ -47,14 +47,14 @@ export function board(card,d,h){
       const act=(e.detail&&at&&performance.now()-at>=550&&o.hold!=='none')?o.hold:o.tap
       at=0
       const id=o.target||o.entity
-      if(act==='none'||o.confirm&&!confirm('Confirmer · '+(o.name||id||o.path)+' ?'))return
+      if(act==='none'||o.confirm&&!confirm(card.tr('Confirmer ·')+' '+(o.name||id||o.path)+' ?'))return
       if(act==='more-info')return card.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}))
       if(act==='navigate'){history.pushState(null,'',o.path);window.dispatchEvent(new Event('location-changed'));return}
       const domain=id.split('.')[0]
-      if(!card.h.states[id]||['unknown','unavailable'].includes(card.h.states[id].state))return card.q('output').textContent='Cible indisponible'
+      if(!card.h.states[id]||['unknown','unavailable'].includes(card.h.states[id].state))return card.q('output').textContent=card.tr('Cible indisponible')
       b.disabled=true
       try{await card.h.callService(domain,act==='press'?'press':act==='run'?'turn_on':'toggle',{entity_id:id})}
-      catch{card.q('output').textContent='Commande refusée ou indisponible'}
+      catch{card.q('output').textContent=card.tr('Commande refusée ou indisponible')}
       finally{b.disabled=false}
     }
     b.update=states=>{
@@ -65,9 +65,9 @@ export function board(card,d,h){
       const stale=!!o.state_entity&&(!feedback||['unknown','unavailable'].includes(feedback.state))
       b.classList.toggle('on',!stale&&!missing&&feedback?.state===o.active_state)
       b.classList.toggle('missing',missing||stale)
-      title.textContent=o.name||s?.attributes.friendly_name||o.target||'Action'
-      val.textContent=missing||stale?'Indispo.':s?[s.state,s.attributes.unit_of_measurement].filter(Boolean).join(' '):''
-      if(o.type==='toggle'&&!missing&&!stale)val.textContent=feedback?.state===o.active_state?'Actif':'Inactif'
+      title.textContent=o.name||s?.attributes.friendly_name||o.target||card.tr('Action')
+      val.textContent=missing||stale?card.tr('Indispo.'):s?[s.state,s.attributes.unit_of_measurement].filter(Boolean).join(' '):''
+      if(o.type==='toggle'&&!missing&&!stale)val.textContent=feedback?.state===o.active_state?card.tr('Actif'):card.tr('Inactif')
       b.title=title.textContent+' '+val.textContent
       const percent=100*(Number(s?.state)-o.min)/(o.max-o.min)
       meter.style.setProperty('--pct',(Number.isFinite(percent)?Math.min(100,Math.max(0,percent)):0)+'%')
