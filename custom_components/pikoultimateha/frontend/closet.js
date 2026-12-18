@@ -1,4 +1,4 @@
-import {names,starter,gifts,art} from './catalog.js?v=091'
+import {names,starter,gifts,art} from './catalog.js?v=092'
 export function closet(card){
  const host=card.q('article'), layer=document.createElement('div')
  layer.className='closet'
@@ -16,7 +16,7 @@ export function closet(card){
  .closet .reveal img{width:37cqw}
  .closet .reveal i{font:normal 22cqw system-ui}
  .closet .cats i{font:normal 9cqw system-ui}
- .closet .grid button{font-size:7cqw}.closet .focus{flex:1;text-align:center;font-size:3.6cqw}
+ .closet .grid button{font-size:7cqw}.closet .focus{flex:1;text-align:center;font-size:3.2cqw;overflow-wrap:anywhere}
  `
  card.shadowRoot.append(css)
  const cats=['Tête','Yeux','Dos','Cou','Compagnons','Tenues','Plantes','Lieux','Jouets'],icons=['🧢','👓','🎒','🧣','🐸','👕','🌻','🏝️','⚽'],suits=['⊘','⚓','🐝','🚀','🏴‍☠️','🧭','🐞','🛡️','👑']
@@ -34,9 +34,9 @@ export function closet(card){
   node(top,'div','focus',T(section===-1?'Garde-robe':section===9?'Cadeaux':cats[section]))
   btn(top,'×',close).title=T('Fermer')
   const pic=(p,s,i)=>{
-    if(s>=7)node(p,'i','',art[s][i])
+    if(s>=7||s===0&&i>40||s===5&&i>8)node(p,'i','',art[s][i])
     else if(!i||s===5)node(p,'i','',suits[i])
-    else {const img=node(p,'img');img.src=art[s][i];img.alt=T(names[s][i])}
+    else {const img=node(p,'img');const alt=s<5&&i>20;img.src=art[s][alt?i-20:i];if(alt)img.style.filter='sepia(.4) saturate(1.7) hue-rotate('+[300,130,220,175][(s+i)%4]+'deg)';img.alt=T(names[s][i])}
   }
   async function send(op,slot,item){
     if(busy)return
@@ -69,7 +69,7 @@ export function closet(card){
       btn(row,T('Équiper'),()=>send('put',s,i)).className='chosen'
     }
   }else{
-    const s=section,ids=[0,...starter.concat(v.unlock_all?gifts:(v.claimed??gifts.slice(0,v.opened))).filter(x=>x[0]===s).map(x=>x[1])],grid=node(layer,'div','grid')
+    const s=section,ids=[0,...starter.concat(v.unlock_all?gifts:(v.claimed??gifts.slice(0,v.opened))).filter(x=>x[0]===s).map(x=>x[1])].sort((a,b)=>a-b),grid=node(layer,'div','grid')
     ids.slice(page*16,page*16+16).forEach(i=>{
       const b=btn(grid,'',()=>{focus=i;draw()})
       b.title=T(names[s][i]);b.setAttribute('aria-label',b.title);pic(b,s,i)

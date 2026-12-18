@@ -1,6 +1,6 @@
-import {translator} from './i18n.js?v=091'
-import {yamlEditor} from './editor.js?v=091'
-import './pikoultimateha.js?v=091'
+import {translator} from './i18n.js?v=092'
+import {yamlEditor} from './editor.js?v=092'
+import './pikoultimateha.js?v=092'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -235,11 +235,11 @@ class Panel extends HTMLElement {
  <div class=row><label>Prénom<input id=name maxlength=22></label><label>Animal<select id=animal><option value=dino>Dinosaure</option><option value=chat>Chaton</option><option value=capybara>Capybara</option></select></label></div>
  <label>Langue<select id=language><option value=fr>🇫🇷 Français</option><option value=en>🇬🇧 English</option><option value=es>🇪🇸 Español</option><option value=de>🇩🇪 Deutsch</option></select></label>
  <h3>Croissance</h3><div id=life9 class=notice></div>
- <label><input id=growth type=checkbox> Grandir sur 10 ans</label>
+ <label><input id=growth type=checkbox> Activer la croissance</label>
  <label id=fixedLabel>Âge fixe en jours (−1 pour figer l’âge actuel)<input id=fixed_age type=number min=-1 max=3650></label>
- <label>Collection<select id=unlock_all><option value=no>Déblocage progressif</option><option value=yes>Tout débloquer</option></select></label>
+ <label>Rythme de progression<select id=pace><option value=5>×5 · Normal · 5 ans</option><option value=1>×1 · Rapide · 1 an</option><option value=10>×10 · Long · 10 ans</option><option value=free>Libre · Tout débloquer</option></select></label>
  <p class=hint>Les deux modes conservent chacun leur tenue. Les cadeaux continuent de s’accumuler en mode libre.</p>
- <label>Rythme des cadeaux<select id=gift_speed><option value=1>Classique</option><option value=10>Sur 10 ans</option></select></label>
+
  <label><input id=auto type=checkbox> Soins autonomes</label><p class=hint>Sous 35 %, Puiko remonte tout seul à 65 %. Aucun besoin de jouer.</p>
  <label><input id=show type=checkbox> Afficher les cinq boutons et les jauges</label>
  <h3 style="margin-top:18px">Rythme de vie</h3><div class="need hint"><span>Besoin</span><span>Perte / h</span><span>Gain / soin</span></div>
@@ -277,11 +277,11 @@ class Panel extends HTMLElement {
       for (const k of ['nap', 'heat']) d[k] = q(k).valueAsNumber
       for (const k of Object.keys(needs))
         for (const f of ['rates', 'gains']) d[f][k] = q(f + k).valueAsNumber
-      Object.assign(d,{language:q('language').value,unlock_all:q('unlock_all').value==='yes',growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('gift_speed').value})
+      Object.assign(d,{language:q('language').value,unlock_all:q('pace').value==='free',growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('pace').value||c.gift_speed||5})
       return d
     }
     q('language').value=c.language||'fr'
-    q('unlock_all').value=c.unlock_all?'yes':'no';q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1;q('gift_speed').value=c.gift_speed||1
+    q('pace').value=c.unlock_all?'free':(c.gift_speed||5);q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1
     q('growth').onchange=()=>q('fixedLabel').hidden=q('growth').checked
     q('growth').onchange();this.life9()
     q('apply').onclick=()=>{const d=animalDraft();if(d)this.save(d,'home')}
@@ -346,7 +346,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=091</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.1 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=092</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.2 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

@@ -108,8 +108,8 @@ async def yaml_command(hass,conn,msg):
     vol.Required("type"):"pikoultimateha/wardrobe",
     vol.Required("op"):vol.In(["wear","store","put"]),
     vol.Required("slot"):vol.All(int,vol.Range(min=0,max=8)),
-    vol.Required("item"):vol.All(int,vol.Range(min=0,max=20)),
-    vol.Required("opened"):vol.All(int,vol.Range(min=0,max=154)),
+    vol.Required("item"):vol.All(int,vol.Range(min=0,max=50)),
+    vol.Required("opened"):vol.All(int,vol.Range(min=0,max=308)),
 })
 @callback
 def wardrobe(hass,conn,msg):
@@ -166,7 +166,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=091",
+            module_url=BASE + "/panel.js?v=092",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,

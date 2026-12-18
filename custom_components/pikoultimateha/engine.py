@@ -112,7 +112,7 @@ def normalize(raw):
         or (weather and not weather.startswith("weather."))
     ):
         raise ValueError("Vérifie le prénom, l’animal et la météo.")
-    if type(raw.get("unlock_all",False))!=bool or type(raw.get("growth",True))!=bool or raw.get("gift_speed",1) not in (1,10) or type(raw.get("gift_speed",1))!=int:
+    if type(raw.get("unlock_all",False))!=bool or type(raw.get("growth",True))!=bool or raw.get("gift_speed",5) not in (1,5,10) or type(raw.get("gift_speed",5))!=int:
         raise ValueError("Vérifie la croissance et la vitesse des cadeaux")
     if raw.get("language","fr") not in ("fr","en","es","de"): raise ValueError("Langue incorrecte")
     cfg = {
@@ -120,7 +120,7 @@ def normalize(raw):
         "unlock_all":raw.get("unlock_all",False),
         "growth":raw.get("growth",True),
         "fixed_age":integer(raw.get("fixed_age",-1),-1,3650),
-        "gift_speed":raw.get("gift_speed",1),
+        "gift_speed":raw.get("gift_speed",5),
         "dashboard": dashboard(raw.get("dashboard",{})),
         "name": name,
         "animal": animal,

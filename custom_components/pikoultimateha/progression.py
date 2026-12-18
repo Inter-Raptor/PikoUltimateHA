@@ -3,12 +3,13 @@ import math
 
 DAY = 86400
 MAX_AGE = 3650
-SIZES = (20, 20, 20, 20, 20, 8, 20, 12, 20)
+SIZES = (50,40,40,40,40,20,20,24,40)
+ORIGINAL = (20, 20, 20, 20, 20, 8, 20, 12, 20)
 START = ((0,1),(1,1),(3,1),(6,1),(7,1),(8,1))
 def schedule():
     dates=[]
     for slot in range(len(SIZES)):
-        for item in range(1,SIZES[slot]+1):
+        for item in range(1,ORIGINAL[slot]+1):
             if (slot,item) in START:
                 continue
             if slot==6:
@@ -24,10 +25,28 @@ def schedule():
             else:
                 day=1 if item==1 else math.floor((item-1)**1.73*2+slot*2)
             dates.append((day,slot,item))
-    return sorted(dates)
+    # Split the longest remaining gaps without moving any original delivery.
+    days=sorted({d for d,_,_ in dates})
+    fresh=[]
+    for rank in range(1,31):
+        for slot in (5,0,4,8,1,7,3,2):
+            if ORIGINAL[slot]+rank>SIZES[slot]:continue
+            item=ORIGINAL[slot]+rank
+            if slot==0:item=40+rank if rank<=10 else 10+rank
+            fresh.append((slot,item))
+    # Interleave the new collections throughout the whole lifespan.
+    fresh.sort(key=lambda x:(x[1]-ORIGINAL[x[0]]-1)/(SIZES[x[0]]-ORIGINAL[x[0]]))
+    additions=[]
+    for _ in fresh:
+        a,b=max(zip(days,days[1:]),key=lambda pair:pair[1]-pair[0])
+        day=(a+b)//2
+        days.append(day)
+        days.sort()
+        additions.append(day)
+    return sorted(dates+[(d,s,i) for d,(s,i) in zip(sorted(additions),fresh)])
 
 GIFTS=schedule()
-PREVIOUS=[(s,i) for _,s,i in GIFTS if s<6]
+PREVIOUS=[(s,i) for _,s,i in GIFTS if s<6 and i<=ORIGINAL[s]]
 
 def tick(pet,t):
     cfg=pet.cfg
@@ -41,7 +60,9 @@ def tick(pet,t):
         pet.dirty=True
     elapsed=max(0,t-v["clock"])
     v["clock"]=max(t,v["clock"])
+    v.setdefault("maturity",v["age"])
     if cfg["growth"]:
+        v["maturity"]=min(MAX_AGE*DAY,v["maturity"]+elapsed*(10/cfg["gift_speed"]))
         v["age"]=min(MAX_AGE*DAY,v["age"]+elapsed)
     if pet.cfg["unlock_all"] and "free" not in v:
         v["free"]=v["wear"][:]
@@ -66,15 +87,17 @@ def credit(pet,need,t):
 def state(pet,t):
     v=tick(pet,t)
     day=int(v["age"]/DAY)
+    stage=int(v["maturity"]/(70*DAY))
     fixed=pet.cfg["fixed_age"]
     if not pet.cfg["growth"] and fixed>=0:
         day=fixed
+        stage=day//(7*pet.cfg["gift_speed"])
     seen=set(map(tuple,v["claimed"]))
     due=[[s,i] for day0,s,i in GIFTS if day0*DAY<=v["days"] and (s,i) not in seen]
     count=v["opened"]
     free=pet.cfg["unlock_all"]
     if free:due=[]
-    return dict(unlock_all=free,age=day,stage=min(day//70,52),level=1+v["xp"]//10,xp=v["xp"],
+    return dict(unlock_all=free,age=day,stage=min(stage,52),level=1+v["xp"]//10,xp=v["xp"],
                 wear=v["free" if free else "wear"][:],opened=count,pending=len(due),claimed=v["claimed"][:],
                 plants=[int(p/DAY) for p in v["plants"]],
                 next=due[0] if due else None)
