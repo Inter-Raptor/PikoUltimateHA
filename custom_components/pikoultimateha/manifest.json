@@ -1,5 +1,5 @@
 {
- "domain":"pikoultimateha","name":"Puiko Ultimat","version":"0.6.0",
+ "domain":"pikoultimateha","name":"Puiko Ultimat","version":"0.8.0",
  "config_flow":true,"codeowners":["@Inter-Raptor"],
  "documentation":"https://github.com/Inter-Raptor/PikoUltimateHA",
  "dependencies":["sensor","panel_custom","websocket_api"],

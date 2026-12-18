@@ -30,6 +30,47 @@ def pet(**kw):
 
 
 class Test(unittest.TestCase):
+    def test_fridge(self):
+        p = pet(action="pizza", choices=["pizza","sandwich"], mode="hold")
+        run = lambda t,v="80": p.run(states(a=v,b="0"),{},t)
+        first = run(0)[0]["action"]
+        self.assertIn(first,["pizza","sandwich"])
+        self.assertEqual(run(60)[0]["action"],first)
+        self.assertEqual(p.d["levels"]["food"],90)
+        self.assertFalse(run(62,"0"))
+        self.assertNotEqual(run(65)[0]["action"],first)
+        self.assertEqual(p.d["levels"]["food"],100)
+
+    def test_reboot_reminder(self):
+        p = pet(action="pizza",choices=["pizza","sandwich","soup"],mode="repeat",repeat=1,seconds=5)
+        v = states(a="80",b="0")
+        first = p.run(v,{},0)[0]["action"]
+        p = Pet(normalize(p.cfg),10,p.d)
+        self.assertFalse(p.run(v,{},12))
+        self.assertEqual(p.run(v,{},60)[0]["action"],first)
+        self.assertEqual(p.d["levels"]["food"],90)
+
+    def test_disconnected(self):
+        p = pet(action="pizza",choices=["pizza","sandwich"],mode="hold")
+        v = states(a="80",b="0")
+        first = p.run(v,{},0)[0]["action"]
+        self.assertFalse(p.run({}, {},2))
+        self.assertEqual(p.run(v,{},5)[0]["action"],first)
+        self.assertEqual(p.d["levels"]["food"],90)
+
+    def test_bad_choices(self):
+        for choices in [[], ["pizza","milk"], ["pizza","pizza"],["soup"],["pizza","info"]]:
+            with self.assertRaises(ValueError):
+                pet(action="pizza",choices=choices)
+
+    def test_multiple_per_minute(self):
+        p=pet(action="bath",choices=["bath","wash"],amount=2,gain_mode="minute")
+        v=states(a="80",b="80")
+        first=p.run(v,{},0)[0]["action"]
+        self.assertEqual(first,p.run(v,{},90)[0]["action"])
+        self.assertEqual(p.d["levels"]["wash"],83)
+
+
     def test_repeat(self):
         p = pet(mode="repeat", repeat=60, seconds=10)
 

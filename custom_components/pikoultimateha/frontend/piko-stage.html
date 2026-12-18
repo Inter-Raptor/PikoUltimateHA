@@ -1778,6 +1778,7 @@ function showerFrame(t){
  })
 }
 
+const extraActs=new Set(["pizza", "burger", "sandwich", "soup", "pasta", "cereal", "icecream", "tea", "cocoa", "milk", "juice", "soda", "brush", "bath", "dryer", "bed", "hammock", "sofa", "tree", "console", "pc", "ballgame", "rope", "car", "book", "tv", "guitar", "draw", "dance", "cook", "mop", "diy", "garden", "iron", "umbrella", "snowman", "sunbathe", "bike"])
 const actProps=(()=>{
 const cup=group(body),steam=[],hands=[],summer=group(head),fan=group(S),sweat=[]
 function cylinder(p,c,x,y,z,r,h,r2=r){
@@ -1817,6 +1818,178 @@ const rotor=group(motor)
 for(let j=0;j<4;j++)ball(group(rotor),ice,0,.3,0,.145,.245,.039).parent.rotation.z=j*Math.PI/2
 ball(motor,0xffb028,0,0,.094,.146,.146,.108)
 for(let j=0;j<5;j++)sweat.push(ball(head,0x62dbff,0,0,0,.07,.11,.07,dropGeo))
+// Accessoires locaux à la scène. Un seul modèle construit à la fois au premier usage.
+const kits=new Map(), cream=0xffe6a3, gold=0xffae26, red=0xed4031, mint=0x40cc99, blue=0x359adf, dark=0x21314d, pink=0xf87b99
+function buildKit(k){
+ const model=group(body), stand=group(S), moving=[]
+ const B=(...a)=>ball(model,...a),X=(...a)=>box(model,...a),D=(...a)=>cylinder(model,...a)
+ const layer=(c,y,r,h)=>D(c,0,y,0,r,h)
+ const bubbles=(c,n)=>{for(let i=0;i<n;i++)moving.push(B(c,0,0,0,.06))}
+ const book=(x,c)=>{let g=group(model,x,0,0);g.rotation.y=x*1.1;box(g,c,0,0,.01,.275,.34,.05);box(g,white,0,.02,-.05,.25,.31,.05);box(g,gold,0,.04,.07,.15,.11,.015);return g}
+ let grip=.4, mode='bite'
+ switch(k){
+ case 'pizza':
+  for(let i=0;i<12;i++){
+   let z=-.43+.073*i,w=.46-.036*i
+   X(gold,0,0,z,w,.077,.049);X(cream,0,.085,z,w,.025,.05)
+  }
+  B(0xc86a20,0,.06,-.43,.5,.13,.115)
+  for(const [x,z] of [[-.23,-.21],[.13,-.25],[0,.02]])D(red,x,.12,z,.108,.038)
+  model.rotation.x=.46;break
+ case 'burger': case 'sandwich':
+  for(const [i,c] of [gold,mint,java,cream,red,gold].entries()){
+   let y=i*.087-.22
+   if(k==='burger')B(c,0,y,0,i===1?.49:.44,i===5?.15:.07,.4)
+   else X(c,0,y,0,.41,i===5||!i?.071:.043,.29).rotation.y=i%2?.1:-.1
+  }
+  for(let j=0;j<9;j++)B(white,.33*sin(j*4),k==='burger'?.325:.295,.22*sin(j),.038,.018,.02)
+  break
+ case 'icecream':
+  B(0xd38b43,0,-.17,0,.27,.39,.27,coneGeo).rotation.x=Math.PI
+  for(let i=0;i<3;i++)B([pink,cream,java][i],(i-1)*.14,.28+(i===1?.16:0),0,.211)
+  B(red,0,.66,0,.076);grip=.22;break
+ case 'soup':case 'pasta':case 'cereal':{
+  mode='spoon';D(k==='soup'?red:blue,0,-.08,0,.463,.38,.24);layer(k==='soup'?gold:white,.12,.43,.045)
+  for(let i=0;i<16;i++){
+   const x=.33*sin(i*7),z=.22*sin(i*3)
+   if(k==='pasta')ring(model,i%4?gold:red,x,.18,z,.09,.04).rotation.x=i
+   else B(k==='soup'?mint:[red,pink,gold][i%3],x,.16,z,.055,.04,.054)
+  }
+  let spoon=group(model);moving.push(spoon)
+  ball(spoon,0xb5e0ec,0,0,0,.14,.048,.095);box(spoon,0xb5e0ec,.25,0,0,.23,.033,.03)
+  ball(spoon,k==='soup'?gold:cream,0,.048,0,.105,.05,.083);break}
+ case 'tea':case 'cocoa':case 'juice':case 'milk':case 'soda':{
+  mode='drink';let c={tea:mint,cocoa:pink,juice:gold,milk:0xfdf9e6,soda:red}[k]
+  layer(c,0,.335,.71);layer(white,.345,.35,.048);layer(k==='tea'?0xb06918:k==='cocoa'?java:c,.375,.31,.02)
+  if(k==='tea'||k==='cocoa')ring(model,c,.37,0,0,.17,.052)
+  if(k==='tea'){X(white,.14,.24,.325,.01,.17,.01);X(gold,.14,.08,.327,.08,.088,.021)}
+  if(k==='cocoa')for(let i=-1;i<=1;i++)D(white,i*.16,.42,.04,.076,.102)
+  if(k==='juice'||k==='soda'){D(white,0,.52,0,.034,.38);B(k==='juice'?red:cream,0,0,.334,.19,.19,.025);D(red,0,.63,0,.036,.065)}
+  if(k==='milk')layer(blue,-.13,.345,.18)
+  bubbles(k==='soda'?ice:white,7);grip=.34;break}
+ case 'console':case 'pc':case 'tv':{
+  mode='game';grip=.5
+  if(k==='console'){
+   B(dark,0,0,0,.61,.205,.24)
+   for(let d of [-1,1])B(dark,d*.42,-.07,0,.205,.31,.23).rotation.z=d*.43
+   X(white,-.33,.04,.221,.112,.032,.026);X(white,-.33,.04,.22,.032,.112,.026)
+   for(let i=0;i<4;i++)B([red,mint,gold,blue][i],.31+.092*sin(i*1.57),.04+.095*Math.cos(i*1.57),.23,.045)
+   X(ice,0,.02,.237,.11,.019,.01)
+  }else{
+   X(dark,0,0,0,.65,.045,.36)
+   X(dark,0,.35,.31,.65,.39,.05);X(k==='pc'?blue:0x765ad7,0,.36,.374,.58,.326,.025)
+   moving.push(B(gold,0,.4,.419,.101))
+   X(mint,0,.154,.414,.575,.084,.013)
+   if(k==='tv'){X(dark,0,-.15,.3,.14,.165,.06);X(dark,0,-.31,.3,.4,.04,.12)}
+  }break}
+ case 'ballgame': mode='bounce'; B(red,0,0,0,.405);for(let i=0;i<3;i++)ring(model,cream,0,0,0,.4,.022).rotation.y=i*1.05;break
+ case 'car':mode='car';X(red,0,0,0,.55,.17,.27);X(blue,.05,.23,0,.295,.13,.253)
+  for(let d of [-1,1])for(let s of [-1,1]){
+   let w=group(model,.33*d,-.17,.265*s);moving.push(w);ball(w,dark,0,0,0,.18,.18,.091);box(w,cream,0,0,.089*s,.101,.027,.02)
+  }break
+ case 'rope':mode='rope';ring(model,gold,0,0,0,1.54,.037).scale.x=.63
+  for(let d of [-1,1])B(red,d*.95,0,0,.12,.16,.12);break
+ case 'book': mode='read';book(-.267,red);book(.267,red);grip=.49;break
+ case 'guitar':mode='strum';B(0xc76725,-.28,0,0,.42,.38,.12);B(gold,.035,0,0,.32,.3,.11)
+  B(java,-.12,0,.133,.137,.137,.022);X(java,.63,0,0,.47,.093,.05);X(gold,1.075,0,0,.14,.135,.067)
+  for(let j=-1;j<=1;j++)X(cream,.38,j*.045,.164,.69,.008,.009);break
+ case 'draw':case 'diy':case 'cook':{
+  mode='craft'
+  if(k==='draw'){X(white,0,0,0,.5,.39,.04);B(gold,-.23,.19,.06,.114,.114,.03);X(mint,0,-.24,.06,.48,.12,.015)}
+  if(k==='diy'){X(0xc87938,0,0,0,.52,.155,.16);D(dark,.12,.23,0,.034,.2)}
+  if(k==='cook'){D(dark,0,0,0,.54,.145,.42);B(white,0,.093,0,.35,.038,.29);B(gold,0,.12,0,.14,.093,.14)}
+  let tool=group(model);moving.push(tool);box(tool,k==='draw'?red:gold,0,0,0,.048,.34,.047)
+  if(k==='diy')box(tool,dark,0,.28,0,.23,.088,.11)
+  if(k==='cook')ball(tool,java,0,-.31,0,.14,.16,.043)
+  break}
+ case 'brush':case 'dryer':case 'iron':case 'garden':case 'mop':{
+  mode='tool'
+  if(k==='brush'){X(mint,0,0,0,.47,.053,.064);X(white,-.29,.092,0,.16,.084,.062);bubbles(ice,7)}
+  if(k==='dryer'){B(pink,0,0,0,.36,.205,.2);X(pink,.1,-.21,0,.07,.19,.09);X(dark,-.31,0,0,.13,.12,.12);bubbles(ice,6)}
+  if(k==='iron'){X(dark,0,-.12,0,.4,.045,.21);B(blue,0,-.025,0,.38,.15,.2);ring(model,dark,0,.1,0,.16,.046);box(stand,cream,0,.94,1.28,1.26,.07,.42);for(let d of [-1,1])box(stand,java,d*.77,.56,1.28,.05,.38,.05)}
+  if(k==='garden'){layer(mint,0,.31,.49);ring(model,mint,.32,0,0,.22,.055);X(mint,-.49,.04,0,.32,.06,.07).rotation.z=-.42;bubbles(blue,8)
+   cylinder(stand,0xb05235,-1.34,.45,1.32,.34,.5,.21);box(stand,mint,-1.34,.88,1.32,.03,.22,.03);ball(stand,pink,-1.34,1.12,1.32,.18)}
+  if(k==='mop'){X(cream,0,.27,0,.046,1.045,.046);B(ice,0,-.8,0,.49,.135,.24)}
+  break}
+ case 'dance':mode='dance';for(let d of [-1,1]){B(dark,d*1.08,0,0,.18,.32,.28);B(pink,d*1.18,0,0,.143,.26,.23)}ring(model,dark,0,0,0,1.07,.062);break
+ case 'umbrella':mode='umbrella';X(java,0,1,0,.036,1.19,.036);B(red,0,2.14,0,1.54,.44,1.51);for(let i=0;i<10;i++)B(i%2?gold:red,1.11*sin(i*.628),2.02,1.11*Math.cos(i*.628),.47,.24,.46);bubbles(blue,16);break
+ case 'snowman':mode='snow';B(white,0,.6,0,.57);B(white,0,1.4,0,.41);layer(dark,1.86,.34,.37);layer(dark,1.69,.48,.05);layer(red,1.07,.43,.14);for(let d of [-1,1])B(dark,d*.14,1.48,.39,.052);B(gold,0,1.37,.48,.075,.075,.22);break
+ case 'bike':mode='bike';for(let d of [-1,1]){let w=group(model,.84*d,.49,0);moving.push(w);ring(w,dark,0,0,0,.46,.069);for(let j=0;j<5;j++)box(w,ice,0,0,0,.42,.013,.012).rotation.z=.628*j;X(red,.42*d,.75,0,.49,.055,.05).rotation.z=-d*.56}
+ X(dark,.84,1,0,.047,.57,.047);X(dark,.84,1.54,0,.07,.046,.33);X(red,0,.55,0,.84,.042,.049);break
+ case 'bath':mode='bath';D(ice,0,0,0,1.29,.86,1.06);ring(model,white,0,.43,0,1.29,.09).rotation.x=Math.PI/2;bubbles(white,22);break
+ default:mode='rest'
+  if(k==='hammock'){
+   for(let d of [-1,1]){X(java,d*1.93,.75,0,.066,.84,.075);B(mint,d*1.06,.53,0,1.19,.1,.79).rotation.z=d*.59}
+  }else{
+   X(k==='sofa'?0xb76ad9:k==='sunbathe'?gold:blue,0,.16,0,1.72,.14,.85)
+   if(k==='sofa'){X(0x9356be,0,.62,-.69,1.72,.59,.22);for(let d of [-1,1])B(pink,d*1.53,.39,0,.28,.41,.8)}
+   else B(white,-1.16,.41,0,.55,.17,.68)
+   if(k==='tree'){X(java,-1.64,1.3,-.56,.16,1.39,.17);for(let i=0;i<3;i++)B(i===1?mint:0x68b52e,-1.63+.52*(i-1),2.6+.43*(i%2),-.55,.87)}
+  }
+ }
+ return {model,stand,moving,grip,mode}
+}
+function animateKit(k,t){
+ if(!kits.has(k))kits.set(k,buildKit(k))
+ const {model:m,stand,moving:parts,mode,grip}=kits.get(k)
+ m.visible=stand.visible=true
+ let h=animal()===2?.75:1.04, wave=sin(t*5), lift=(1-Math.cos(t*2.35))/2, top=lift**3
+ root.rotation.y=-.26+.066*sin(t*2)
+ head.rotation.x=.1;head.rotation.z=.05*sin(t*3)
+ m.position.set(0,h,1.26);m.rotation.set(0,0,0)
+ let hand=d=>[d*grip,0,.06]
+ switch(mode){
+ case 'bite':case 'drink':
+  m.position.y+=lift*(animal()===1?.59:.48)-(k==='icecream'?.23:0)
+  m.position.z+=lift*(animal()===1?.17:.38)
+  m.rotation.x=(k==='pizza'?.55:0)-(mode==='drink'?.53:.23)*top
+  head.rotation.x=.16-.21*top+.07*top*sin(t*17)
+  eyes.forEach(e=>e.scale.y*=1-.94*top)
+  parts.forEach((v,i)=>{let u=(t*.9+i/7)%1;v.position.set(.13*sin(i*8+u),.41+u*.44,0);v.scale.setScalar(.05*(1-u)*(1-top))})
+  break
+ case 'spoon':
+  m.position.y-=.13;m.rotation.x=.18
+  parts[0].position.set(.12*(1-lift),.21+.57*lift,.27*lift)
+  hand=d=>d<0?[-.4,0,0]:[parts[0].position.x+.4,parts[0].position.y,parts[0].position.z]
+  head.rotation.x=.25-.26*lift;break
+ case 'game':m.rotation.z=.13*wave;m.rotation.x=.21+.08*sin(t*8);head.rotation.z=-.09*wave
+  if(parts.length)parts[0].position.x=.34*sin(t*3)
+  if(k==='console')root.position.y+=.31*top;break
+ case 'bounce':m.position.y=.23+1.4*Math.abs(wave);m.rotation.z=t*4;head.rotation.x=.16-.21*Math.abs(wave);hand=d=>[d*.44,Math.max(0,.84-m.position.y),0];break
+ case 'car':m.position.set(1.63*sin(t*2),.34,1.49);parts.forEach(v=>v.rotation.z=-m.position.x*5);head.rotation.y=.56*sin(t*2);hand=null;break
+ case 'rope':m.position.y=1.38;m.rotation.x=t*5;root.position.y+=.55*Math.abs(wave);hand=d=>[d*.95,0,0];break
+ case 'read':head.rotation.y=.2*sin(t*3);head.rotation.x=.28;m.rotation.x=.24;break
+ case 'strum':m.rotation.z=.28+.05*wave;hand=d=>d<0?[-.14,.17*sin(12*t),.21]:[.75,.02,0];head.rotation.z=.14*wave;break
+ case 'craft':{
+  let tool=parts[0];tool.position.set(.17+.16*wave,.36+.14*sin(t*8),.19)
+  tool.rotation.z=k==='diy'?1.09+.9*wave:-.48
+  m.rotation.x=k==='draw'?.15:.34;hand=d=>d<0?[-.42,0,.03]:tool.position.toArray();break}
+ case 'tool':
+  if(k==='brush')m.position.set(.2+.12*sin(15*t),h+.54,animal()===1?1.26:1.64)
+  if(k==='dryer')m.position.set(1.28,h+1+.3*wave,.69)
+  if(k==='garden'){m.position.x=-.48;m.rotation.z=.35+.16*wave}
+  if(k==='mop'){m.position.x=.58*wave;m.position.y=.94;m.rotation.z=.29*wave}
+  if(k==='iron'){m.position.y=1.13;m.position.x=.51*wave}
+  parts.forEach((v,i)=>{let u=(i/parts.length+t)%1;v.position.set(k==='garden'?-.77-.26*u:-.31-u*.55,k==='garden'? .24-.82*u:.13*sin(i*5+u*4),.15);v.scale.setScalar(.067*(1-u))})
+  hand=d=>k==='dryer'||k==='brush'?d<0?null:[.29,-.12,0]:[d*.23,0,.04];break
+ case 'dance':m.position.copy(head.position);m.rotation.copy(head.rotation);root.rotation.z=.14*wave;root.position.y+=.27*Math.abs(wave);hand=null;arms.forEach((v,i)=>v.rotation.z=(i?1:-1)*(1.36+.72*wave));break
+ case 'umbrella':m.position.set(.69,h,.57);m.rotation.z=.25+.044*wave;hand=d=>d>0?[0,0,0]:null;parts.forEach((v,i)=>v.position.set(2*sin(i*9),2.95-(i*.38+t*2)%4,1.04*sin(i*3)));break
+ case 'snow':m.position.set(1.62,0,.28);head.rotation.y=.55;hand=d=>d>0?[-.53,.81+.18*wave,0]:null;break
+ case 'bike':m.position.set(0,-.52,.52);root.position.y+=.53+.071*wave;root.rotation.y=-.91;parts.forEach(w=>w.rotation.z=-t*6);hand=d=>[.8,1.45,d*.28];legs.forEach((l,i)=>l.position.x=.26*sin(t*6+i*Math.PI));break
+ case 'bath':m.position.set(0,.39,0);parts.forEach((v,i)=>v.position.set(sin(i*4)*1.12,.47+.092*sin(t*3+i),.96*Math.cos(i*4)));hand=null;arms.forEach((v,i)=>v.rotation.z=(i?1:-1)*(1+.4*wave));break
+ case 'rest':m.position.set(0,-.29,0);root.position.y+=.28;root.rotation.z=k==='hammock'?.12*sin(t*2):.035*sin(t);eyes.forEach(e=>e.scale.y=.055);head.rotation.z=.22;head.rotation.x=.31;hand=null;break
+ }
+ m.updateMatrix()
+ hands.forEach(({fore,paw,d},i)=>{
+  let pos=hand&&hand(d)
+  if(!pos)return
+  arms[i].visible=false;fore.visible=paw.visible=true
+  let p=paw.position.fromArray(pos).applyMatrix4(m.matrix),joint=arms[i].position,v=new T.Vector3().subVectors(p,joint)
+  fore.position.lerpVectors(joint,p,.5);fore.scale.y=v.length()/2+.135
+  fore.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())
+ })
+}
+
 let startTime=0,prev=''
 return (t)=>{
  const cafe=reaction==='coffee'||reaction==='water',sunny=reaction==='sun',hot=reaction==='heat'
@@ -1847,6 +2020,8 @@ return (t)=>{
  })
  steam.forEach((m,j)=>{let u=(t*.71+(j%6)/6)%1;m.position.set((j<6?-.13:.12)+.047*sin(8*u+t*4),.32+.51*u,0);m.scale.setScalar(.038*(1-u)*(1-sip))})
  }
+ for(const kit of kits.values())kit.model.visible=kit.stand.visible=false
+ if(extraActs.has(reaction))animateKit(reaction,t-startTime)
  if(sunny){
  root.rotation.y=-.28+.28*sin(t*1.27);head.rotation.x=-.19+.04*sin(t*2);head.rotation.z=.1*sin(t*2)
  arms.forEach((m,i)=>m.rotation.z=(i?1:-1)*(1.04+.22*sin(t*2)))
@@ -1876,7 +2051,7 @@ arms.forEach((m,i)=>m.rotation.x=play?-1.5:pet||eat?-1:-.21+.17*sin(t*3+i))
 if(eat)u=t%1.5;apple.visible=eat;apple.position.set(-.72,(1.6+.38*sin(u*5))*root.scale.y,1.39);apple.scale.setScalar(Math.max(.02,1-u*.61))
 toy.scale.setScalar(1);toy.visible=play&&!data.j;toy.position.set(1.44,.52+Math.abs(sin(u*6))*2.2,1);toy.rotation.z=u*5
 foam.forEach((m,i)=>{m.visible=bath;if(bath)m.position.set(sin(i*7+u)*1.21,.3+(i*.44+u*2)%3.5,1.12+.32*cos(i))})
-life(t,['wash','coffee','heat','sun','play','food','water'].includes(reaction)||ms<untilHA&&!!reaction||screen3!=='home'||!!page10||!!game||a!==-1||asleep||down!==null||now()<flip,asleep);if(page10==='celebrate'){if(!$('#console').classList.contains('split'))root.scale.multiplyScalar(active[0]?.75:.9);arms[1].rotation.z=2.2+.22*sin(t*7);root.position.y+=.08*Math.abs(sin(t*3))}
+life(t,extraActs.has(reaction)||['wash','coffee','heat','sun','play','food','water'].includes(reaction)||ms<untilHA&&!!reaction||screen3!=='home'||!!page10||!!game||a!==-1||asleep||down!==null||now()<flip,asleep);if(page10==='celebrate'){if(!$('#console').classList.contains('split'))root.scale.multiplyScalar(active[0]?.75:.9);arms[1].rotation.z=2.2+.22*sin(t*7);root.position.y+=.08*Math.abs(sin(t*3))}
 if(page10==='adopt'||page10==='heir'){root.position.y-=.03;head.rotation.z=.065*sin(2*t)}
 if(game){
  head.rotation.x=-.19;head.rotation.y=.23;root.rotation.y=-.23

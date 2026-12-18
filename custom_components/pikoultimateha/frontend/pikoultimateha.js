@@ -123,7 +123,7 @@ class Ultimate extends HTMLElement {
       this.q('header button').onclick = () => this.q('aside').hidden = false
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=060', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=080', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
@@ -139,6 +139,18 @@ class Ultimate extends HTMLElement {
     this.h = h;
     if (!this.cfg) return
     const state = this.cfg.entity ? h.states[this.cfg.entity] : h.states['sensor.puiko_ultimat'] || Object.values(h.states).find(x => x.attributes?.puiko_version)
+    const layout=state?.attributes?.dashboard
+    this.latestBoard=layout
+    if(layout&&layout.layout!=="off"){
+      if(this.boardFn)this.boardFn(this,layout,h)
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=080').then(({board})=>{
+        this.boardFn=board
+        if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
+      }).catch(()=>{this.loadingBoard=null;this.q("output").textContent="Cases indisponibles"})
+    }else if(this.deck){
+      this.deck.remove();this.deck=null;this.boardKey=null
+      for(const k of ["display","gridTemplateColumns","gap"])this.style[k]=""
+    }
     if (state === this.prev) return
     this.prev = state
     const attrs = state?.attributes || {}

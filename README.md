@@ -1,38 +1,16 @@
-# Puiko Ultimat pour Home Assistant
+# Puiko Ultimat · 0.8.0 en essai
 
-**Version 0.6.0 bêta · Interface en français · Installation manuelle**
+Cette branche permet d’essayer les réglages YAML et les cases interactives. La [version principale](https://github.com/Inter-Raptor/PikoUltimateHA/tree/main) reste disponible. Fais une sauvegarde de Home Assistant avant installation. Cette version remplace ton intégration Puiko Ultimat existante et reste indépendante de PikoLife.
 
-Quand la cafetière chauffe, ton dinosaure boit un café. Quand tu allumes la salle de bain, ton chaton passe sous la douche. Tu choisis les appareils que Puiko observe et ce que chaque événement lui apporte. Sans capteur, ton animal vit déjà tout seul.
+**[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.8.0/downloads/Puiko-Ultimat-0.8.0-test.zip)** · **[Installation et mode d’emploi](docs/v08/README.md)** · **[Exemple YAML complet](docs/v08/maison.yaml)**
 
-**[Télécharger le ZIP 0.6.0](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-0.6.0.zip)** · **[Première installation](docs/guides/debuter.md)** · **[Mettre à jour](docs/guides/mise-a-jour.md)** · [Essayer la démo](demo/README.md)
+![Éditeur YAML de Puiko](docs/v08/editeur.png)
 
-![Une douche déclenchée par les lumières dans Home Assistant](apercus/shower06.png)
+## Ce que tu peux essayer
 
-## Par où commencer ?
+- Éditer une règle, une sélection, toutes les réactions, les alertes ou toute la configuration. Copier, importer, exporter, vérifier et restaurer les dix dernières versions.
+- Associer plusieurs animations à la même ouverture de frigo. Les choix sont partagés entre les écrans. [Galerie animée](docs/v08/galerie.md).
+- Ajouter quatre ou huit emplacements facultatifs autour de Puiko. Une jauge peut ouvrir la page Énergie, une lampe peut afficher son état et répondre à une commande.
+- [Préparer une modification avec une IA](docs/v08/AI-GUIDE.md) à partir du [catalogue des identifiants](docs/v08/animations.json).
 
-| Tu veux… | Guide |
-|---|---|
-| Installer Puiko, choisir ton animal et tester une lumière | [Premiers pas illustrés](docs/guides/debuter.md) |
-| Comprendre les jauges, les points et les priorités | [Réglages et règles](docs/guides/regles.md) |
-| Reproduire un café, la douche, le sommeil ou une partie sur PC | [Exemples pour la maison](exemples/README.md) |
-| Faire apparaître un message avec une température | [Alertes, automatisations et Node-RED](docs/guides/messages.md) |
-| Prévoir la neige ou la chaleur | [Météo](docs/guides/meteo.md) |
-| Découvrir les animations et leurs déclencheurs | [Galerie](docs/animations/README.md) |
-| Mettre le jeu dans un tableau de bord personnel | [Carte facultative](docs/guides/carte.md) |
-| Résoudre un problème, mettre à jour ou retirer Puiko | [Maintenance](docs/guides/mise-a-jour.md) |
-| Consulter toutes les instructions sur une seule page | [Manuel complet](docs/guides/manuel.md) |
-
-## Une partie pour la maison
-
-| Manger | Boire | Se laver | Jouer |
-|:---:|:---:|:---:|:---:|
-| ![Repas](apercus/phonefood.png) | ![Eau](apercus/phonewater.png) | ![Douche](apercus/phonewash.png) | ![Jeu](apercus/phoneplay.png) |
-
-Les captures viennent d’une instance de test et montrent plusieurs étapes du développement. Les données sont simulées.
-
-- **Puiko Ultimat** affiche l’animal et les cinq soins. **Puiko · Réglages** permet aux administrateurs de configurer les réactions sans écrire de YAML.
-- Le serveur Home Assistant conserve les jauges et suit les événements, même quand les écrans sont fermés. Une partie est partagée entre les utilisateurs autorisés.
-- Les réactions utilisent les états des appareils. Le jeu ne commande pas les équipements.
-- [PikoLife classique](https://github.com/Inter-Raptor/PikoLife) reste indépendant, avec ses propres sauvegardes et sa progression annuelle.
-
-Le dépôt conserve son nom historique **PikoUltimateHA**. Dans Home Assistant, cherche **Puiko Ultimat**. La version 0.6.0 est distribuée ici en ZIP. [Somme SHA-256](SHA256SUMS) · [Code de l’intégration](custom_components/pikoultimateha/) · [Tests et limites](docs/projet/README.md) · [Licence Three.js](THREE-LICENSE.txt).
+Le développement reste en cours. Les essais du moteur et du navigateur utilisent des données simulées. Les guides en dehors de docs/v08 décrivent la version précédente. [Sommes de contrôle](SHA256SUMS) · [Code](custom_components/pikoultimateha/) · [Licence Three.js](THREE-LICENSE.txt)

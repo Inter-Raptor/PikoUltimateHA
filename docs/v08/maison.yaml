@@ -1,0 +1,181 @@
+puiko:
+  version: 1
+  animal:
+    name: Puiko
+    animal: dino
+    weather: ''
+    heat: 32
+    auto: true
+    show: true
+    nap: 60
+    rates:
+      food: 4
+      water: 5
+      rest: 4
+      wash: 2
+      play: 3
+    gains:
+      food: 30
+      water: 30
+      rest: 40
+      wash: 40
+      play: 25
+    message_seconds: 12
+  reactions:
+  - id: frigo
+    label: Frigo
+    enabled: true
+    message: Bon appétit !
+    icon: ''
+    need: food
+    amount: 10
+    gain_mode: instant
+    mode: hold
+    seconds: 12
+    repeat: 0
+    delay: 0
+    priority: 2
+    animations:
+    - pizza
+    - burger
+    - sandwich
+    groups:
+    - - entity: binary_sensor.frigo
+        op: eq
+        target: 'on'
+        upper: 0.0
+  - id: cafe
+    label: Café du matin
+    enabled: true
+    message: Pause boisson
+    icon: ''
+    need: water
+    amount: 15
+    gain_mode: instant
+    mode: once
+    seconds: 12
+    repeat: 0
+    delay: 5
+    priority: 2
+    animations:
+    - coffee
+    - tea
+    groups:
+    - - entity: sensor.cafetiere_power
+        op: gt
+        target: '20'
+        upper: 0.0
+      - entity: light.cuisine
+        op: eq
+        target: 'on'
+        upper: 0.0
+    - - entity: sensor.bouilloire_power
+        op: gt
+        target: '400'
+        upper: 0.0
+      - entity: binary_sensor.placard
+        op: eq
+        target: 'on'
+        upper: 0.0
+  - id: douche
+    label: Salle de bain
+    enabled: true
+    message: À la douche
+    icon: ''
+    need: wash
+    amount: 2
+    gain_mode: minute
+    mode: hold
+    seconds: 12
+    repeat: 0
+    delay: 0
+    priority: 2
+    animations:
+    - wash
+    - bath
+    groups:
+    - - entity: light.plafond_sdb
+        op: eq
+        target: 'on'
+        upper: 0.0
+    - - entity: light.miroir
+        op: eq
+        target: 'on'
+        upper: 0.0
+  alerts:
+  - id: placard
+    label: Placard PC
+    enabled: true
+    message: Placard à {valeur} {unité}
+    icon: 💻
+    need: ''
+    amount: 0
+    gain_mode: instant
+    mode: repeat
+    seconds: 15
+    repeat: 10
+    delay: 0
+    priority: 2
+    animations:
+    - info
+    groups:
+    - - entity: sensor.temperature_placard
+        op: gt
+        target: '40'
+        upper: 0.0
+  dashboard:
+    layout: right
+    slots: 4
+    elements:
+    - type: gauge
+      name: Maison
+      entity: sensor.puissance_maison
+      icon: mdi:flash
+      min: 0
+      max: 9000
+      state_entity: ''
+      active_state: 'on'
+      tap: navigate
+      hold: more-info
+      target: ''
+      path: /energy
+      confirm: false
+    - type: toggle
+      name: Salon
+      entity: light.salon
+      icon: mdi:lightbulb
+      min: 0
+      max: 100
+      state_entity: ''
+      active_state: 'on'
+      tap: toggle
+      hold: more-info
+      target: ''
+      path: ''
+      confirm: false
+    - type: value
+      name: Bureau
+      entity: sensor.temperature_bureau
+      icon: mdi:flash
+      min: 0
+      max: 100
+      state_entity: ''
+      active_state: 'on'
+      tap: more-info
+      hold: none
+      target: ''
+      path: ''
+      confirm: false
+    - type: button
+      name: Soir
+      entity: ''
+      icon: mdi:weather-night
+      min: 0
+      max: 100
+      state_entity: ''
+      active_state: 'on'
+      tap: run
+      hold: none
+      target: scene.soir
+      path: ''
+      confirm: true

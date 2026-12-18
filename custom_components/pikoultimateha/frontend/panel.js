@@ -1,4 +1,5 @@
-import './pikoultimateha.js?v=060'
+import {yamlEditor} from './editor.js?v=080'
+import './pikoultimateha.js?v=080'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -31,11 +32,13 @@ const actions = {
   fire: ['Fumée', 'Fumée détectée'],
   info: ['Message personnalisé', 'Température du PC · {valeur} {unité}', '', 'gt', '75']
 }
+Object.assign(actions,{"pizza": ["Pizza", "Pizza", "food"], "burger": ["Hamburger", "Hamburger", "food"], "sandwich": ["Sandwich", "Sandwich", "food"], "soup": ["Soupe", "Soupe", "food"], "pasta": ["Pâtes", "Pâtes", "food"], "cereal": ["Céréales", "Céréales", "food"], "icecream": ["Glace", "Glace", "food"], "tea": ["Thé", "Thé", "water"], "cocoa": ["Chocolat chaud", "Chocolat chaud", "water"], "milk": ["Lait", "Lait", "water"], "juice": ["Jus de fruits", "Jus de fruits", "water"], "soda": ["Soda", "Soda", "water"], "brush": ["Brossage des dents", "Brossage des dents", "wash"], "bath": ["Bain moussant", "Bain moussant", "wash"], "dryer": ["Sèche-cheveux", "Sèche-cheveux", "wash"], "bed": ["Lit", "Lit", "rest"], "hammock": ["Hamac", "Hamac", "rest"], "sofa": ["Canapé", "Canapé", "rest"], "tree": ["Sieste sous un arbre", "Sieste sous un arbre", "rest"], "console": ["Console", "Console", "play"], "pc": ["Ordinateur", "Ordinateur", "play"], "ballgame": ["Ballon", "Ballon", "play"], "rope": ["Corde à sauter", "Corde à sauter", "play"], "car": ["Voiture", "Voiture", "play"], "book": ["Lecture", "Lecture", "play"], "tv": ["Télévision", "Télévision", "play"], "guitar": ["Guitare", "Guitare", "play"], "draw": ["Dessin", "Dessin", "play"], "dance": ["Danse", "Danse", "play"], "cook": ["Cuisine", "Cuisine", ""], "mop": ["Ménage", "Ménage", ""], "diy": ["Bricolage", "Bricolage", ""], "garden": ["Jardinage", "Jardinage", ""], "iron": ["Repassage", "Repassage", ""], "umbrella": ["Parapluie", "Parapluie", ""], "snowman": ["Bonhomme de neige", "Bonhomme de neige", ""], "sunbathe": ["Bronzage", "Bronzage", ""], "bike": ["Vélo", "Vélo", ""]})
 const groups = {
  food:['🍎 Faim','food'], water:['💧 Soif','water','coffee'], wash:['🧼 Hygiène','wash','toilet'],
  rest:['🌙 Repos','sleep'],play:['❤️ Joie','play','music'],
- other:['✨ Divers',...Object.keys(actions).filter(a=>!['info','food','water','coffee','wash','toilet','sleep','play','music'].includes(a))]
+ other:['✨ Divers',...Object.keys(actions).filter(a=>!actions[a][2]&&!['info','food','water','coffee','wash','toilet','sleep','play','music'].includes(a))]
 }
+for(const [key,items] of Object.entries({"food": ["pizza", "burger", "sandwich", "soup", "pasta", "cereal", "icecream"], "water": ["tea", "cocoa", "milk", "juice", "soda"], "wash": ["brush", "bath", "dryer"], "rest": ["bed", "hammock", "sofa", "tree"], "play": ["console", "pc", "ballgame", "rope", "car", "book", "tv", "guitar", "draw", "dance"], "other": ["cook", "mop", "diy", "garden", "iron", "umbrella", "snowman", "sunbathe", "bike"]}))if(key!=="other")groups[key].push(...items)
 const buckets=(sources,joins)=>sources.reduce((out,id,i)=>{
   if(!i||joins[id]!=='and')out.push([])
   out[out.length-1].push(id)
@@ -100,13 +103,13 @@ class Panel extends HTMLElement {
   start() {
     const admin = this.localName === 'puiko-reglages'
     this.shadowRoot.innerHTML = '<style>' + css + '</style><header><button aria-label="Menu" id="menu">☰</button><strong>Puiko Ultimat</strong>' + (admin ? '<a href="/puiko-ultimat">Voir le jeu</a>' : this.h.user?.is_admin ? '<a href="/puiko-reglages">Réglages</a>' : '') + '</header><div class="notice" role="status" id="toast"></div>' + (admin ?
-      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button></div><div id="body" class="box">Chargement…</div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
+      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button><button id="yamlTab">YAML</button></div><div id="body" class="box">Chargement…</div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
     this.q('menu').onclick = () => this.dispatchEvent(new CustomEvent('hass-toggle-menu', {
       bubbles: true,
       composed: true
     }))
     this.card = this.shadowRoot.querySelector('puiko-ultimat-card');
-    this.card.setConfig({})
+    this.card.setConfig({editor:admin})
     if(admin){this.q('stopTest').onclick=()=>this.stopTest();this.load()}
   }
   toast(message) {
@@ -119,7 +122,7 @@ class Panel extends HTMLElement {
       this.data = await this.h.callWS({
         type: 'pikoultimateha/config'
       })
-      for (const k of ['home', 'rules', 'alerts', 'links']) this.q(k).onclick = () => this.navigate(k)
+      for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).onclick = () => this.navigate(k)
       this.navigate('home')
     } catch (e) {
       this.q('body').textContent = e.message || 'Puiko indisponible. Recharge la page.'
@@ -152,7 +155,7 @@ class Panel extends HTMLElement {
     if (this.dirty && !confirm('Quitter sans enregistrer les changements ?')) return
     this.stopTest()
     this.dirty = false
-    for (const k of ['home', 'rules', 'alerts', 'links']) this.q(k).setAttribute('aria-pressed', k === tab)
+    for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).setAttribute('aria-pressed', k === tab)
     this[tab]()
     this.q('body').oninput = e => {
       if (!['search','testText','testTime'].includes(e.target.id)) this.dirty = true
@@ -176,9 +179,9 @@ class Panel extends HTMLElement {
       this.busy = false
     }
   }
-  home() {
+  home(draft) {
     const q = this.q,
-      c = this.data.settings
+      c = draft||this.data.settings
     q('body').innerHTML = `<h2>Mon animal</h2><p class=hint>Les soins sont partagés entre les écrans de la maison.</p>
  <div class=row><label>Prénom<input id=name maxlength=22></label><label>Animal<select id=animal><option value=dino>Dinosaure</option><option value=chat>Chaton</option><option value=capybara>Capybara</option></select></label></div>
  <label><input id=auto type=checkbox> Soins autonomes</label><p class=hint>Sous 35 %, Puiko remonte tout seul à 65 %. Aucun besoin de jouer.</p>
@@ -209,7 +212,7 @@ class Panel extends HTMLElement {
     if (c.weather && !this.h.states[c.weather]) q('weather').add(new Option(c.weather + ' · indisponible', c.weather))
     for (const k of ['weather', 'name', 'animal', 'nap', 'heat']) q(k).value = c[k]
     for (const k of ['auto', 'show']) q(k).checked = c[k]
-    q('apply').onclick = () => {
+    const animalDraft=()=>{
       for (const input of this.q('body').querySelectorAll('input[type=number]'))
         if (!input.value || !input.reportValidity()) return this.toast('Vérifie les champs numériques.')
       let d = structuredClone(c)
@@ -218,12 +221,72 @@ class Panel extends HTMLElement {
       for (const k of ['nap', 'heat']) d[k] = q(k).valueAsNumber
       for (const k of Object.keys(needs))
         for (const f of ['rates', 'gains']) d[f][k] = q(f + k).valueAsNumber
-      this.save(d, 'home')
+      return d
     }
+    q('apply').onclick=()=>{const d=animalDraft();if(d)this.save(d,'home')}
+    this.addBtn(q('body'),'Modifier en YAML',()=>{const cfg=animalDraft();if(cfg)yamlEditor(this,'animal',0,{cfg,form:o=>{this.home({...c,...o});this.dirty=true}})})
+  }
+  yamlTab(){
+    const body=this.q('body')
+    body.innerHTML='<h2>Configuration YAML</h2><p>Modifie la maison entière ou seulement une section. Les jauges actuelles et le journal restent séparés.</p><button id=allYaml class=gold>Ouvrir toute la configuration</button><div class=row id=scopes></div><h3>Historique</h3><div id=backups></div>'
+    this.q('allYaml').onclick=()=>yamlEditor(this,'full')
+    for(const [scope,title] of Object.entries({animal:'Animal',reactions:'Réactions',alerts:'Alertes',dashboard:'Cases'}))this.addBtn(this.q('scopes'),title,()=>yamlEditor(this,scope))
+    if(!this.data.history?.length)this.q('backups').textContent='Les dix dernières versions apparaîtront ici après enregistrement.'
+    this.data.history?.forEach((at,history)=>this.addBtn(this.q('backups'),'Consulter · '+new Date(at*1000).toLocaleString('fr-FR'),()=>yamlEditor(this,'full',0,{history})))
+  }
+  addBtn(el,label,fn){
+    const b=document.createElement('button');b.textContent=label;b.onclick=fn;el.append(b);return b
+  }
+  board(){
+    const q=this.q,c=this.data.settings,d=c.dashboard
+    q('body').insertAdjacentHTML('beforeend','<h2>Cases facultatives</h2><div class=row><select aria-label="Disposition" id=layout></select><select id=slots aria-label="Cases"><option>4</option><option>8</option></select></div><div class=row id=tools></div><div id=tiles></div>')
+    for(const [k,v] of Object.entries({off:'Sans cases',right:'À droite',left:'À gauche',top:'Au-dessus',bottom:'En dessous'}))q('layout').add(new Option(v,k))
+    q('layout').value=d.layout;q('slots').value=d.slots
+    const draft=()=>({...c,dashboard:{...d,layout:q('layout').value,slots:+q('slots').value}})
+    this.addBtn(q('tools'),'Enregistrer la disposition',()=>this.save(draft(),'links'))
+    this.addBtn(q('tools'),'YAML de toutes les cases',()=>yamlEditor(this,'dashboard',0,{cfg:draft()}))
+    const draw=()=>{
+      q('tiles').replaceChildren()
+      for(let i=0;i<+q('slots').value;i++){
+        const el=document.createElement('div'),o=d.elements[i]
+        el.className='entry';el.textContent=(i+1)+' · '+(o?.name||o?.entity||'Vide')
+        const row=document.createElement('div');row.className='row';el.append(row)
+        const edit=(obj=o)=>{this.tileForm(i,obj,draft());this.dirty=true}
+        this.addBtn(row,'Configurer',()=>edit())
+        if(o){
+          this.addBtn(row,'YAML',()=>yamlEditor(this,'element',i,{cfg:draft(),form:edit}))
+          this.addBtn(row,'Vider',()=>{if(confirm('Vider cette case ?')){let a=structuredClone(draft());a.dashboard.elements[i]={type:'empty'};this.save(a,'links')}})
+        }
+        q('tiles').append(el)
+      }
+    }
+    q('slots').onchange=draw;draw()
+  }
+  tileForm(i,o,c){
+    const q=this.q
+    q('body').innerHTML='<h2>Case '+(i+1)+'</h2><div id=fields></div><datalist id=available></datalist><div class=row id=buttons></div>'
+    for(const key of Object.keys(this.h.states))q('available').append(new Option(key,key))
+    const actions={'none':'Rien','toggle':'Inverser','more-info':'Plus d’informations','navigate':'Naviguer','press':'Appuyer','run':'Scène ou script'}
+    const fields={name:['Titre',''],type:['Affichage','value',{value:'Valeur',gauge:'Jauge',bar:'Barre',toggle:'Interrupteur',button:'Poussoir',empty:'Vide'}],entity:['Entité affichée',''],icon:['Icône','mdi:flash'],min:['Minimum',0],max:['Maximum',100],state_entity:['Retour d’état (sinon entité affichée)',''],active_state:['État actif','on'],tap:['Appui court','none',actions],hold:['Appui long','none',actions],target:['Cible des actions (sinon entité affichée)',''],path:['Chemin local pour naviguer',''],confirm:['Demander confirmation',false]}
+    const get=()=>Object.fromEntries(Object.entries(fields).map(([k,[,v]])=>{const el=q('f_'+k);return [k,typeof v==='boolean'?el.checked:typeof v==='number'?el.valueAsNumber:el.value.trim()]}))
+    for(const [k,[label,v,opts]] of Object.entries(fields)){
+      const l=document.createElement('label'),el=document.createElement(opts?'select':'input');el.id='f_'+k
+      if(opts)for(const [id,title] of Object.entries(opts))el.add(new Option(title,id))
+      else if(typeof v==='number'){el.type='number';el.step='any'}
+      else if(typeof v==='boolean'){el.type='checkbox';el.checked=o?.[k]??v}
+      else if(['entity','target','state_entity'].includes(k))el.setAttribute('list','available')
+      el.value=o?.[k]??v;l.textContent=label+' ';l.append(el);q('fields').append(l)
+    }
+    q('f_type').onchange=()=>{if(q('f_type').value==='toggle')q('f_tap').value='toggle'}
+    const draft=()=>{let a=structuredClone(c),es=a.dashboard.elements;while(es.length<i)es.push({type:'empty'});es[i]=get();return a}
+    this.addBtn(q('buttons'),'Retour',()=>this.navigate('links'))
+    this.addBtn(q('buttons'),'YAML',()=>yamlEditor(this,'element',i,{cfg:draft(),form:x=>{this.tileForm(i,x,c);this.dirty=true}}))
+    this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=060</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.6.0 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=080</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.8.0 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
+    this.board()
   }
   alerts(){this.rules(true)}
   rules(alerts=false) {
@@ -256,6 +319,15 @@ class Panel extends HTMLElement {
       }
     }
     const indices=c.rules.map((r,i)=>(r.action==='info')===alerts?i:-1).filter(i=>i>=0)
+    const selection=new Set()
+    const tools=document.createElement('div');tools.className='row';q('list').before(tools)
+    this.addBtn(tools,'+ Par YAML',()=>{
+      const cfg=structuredClone(c)
+      cfg.rules.push({action:alerts?'info':'pizza',choices:alerts?['info']:['pizza','sandwich'],message:alerts?'Alerte {valeur} {unité}':'Bon appétit !',label:alerts?'Alerte à personnaliser':'Frigo',enabled:true,mode:'hold',amount:alerts?0:10,groups:[['binary_sensor.exemple']],conditions:{'binary_sensor.exemple':{op:'eq',target:'on'}}})
+      yamlEditor(this,'rule',cfg.rules.length-1,{alert:alerts,cfg,new:true,form:x=>{this.edit(-1,false,x);this.dirty=true}})
+    })
+    this.addBtn(tools,'YAML de la liste',()=>yamlEditor(this,alerts?'alerts':'reactions'))
+    this.addBtn(tools,'YAML de la sélection',()=>{if(!selection.size)return this.toast('Coche au moins une règle.');yamlEditor(this,alerts?'alerts':'reactions',0,{partial:true,cfg:{...c,rules:c.rules.filter((x,j)=>selection.has(j))}})})
     const count=indices.length
     q('list').insertAdjacentHTML('beforebegin','<h3>Mes '+(alerts?'alertes':'réactions')+' ('+count+')</h3>')
     if(count)q('list').insertAdjacentHTML('beforebegin','<p class=hint>La première règle active de cette liste est prioritaire. Les flèches enregistrent immédiatement le nouvel ordre.</p>')
@@ -266,7 +338,7 @@ class Panel extends HTMLElement {
       const el = document.createElement('div');
       el.className = 'entry'
       el.innerHTML = '<h3></h3><div></div><small></small><div class=row><button>Modifier</button><button></button><button>Supprimer</button></div>'
-      el.querySelector('h3').textContent = (alerts?(r.icon||'💬'):groups[category(r.action)][0]+' ·') + ' ' + actions[r.action][0] + (r.enabled ? '' : ' · en pause')
+      el.querySelector('h3').textContent = (alerts?(r.icon||'💬'):groups[category(r.action)][0]+' ·') + ' ' + (r.choices?.length>1?'Au hasard · '+r.choices.map(k=>actions[k][0]).join(' / '):actions[r.action][0]) + (r.enabled ? '' : ' · en pause')
       el.querySelector('div').textContent = r.message
       if(r.label)el.querySelector('h3').textContent=r.label+' · '+el.querySelector('h3').textContent
       const rank=indices.indexOf(i)
@@ -317,17 +389,20 @@ class Panel extends HTMLElement {
       run.textContent='▶ Tester';run.onclick=()=>this.test(r)
       copy.textContent='Dupliquer';copy.onclick=()=>this.edit(i,true)
       el.querySelector('.row').append(run,copy)
+      const tick=document.createElement('input');tick.type='checkbox';tick.setAttribute('aria-label','Sélectionner pour export');tick.onchange=()=>{if(tick.checked)selection.add(i);else selection.delete(i)}
+      el.querySelector('h3').prepend(tick)
+      this.addBtn(el.querySelector('.row'),'YAML',()=>yamlEditor(this,'rule',i,{alert:alerts,form:x=>{this.edit(i,false,x);this.dirty=true}}))
       q('list').append(el)
     })
   }
-  edit(i,copy=false) {
+  edit(i,copy=false,draft) {
     this.stopTest()
     const q = this.q,
       c = this.data.settings,
-      r = c.rules[i]
+      r = draft||c.rules[i]
     this.sources = r ? [...r.sources] : []
     q('body').innerHTML = `<button id=returnList>‹ Mes ${this.isAlert?'alertes':'réactions'} (${c.rules.filter(x=>(x.action==='info')===this.isAlert).length})</button>
- <h2>${this.isAlert?'Alerte':'Réaction'}</h2><input placeholder="Nom facultatif de la règle" maxlength=60 id=ruleName><div id=animFields><label>Catégorie<select id=category></select></label><label>Animation<select id=action></select></label></div>
+ <h2>${this.isAlert?'Alerte':'Réaction'}</h2><input placeholder="Nom facultatif de la règle" maxlength=60 id=ruleName><div id=animFields><label>Catégorie<select id=category></select></label><label>Animation<select id=action></select></label><div id=gallery></div></div>
  <div class=row><button class=gold id=try>▶ ${this.isAlert?'Tester l’alerte':'Tester l’animation'}</button></div><div class=hint>9 secondes ici seulement · sans modifier les jauges</div><label id=collection>Bibliothèque · 128 icônes<select id=family></select></label>
  <div id=icons class=icons></div><label>Capteurs et appareils</label>
  <div id=selected></div><input id=search placeholder="+ Ajouter un capteur ou un appareil…" autocomplete=off><div id=results></div>
@@ -440,7 +515,8 @@ class Panel extends HTMLElement {
     const conditions=this.conditions=structuredClone(r?.conditions||{})
     q('ruleName').value=(copy?'Copie · ':'')+(r?.label||'')
     q('returnList').onclick=()=>q('back').click()
-    q('try').onclick=()=>this.test({action:q('action').value,message:q('message').value,icon:alerts?this.icon:'',sources:this.sources,conditions,groups:buckets(this.sources,joins)})
+    let previewIndex=0
+    q('try').onclick=()=>this.test({action:[...picked][previewIndex++ % picked.size],message:q('message').value,icon:alerts?this.icon:'',sources:this.sources,conditions,groups:buckets(this.sources,joins)})
     const chosen = () => {
       q('selected').replaceChildren()
       q('allBox').hidden=this.sources.length<2
@@ -504,11 +580,59 @@ class Panel extends HTMLElement {
       if (!box.children.length) box.textContent = 'Aucune entité trouvée.'
     }
 
+    const picked=new Set(r?.choices?.length?r.choices:[r?.action||q('action').value])
+    const drawGallery=()=>{
+      if(alerts)return
+      const root=q('gallery'), cat=q('category').value
+      const safe=k=>!['hello','fire','leak'].includes(k)
+      root.innerHTML='<details open><summary style="cursor:pointer;padding:12px 0;font-weight:700">Choix des animations</summary><div class=hint>Coche plusieurs vignettes pour varier à chaque déclenchement. Un seul gain. Décoche une vignette pour la retirer. Le menu déroulant revient à un seul choix.</div><div id=thumbnails style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr));gap:7px;max-height:300px;overflow:auto;padding:5px 0"></div><p id=selection aria-live=polite></p></details>'
+      const refresh=()=>{
+        previewIndex=0
+        q('try').textContent=picked.size>1?'▶ Tester les choix un par un':'▶ Tester l’animation'
+        for(const b of q('thumbnails').children){
+          let active=picked.has(b.dataset.key)
+          b.setAttribute('aria-pressed',String(active))
+          b.classList.toggle('gold',active)
+          b.lastChild.textContent=(active?'✓ ':'')+actions[b.dataset.key][0]
+        }
+        q('selection').textContent=(picked.size>1?'Au hasard · ':'Sélection · ')+[...picked].map(k=>actions[k][0]).join(' / ')
+      }
+      for(const k of groups[cat].slice(1)){
+        const b=document.createElement('button')
+        b.type='button';b.dataset.key=k
+        b.style.cssText='padding:4px;display:flex;align-items:center;flex-direction:column;gap:4px;font-size:13px;overflow-wrap:anywhere;white-space:normal;height:auto'
+        const img=document.createElement('img');img.alt='';img.loading='lazy'
+        img.style.cssText='width:100%;aspect-ratio:1;border-radius:10px;display:block'
+        img.src=new URL('thumbs/'+k+'.webp',import.meta.url).href
+        b.append(img,document.createElement('span'));q('thumbnails').append(b)
+        b.onclick=()=>{
+          if(!safe(k)||!safe(q('action').value)){
+            this.dirty=true;
+            if(q('action').value!==k){q('action').value=k;q('action').onchange()}
+            return
+          }
+          if(picked.has(k)&&picked.size===1)return
+          const old=q('action').value
+          if(picked.has(k))picked.delete(k);else picked.add(k)
+          q('action').value=picked.has(old)?old:[...picked][0]
+          const msg=q('message'),general={food:'Bon appétit !',water:'Pause boisson',wash:'Pause bien-être',rest:'Au repos',play:'Un peu de détente',other:'À la maison'}[cat]
+          if(msg.value===actions[old][1]||msg.value===general)msg.value=picked.size>1?general:actions[q('action').value][1]
+          this.dirty=true;refresh();ui()
+        }
+      }
+      refresh()
+    }
+    const changeAction=q('action').onchange
+    q('action').onchange=()=>{
+      picked.clear();picked.add(q('action').value);changeAction();drawGallery()
+    }
+    if(r)drawGallery()
+
     if (r) fill(r);
     else q('action').onchange()
     chosen()
     q('back').onclick = () => this.navigate(this.isAlert?'alerts':'rules')
-    q('save').onclick = () => {
+    const ruleDraft=()=>{
       for (const input of this.q('body').querySelectorAll('input[type=number]'))
         if (!input.closest('[hidden]') && (!input.value || !input.validity.valid)) return this.toast('Vérifie les nombres, la durée et la priorité.')
       if (!this.sources.length) return this.toast('Sélectionne un capteur dans la liste.')
@@ -520,6 +644,7 @@ class Panel extends HTMLElement {
         icon: q('action').value === 'info' ? this.icon : ''
       }
       for (let f of fields) o[f] = q(f).type === 'number' ? q(f).valueAsNumber : q(f).value.trim()
+      o.choices=[...picked]
       o.priority=Number(o.priority)
       o.label=q('ruleName').value.trim()
       o.conditions=conditions
@@ -528,7 +653,7 @@ class Panel extends HTMLElement {
         if(!f.target||(f.op!=='eq'&&!Number.isFinite(+f.target))||(f.op==='range'&&(!Number.isFinite(f.upper)||+f.target>f.upper)))return this.toast('Vérifie la condition de '+id)
       }
       Object.assign(o,conditions[this.sources[0]])
-      if(copy)delete o.id
+      if(copy||i<0)delete o.id;else o.id=c.rules[i].id
       if (o.op !== 'eq') o.target = o.target.replace(',', '.')
       if (o.op !== 'range') o.upper = 0;
       else if (!Number.isFinite(o.upper)) return this.toast('Saisis la borne haute.')
@@ -537,8 +662,14 @@ class Panel extends HTMLElement {
       const d = structuredClone(c);
       if (r&&!copy) d.rules[i] = o;
       else d.rules.push(o)
-      this.save(d, this.isAlert?'alerts':'rules')
+      return d
     }
+    q('save').onclick=()=>{const d=ruleDraft();if(d)this.save(d,this.isAlert?'alerts':'rules')}
+    this.addBtn(q('body'),'Modifier en YAML',()=>{
+      const cfg=ruleDraft();if(!cfg)return
+      const fresh=i<0||copy
+      yamlEditor(this,'rule',fresh?cfg.rules.length-1:i,{alert:alerts,cfg,new:fresh,form:x=>{this.edit(i,copy,x);this.dirty=true}})
+    })
   }
   hit(s,f){
     const x=s?.state

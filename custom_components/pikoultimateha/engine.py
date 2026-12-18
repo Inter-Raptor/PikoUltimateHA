@@ -1,6 +1,7 @@
 """Clock-driven pet and rules. No Home Assistant imports or device commands."""
 
 import math
+import random
 import uuid
 from datetime import datetime, timedelta
 
@@ -58,6 +59,7 @@ NEEDS = ["food", "water", "rest", "wash", "play"]
 RATES = dict(zip(NEEDS, [4, 5, 4, 2, 3]))
 GAINS = dict(zip(NEEDS, [30, 30, 40, 40, 25]))
 LINK = {**{k: k for k in NEEDS}, "coffee": "water", "music": "play", "sleep": "rest"}
+LINK.update({'pizza': 'food', 'burger': 'food', 'sandwich': 'food', 'soup': 'food', 'pasta': 'food', 'cereal': 'food', 'icecream': 'food', 'tea': 'water', 'cocoa': 'water', 'milk': 'water', 'juice': 'water', 'soda': 'water', 'brush': 'wash', 'bath': 'wash', 'dryer': 'wash', 'bed': 'rest', 'hammock': 'rest', 'sofa': 'rest', 'tree': 'rest', 'console': 'play', 'pc': 'play', 'ballgame': 'play', 'rope': 'play', 'car': 'play', 'book': 'play', 'tv': 'play', 'guitar': 'play', 'draw': 'play', 'dance': 'play', 'cook': '', 'mop': '', 'diy': '', 'garden': '', 'iron': '', 'umbrella': '', 'snowman': '', 'sunbathe': '', 'bike': ''})
 ACTIONS = set(LINK) | set(
     [
         "hello",
@@ -92,6 +94,10 @@ def integer(x, a, b):
 
 
 def normalize(raw):
+    if __package__:
+        from .dashboard import dashboard
+    else:
+        from dashboard import dashboard
     name = str(raw.get("name", "Puiko")).strip()
     animal = raw.get("animal", "dino")
     weather = raw.get("weather") or ""
@@ -103,6 +109,7 @@ def normalize(raw):
     ):
         raise ValueError("Vérifie le prénom, l’animal et la météo.")
     cfg = {
+        "dashboard": dashboard(raw.get("dashboard",{})),
         "name": name,
         "animal": animal,
         "weather": weather,
@@ -134,6 +141,14 @@ def normalize(raw):
             not isinstance(s, str) or "." not in s or len(s) > 255 for s in r["sources"]
         ):
             raise ValueError("Entité invalide")
+        options = r.get("choices", [a])
+        if (not isinstance(options, list) or not options or len(options)>len(ACTIONS)
+                or a not in options or any(not isinstance(x,str) or x not in ACTIONS or
+                LINK.get(x,"") != LINK.get(a,"") for x in options)
+                or len(set(options)) != len(options)
+                or (len(options)>1 and any(x in ("info","hello","fire","leak","rest") for x in options))):
+            raise ValueError("Choisis des animations de la même catégorie.")
+        r["choices"] = options
         r["id"] = r.get("id") or uuid.uuid4().hex
         if (
             not isinstance(r["id"], str)
@@ -327,6 +342,12 @@ class Pet:
                 .replace("{unité}", units.get(hits[0]) or "")
             )
             # Only the rising edge affects needs. Timed reminders are visual.
+            options = r.get("choices", [r["action"]])
+            if mem["last"] is None or mem.get("picked") not in options:
+                candidates = [x for x in options if x != mem.get("picked")]
+                mem["picked"] = random.choice(candidates or options)
+                self.dirty = True
+            selected = mem["picked"]
             text = text[:160]
             lane = "alerts" if r["action"] == "info" else "reactions"
             first = mem["last"] is None
@@ -336,7 +357,7 @@ class Pet:
                 if lane not in winners:
                     if first and r["gain_mode"] == "instant":
                         self.change(r["need"], r["amount"])
-                    self.log(t, r["action"], text)
+                    self.log(t, selected, text)
             if lane in winners:
                 continue
             if r["mode"] == "hold" or t - mem["last"] < r["seconds"]:
@@ -347,7 +368,7 @@ class Pet:
                     {
                         "rule_id": r["id"],
                         "at": mem["last"],
-                        "action": r["action"],
+                        "action": selected,
                         "priority": r["priority"],
                         "icon": r["icon"],
                         "text": text,

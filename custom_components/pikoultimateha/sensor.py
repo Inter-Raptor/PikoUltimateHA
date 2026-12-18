@@ -20,8 +20,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     store = Store(hass, 1, DOMAIN + "." + entry.entry_id)
     saved = await store.async_load()
     cfg = normalize(dict(entry.options))
-    if cfg != dict(entry.options):
-        hass.config_entries.async_update_entry(entry, options=cfg)
+    if cfg != {k:v for k,v in entry.options.items() if k!="_history"}:
+        hass.config_entries.async_update_entry(entry, options={**cfg,"_history":entry.options.get("_history",[])})
     async_add_entities([Piko(entry, store, cfg, saved)])
 
 
@@ -181,8 +181,10 @@ class Piko(SensorEntity):
             pet_name=self.cfg["name"],
             show=self.cfg["show"],
             autonomous=self.cfg["auto"],
-            puiko_version="0.6.0",
+            puiko_version="0.8.0",
         )
+        if self.cfg["dashboard"]["layout"]!="off":
+            info["dashboard"]=self.cfg["dashboard"]
         if info != self._attr_extra_state_attributes:
             self._attr_extra_state_attributes = info
             self._attr_native_value = events[0]["action"] if events else "idle"

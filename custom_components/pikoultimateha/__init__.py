@@ -8,6 +8,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
+from . import yaml_io
 from .engine import NEEDS, normalize
 
 DOMAIN = "pikoultimateha"
@@ -46,11 +47,12 @@ def settings(hass, conn, msg):
             conn.send_error(msg["id"], "invalid", str(err))
             return
         if cfg != pet.cfg:
-            hass.config_entries.async_update_entry(pet.entry, options=cfg)
+            history = [{"at":time.time(),"settings":pet.cfg}, *pet.entry.options.get("_history",[])][:10]
+            hass.config_entries.async_update_entry(pet.entry, options={**cfg,"_history":history})
             pet.configure(cfg)
     conn.send_result(
         msg["id"],
-        {"settings": pet.cfg, "revision": pet.revision, "entity": pet.entity_id},
+        {"history":[x["at"] for x in pet.entry.options.get("_history",[])],"settings": pet.cfg, "revision": pet.revision, "entity": pet.entity_id},
     )
 
 
@@ -71,6 +73,35 @@ def care(hass, conn, msg):
         return
     pet.update_view()
     conn.send_result(msg["id"])
+
+
+@ws.websocket_command({
+    vol.Required("type"): "pikoultimateha/yaml",
+    vol.Required("scope"): vol.In(["full","animal","dashboard","element","rule","alerts","reactions"]),
+    vol.Optional("index",default=0): vol.All(int,vol.Range(min=0,max=100)),
+    vol.Optional("history"): vol.All(int,vol.Range(min=0,max=9)),
+    vol.Optional("alert",default=False): bool,
+    vol.Optional("text"): str,
+    vol.Optional("settings"): dict,
+})
+@ws.require_admin
+@ws.async_response
+async def yaml_command(hass,conn,msg):
+    pet=hass.data.get(DOMAIN)
+    if not pet:
+        conn.send_error(msg["id"],"offline","Puiko indisponible")
+        return
+    try:
+        if "text" in msg:
+            data=await hass.async_add_executor_job(yaml_io.parse,msg["text"],msg["scope"],msg["alert"])
+        else:
+            cfg=msg.get("settings",pet.cfg)
+            if "history" in msg:
+                cfg=pet.entry.options["_history"][msg["history"]]["settings"]
+            data=await hass.async_add_executor_job(yaml_io.dump,cfg,msg["scope"],msg["index"])
+        conn.send_result(msg["id"],data)
+    except (ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError,RecursionError) as err:
+        conn.send_error(msg["id"],"invalid",str(err)[:300])
 
 
 async def async_setup(hass, config):
@@ -98,6 +129,7 @@ async def async_setup(hass, config):
         vol.Optional("duration"): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
         vol.Optional("icon", default="💬"): vol.All(str, vol.Length(max=16)),
     }))
+    ws.async_register_command(hass, yaml_command)
     ws.async_register_command(hass, settings)
     ws.async_register_command(hass, care)
     return True
@@ -112,7 +144,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=060",
+            module_url=BASE + "/panel.js?v=080",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,
