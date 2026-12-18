@@ -1,12 +1,44 @@
 # Puiko Ultimat for Home Assistant
 
-[Français](docs/v09/FR.md) · [Español](docs/v09/ES.md) · [Deutsch](docs/v09/DE.md) · [Stable branch](https://github.com/Inter-Raptor/PikoUltimateHA/tree/main)
+[Français](docs/v09/FR.md) · [Español](docs/v09/ES.md) · [Deutsch](docs/v09/DE.md) · [YAML guide in French](docs/v08/README.md)
 
 A dinosaur, kitten or capybara lives on your Home Assistant dashboard. Let your coffee machine trigger a coffee break, put your pet to sleep while your phone charges, or display a message from Node-RED. All sensors are optional.
 
-**[Download 0.9.2 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.2/downloads/Puiko-Ultimat-0.9.2-test.zip)**
+**[Download 0.9.3 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/downloads/Puiko-Ultimat-0.9.3-test.zip)**
 
 <img src="docs/v09/puiko.png" width="370" alt="Puiko wearing the starter cap and sailor outfit on the Home Assistant card">
+
+**Manual installation · Test build** · [Previous 0.9.2 ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.2/downloads/Puiko-Ultimat-0.9.2-test.zip) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/SHA256SUMS)
+
+## Start here
+
+1. **Back up Home Assistant.** This build replaces an existing Puiko Ultimat integration. PikoLife Classic remains separate. Keep your existing integration entry when updating.
+2. **Extract the release ZIP above.** Copy the included `custom_components/pikoultimateha` folder into your Home Assistant configuration directory. Check for `/config/custom_components/pikoultimateha/manifest.json`. Replace old component files when upgrading.
+3. **Restart Home Assistant.** For a new installation, open Settings → Devices & services → Add integration. Search for **Puiko Ultimat**.
+4. **Open Puiko Ultimat** in the sidebar. Use **Puiko · Réglages → Animal → Langue** as an administrator to choose English, then select **Enregistrer**. All screens share the same pet. Start without sensors and open your first gift.
+
+Upgrading from 0.8.0? Go directly to 0.9.3. Your existing rules, meters and tiles carry over. Age and gifts start at the upgrade. Change the card resource from `?v=080` to `?v=093`.
+
+## Optional dashboard card
+
+In dashboard resources, add the JavaScript module below once. Update the existing URL if you already have the card. Refresh the browser.
+
+```text
+/puiko-ultimat-assets/pikoultimateha.js?v=093
+```
+
+Add a manual card using **My card**. If your entity has the default name, this works directly.
+
+```yaml
+type: custom:puiko-ultimat-card
+entity: sensor.puiko_ultimat
+```
+
+## Let your home tell a story
+
+Choose **Reactions → Add reaction → Water → Coffee**. Select your coffee machine’s power sensor. Pick a threshold above standby, test the animation, then save. **Alerts** show information alongside the current animation. The first matching display rule in each list wins. Optional tile actions can operate real devices. Review their targets before importing anyone else’s settings.
+
+[60 animation previews](docs/v08/galerie.md) · [YAML examples](docs/v08/README.md) · [Complete settings example](docs/v08/maison.yaml) · [Node-RED flow](Puiko-Node-RED.json) · [AI editing instructions](docs/v08/AI-GUIDE.md)
 
 ## Choose how to play
 
@@ -25,26 +57,19 @@ The collection includes 6 starter items and **308 gifts** across 284 delivery da
 
 The selected plant grows for up to 30 active days. Places change the landscape colors. Toys appear during the Play reaction as animated icons. Standalone PikoLife mini-games are not included.
 
-## What changes in 0.9
+## Daily life
 
 * Tap ☰ beside the log to change headwear, glasses, backpacks, neckwear, companions, outfits, plants, places and toys. Only unlocked items appear. Select the first tile to remove an item.
 * Open the gift icon and wear or store each delivery. Six starter items and 308 gifts include 20 outfits. The sailor outfit arrives immediately.
-* Under **Animal → Language**, choose English, French, Spanish or German. The pet settings, wardrobe and gift controls support these languages. The rule, alert, tile and YAML editors are localized too. Some technical errors and earlier saved messages may still appear in French. Your own messages stay as written.
+* On first launch, go to **Puiko · Réglages → Animal → Langue**, choose a language and click **Enregistrer**. English, French, Spanish and German are available. The pet settings, wardrobe and gift controls support these languages. The rule, alert, tile and YAML editors are localized too. Some technical errors and earlier saved messages may still appear in French. Your own messages stay as written.
 * The 53 stages follow the selected pace. Switching speeds affects future progress only. Your pet stays with you indefinitely.
 * Disable growth and set −1 to pause, or choose a display age in days. Enabling growth resumes the saved stage. Gifts keep arriving during a pause.
 * Level and XP live in settings. Each of the first two different needs cared for per UTC day earns 5 XP. Every 10 XP adds a level.
 
-## Install or update
+## Troubleshooting and removal
 
-1. Back up Home Assistant. This beta replaces any existing Puiko Ultimat installation and leaves PikoLife separate.
-2. Extract the ZIP. Copy the included pikoultimateha folder into /config/custom_components, replacing the previous component files. Keep the existing integration entry.
-3. Restart Home Assistant. On first install only, add Puiko Ultimat under Settings → Devices & services. Open the sidebar settings and select your language.
-4. For a personal dashboard, add or update the JavaScript module below once. Hard-refresh and copy the card YAML from My card.
+* If the sidebar works but your card is missing, check the module URL, reload without cache and copy the actual entity ID from **My card**.
+* Before removing the integration, take a full backup. A YAML export includes configuration only. Removing the integration deletes the shared progress and settings history. Remove dashboard cards and their module, remove the integration, then remove only its component directory and restart. Restore a full backup to roll back.
+* The 0.9.3 patch fixes contradictory feedback when saving unchanged YAML and refreshes translated tile labels. Tests cover local logic and a simulated Home Assistant frontend. Validation on a live installation is still pending. Some technical messages remain in French.
 
-```text
-/puiko-ultimat-assets/pikoultimateha.js?v=092
-```
-
-[French setup and YAML guide](docs/v09/FR.md) · [Existing rule and dashboard reference (0.8)](docs/v08/README.md) · [Checksums](SHA256SUMS)
-
-Tested with standalone Python tests and simulated Home Assistant data in Chromium. A live installation still needs validation. Keep a backup for rollback.
+[Code](custom_components/pikoultimateha/) · [Three.js license](THREE-LICENSE.txt)

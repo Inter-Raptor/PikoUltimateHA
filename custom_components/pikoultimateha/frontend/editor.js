@@ -81,7 +81,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
    if(scope==='element'){
     let es=c.dashboard.elements
     while(es.length<idx)es.push({type:'empty'});if(mode.value==='append')es.push(obj);else es[idx]=obj
-    if(es.length>c.dashboard.slots)throw Error('Plus de place. Augmente le nombre de cases.')
+    if(es.length>c.dashboard.slots)throw Error(panel.t('Plus de place. Augmente le nombre de cases.'))
    }
    if(scope==='rule'){
     if(mode.value==='append'||opt.new){delete obj.id;c.rules.push(obj)}
@@ -106,7 +106,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
    for(const [name,oldRows,rows] of [['Réactions',initial.rules.filter(r=>r.action!=='info'),c.rules.filter(r=>r.action!=='info')],['Alertes',initial.rules.filter(r=>r.action==='info'),c.rules.filter(r=>r.action==='info')]]){
     const find=r=>oldRows.find(x=>x.id===r.id)
     const plus=rows.filter(r=>!find(r)),minus=oldRows.filter(x=>!rows.some(r=>r.id===x.id)),changed=rows.filter((r,i)=>find(r)&&(find(r)!==oldRows[i]||stable(r)!==stable(find(r))))
-    summary.push(name+' · '+plus.length+' ajout(s), '+changed.length+' modification(s) ou déplacement(s), '+minus.length+' suppression(s)')
+    summary.push(panel.t(name)+' · '+panel.t('Ajouts')+' +'+plus.length+' · '+panel.t('Modifications ou déplacements')+' '+changed.length+' · '+panel.t('Suppressions')+' −'+minus.length)
     for(const [sign,items] of [['+',plus],['−',minus],['~',changed]])for(const r of items)summary.push(sign+' '+(r.label||r.message))
    }
    const {rules:oldRules,...before}=initial,{rules:newRules,...after}=c
@@ -126,8 +126,7 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
   if(!checked||rev!==panel.data.revision)return show('Recharge les réglages avant de continuer.',true)
   if(!confirm(panel.t('Appliquer les modifications vérifiées ? La configuration précédente sera conservée.')))return
   const c=checked.c; q('#commit').disabled=true
-  await panel.save(c,tab)
-  if(panel.data.revision!==rev)close()
-  else {show('Enregistrement refusé. '+(panel.q('toast').textContent||'Recharge les réglages.'),true);q('#commit').disabled=false}
+  if(await panel.save(c,tab))close()
+  else {show(panel.q('toast').textContent||panel.t('Recharge les réglages.'),true);q('#commit').disabled=false}
  }
 }

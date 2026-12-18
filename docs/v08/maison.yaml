@@ -1,6 +1,11 @@
 puiko:
   version: 1
   animal:
+    language: fr
+    gift_speed: 5
+    unlock_all: false
+    growth: true
+    fixed_age: -1
     name: Puiko
     animal: dino
     weather: ''

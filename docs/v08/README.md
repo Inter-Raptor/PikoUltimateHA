@@ -1,43 +1,14 @@
-# Puiko 0.8.0 · Guide d’essai du YAML et des cases
+# Puiko 0.9.3 · Guide d’essai du YAML et des cases
 
 **Cette version remplace Puiko Ultimat sur ton instance.** Elle conserve le domaine pikoultimateha. Elle ne modifie pas PikoLife classique. Pour comparer deux versions simultanément, utilise une instance de test.
 
-[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.8.0/downloads/Puiko-Ultimat-0.8.0-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
+[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/downloads/Puiko-Ultimat-0.9.3-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
 
-## 1. Installer ou mettre à jour
+## 1. Où coller le YAML ?
 
-1. Fais une sauvegarde complète de Home Assistant, télécharge-la sur ton PC et garde l’ancien ZIP. Les dix versions de réglages ne remplacent pas cette sauvegarde.
-2. Télécharge le ZIP de test ci-dessus, décompresse-le sur ton ordinateur. Avec Samba ou un gestionnaire de fichiers, ouvre dans Home Assistant le dossier qui contient configuration.yaml. Crée custom_components s’il manque.
-3. Copie uniquement le dossier pikoultimateha de l’archive dans custom_components. Pour une mise à jour, remplace le dossier de code précédent, sans supprimer l’entrée d’intégration dans Home Assistant. Vérifie la présence de /config/custom_components/pikoultimateha/manifest.json et du dossier frontend/thumbs.
-4. Redémarre Home Assistant et attends la reconnexion. Lors d’une première installation, ouvre **Paramètres → Appareils et services → Ajouter une intégration** et cherche **Puiko Ultimat**. Pour une mise à jour, garde l’intégration existante.
-5. Avec un compte administrateur, ouvre **Puiko · Réglages** et vérifie que l’onglet **YAML** apparaît. Actualise avec Ctrl + F5 ou ferme complètement l’application mobile. Dans Outils de développement → États, regarde si le capteur Puiko indique puiko_version 0.8.0.
+[Installation, mise à jour et carte personnelle](../v09/FR.md)
 
-### Variante Terminal & SSH sur Home Assistant OS
-
-Dépose le ZIP entier à côté de configuration.yaml. Après la sauvegarde, exécute la commande suivante. Elle copie uniquement le composant et écrase ses fichiers portant le même nom.
-
-```sh
-cd /config && unzip -o Puiko-Ultimat-0.8.0-test.zip 'custom_components/pikoultimateha/*' && ha core check
-```
-
-En cas d’erreur, rétablis la sauvegarde ou corrige la configuration avant de redémarrer. Après succès, reprends à l’étape 4.
-
-### Ajouter la carte à un tableau de bord personnel
-
-Le panneau latéral fonctionne seul. Pour ajouter une carte Lovelace, ouvre Paramètres → Tableaux de bord → ⋮ → Ressources en mode avancé. Ajoute le module JavaScript suivant ou remplace l’adresse de la ressource Puiko Ultimat existante sans créer de doublon.
-
-```text
-/puiko-ultimat-assets/pikoultimateha.js?v=080
-```
-
-Recharge la page, modifie le tableau de bord, choisis Ajouter une carte → Manuel puis colle le contenu indiqué dans **Ma carte**. Voici un exemple si le capteur porte son nom par défaut.
-
-```yaml
-type: custom:puiko-ultimat-card
-entity: sensor.puiko_ultimat
-```
-
-Ce petit bloc Lovelace sert uniquement à afficher Puiko. Tous les exemples suivants vont dans **Puiko · Réglages**. Ne les colle pas dans configuration.yaml.
+Le bloc de la carte va dans une carte manuelle de ton tableau de bord. Tous les exemples suivants vont dans **Puiko · Réglages**. Ne les colle pas dans configuration.yaml.
 
 ## 2. Commencer par un export
 

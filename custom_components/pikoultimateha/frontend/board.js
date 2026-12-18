@@ -18,7 +18,7 @@ export function board(card,d,h){
    card.deck=document.createElement('div')
    if(!root.querySelector("style[data-deck]")){style.dataset.deck="1";root.append(style)};root.append(card.deck)
  }
- const deck=card.deck,key=JSON.stringify(d)
+ const deck=card.deck,key=JSON.stringify([card.trLang,d])
  if(card.boardKey!==key){
   card.boardKey=key;deck.replaceChildren()
   const side=['left','right'].includes(d.layout)

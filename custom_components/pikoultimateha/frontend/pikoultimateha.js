@@ -1,4 +1,4 @@
-import {translator} from './i18n.js?v=092'
+import {translator} from './i18n.js?v=093'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -126,7 +126,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=092')).closet(this)
+          this.closet??=(await import('./closet.js?v=093')).closet(this)
           this.closet.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
@@ -140,7 +140,7 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=092', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=093', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
@@ -161,7 +161,7 @@ class Ultimate extends HTMLElement {
     this.latestBoard=layout
     if(layout&&layout.layout!=="off"){
       if(this.boardFn)this.boardFn(this,layout,h)
-      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=092').then(({board})=>{
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=093').then(({board})=>{
         this.boardFn=board
         if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
       }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})

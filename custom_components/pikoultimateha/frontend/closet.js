@@ -1,4 +1,4 @@
-import {names,starter,gifts,art} from './catalog.js?v=092'
+import {names,starter,gifts,art} from './catalog.js?v=093'
 export function closet(card){
  const host=card.q('article'), layer=document.createElement('div')
  layer.className='closet'

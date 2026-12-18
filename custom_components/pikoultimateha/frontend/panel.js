@@ -1,6 +1,6 @@
-import {translator} from './i18n.js?v=092'
-import {yamlEditor} from './editor.js?v=092'
-import './pikoultimateha.js?v=092'
+import {translator} from './i18n.js?v=093'
+import {yamlEditor} from './editor.js?v=093'
+import './pikoultimateha.js?v=093'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -217,8 +217,10 @@ class Panel extends HTMLElement {
       this.dirty = false;
       this.navigate(tab);
       this.toast(translator(this.data.settings.language)('Enregistré dans Home Assistant'))
+      return true
     } catch (e) {
-      this.toast(e.message || 'Enregistrement impossible')
+      this.toast(e.message || this.t('Enregistrement impossible'))
+      return false
     } finally {
       this.busy = false
     }
@@ -346,7 +348,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=092</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.2 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=093</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.3 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }
