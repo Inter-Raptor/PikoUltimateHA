@@ -8,7 +8,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
-from . import yaml_io
+from . import yaml_io, progression
 from .engine import NEEDS, normalize
 
 DOMAIN = "pikoultimateha"
@@ -104,6 +104,27 @@ async def yaml_command(hass,conn,msg):
         conn.send_error(msg["id"],"invalid",str(err)[:300])
 
 
+@ws.websocket_command({
+    vol.Required("type"):"pikoultimateha/wardrobe",
+    vol.Required("op"):vol.In(["wear","store","put"]),
+    vol.Required("slot"):vol.All(int,vol.Range(min=0,max=5)),
+    vol.Required("item"):vol.All(int,vol.Range(min=0,max=20)),
+    vol.Required("opened"):vol.All(int,vol.Range(min=0,max=105)),
+})
+@callback
+def wardrobe(hass,conn,msg):
+    pet=hass.data.get(DOMAIN)
+    if not pet or not conn.user.permissions.check_entity(pet.entity_id,"control"):
+        conn.send_error(msg["id"],"not_allowed","Action non autorisée")
+        return
+    try:
+        progression.change(pet.pet,time.time(),msg["slot"],msg["item"],msg["opened"],msg["op"])
+    except ValueError as exc:
+        conn.send_error(msg["id"],"invalid",str(exc))
+        return
+    pet.update_view()
+    conn.send_result(msg["id"],progression.state(pet.pet,time.time()))
+
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths(
         [StaticPathConfig(BASE, str(Path(__file__).parent / "frontend"), False)]
@@ -132,6 +153,7 @@ async def async_setup(hass, config):
     ws.async_register_command(hass, yaml_command)
     ws.async_register_command(hass, settings)
     ws.async_register_command(hass, care)
+    ws.async_register_command(hass, wardrobe)
     return True
 
 
@@ -144,7 +166,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=080",
+            module_url=BASE + "/panel.js?v=090",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,

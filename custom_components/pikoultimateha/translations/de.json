@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Puiko Ultimat",
+        "description": "Dashboard und Einstellungen zur Seitenleiste hinzufügen. Keine Sensoren erforderlich."
+      }
+    },
+    "abort": {
+      "already_configured": "Puiko Ultimat ist bereits installiert."
+    }
+  },
+  "services": {
+    "message": {
+      "name": "Nachricht anzeigen",
+      "description": "Zeigt kurz einen Text auf Puiko an.",
+      "fields": {
+        "message": {
+          "name": "Nachricht"
+        },
+        "duration": {
+          "name": "Dauer in Sekunden (optional)"
+        },
+        "icon": {
+          "name": "Symbol (optional)"
+        }
+      }
+    }
+  }
+}

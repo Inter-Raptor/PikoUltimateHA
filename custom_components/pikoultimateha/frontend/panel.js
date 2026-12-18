@@ -1,5 +1,6 @@
-import {yamlEditor} from './editor.js?v=080'
-import './pikoultimateha.js?v=080'
+import {translator} from './i18n.js?v=090'
+import {yamlEditor} from './editor.js?v=090'
+import './pikoultimateha.js?v=090'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -98,6 +99,7 @@ class Panel extends HTMLElement {
     this.h = h
     if (!this.card) this.start()
     if (!this.testing) this.card.hass = h
+    if(this.q('life9'))this.life9()
     if (this.q('reading')) this.reading()
   }
   start() {
@@ -156,6 +158,8 @@ class Panel extends HTMLElement {
     this.stopTest()
     this.dirty = false
     for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).setAttribute('aria-pressed', k === tab)
+    const T=translator(this.data.settings.language)
+    for(const [k,v] of Object.entries({home:'Animal',rules:'Réactions',alerts:'Alertes',links:'Ma carte'}))this.q(k).textContent=T(v)
     this[tab]()
     this.q('body').oninput = e => {
       if (!['search','testText','testTime'].includes(e.target.id)) this.dirty = true
@@ -172,18 +176,28 @@ class Panel extends HTMLElement {
       })
       this.dirty = false;
       this.navigate(tab);
-      this.toast('Enregistré dans Home Assistant')
+      this.toast(translator(this.data.settings.language)('Enregistré dans Home Assistant'))
     } catch (e) {
       this.toast(e.message || 'Enregistrement impossible')
     } finally {
       this.busy = false
     }
   }
+  life9(){
+    const a=this.h.states[this.data.entity]?.attributes?.wardrobe
+    const T=translator(this.data.settings.language)
+    if(a)this.q('life9').textContent=T('Niveau')+' '+a.level+' · '+a.xp+' XP · '+a.age+' '+T('jours')+' · '+T('Stade')+' '+(a.stage+1)+'/53'
+  }
   home(draft) {
     const q = this.q,
       c = draft||this.data.settings
     q('body').innerHTML = `<h2>Mon animal</h2><p class=hint>Les soins sont partagés entre les écrans de la maison.</p>
  <div class=row><label>Prénom<input id=name maxlength=22></label><label>Animal<select id=animal><option value=dino>Dinosaure</option><option value=chat>Chaton</option><option value=capybara>Capybara</option></select></label></div>
+ <label>Langue<select id=language><option value=fr>🇫🇷 Français</option><option value=en>🇬🇧 English</option><option value=es>🇪🇸 Español</option><option value=de>🇩🇪 Deutsch</option></select></label>
+ <h3>Croissance</h3><div id=life9 class=notice></div>
+ <label><input id=growth type=checkbox> Grandir sur 10 ans</label>
+ <label id=fixedLabel>Âge fixe en jours (−1 pour figer l’âge actuel)<input id=fixed_age type=number min=-1 max=3650></label>
+ <label>Rythme des cadeaux<select id=gift_speed><option value=1>Classique</option><option value=10>Sur 10 ans</option></select></label>
  <label><input id=auto type=checkbox> Soins autonomes</label><p class=hint>Sous 35 %, Puiko remonte tout seul à 65 %. Aucun besoin de jouer.</p>
  <label><input id=show type=checkbox> Afficher les cinq boutons et les jauges</label>
  <h3 style="margin-top:18px">Rythme de vie</h3><div class="need hint"><span>Besoin</span><span>Perte / h</span><span>Gain / soin</span></div>
@@ -221,10 +235,21 @@ class Panel extends HTMLElement {
       for (const k of ['nap', 'heat']) d[k] = q(k).valueAsNumber
       for (const k of Object.keys(needs))
         for (const f of ['rates', 'gains']) d[f][k] = q(f + k).valueAsNumber
+      Object.assign(d,{language:q('language').value,growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('gift_speed').value})
       return d
     }
+    q('language').value=c.language||'fr'
+    q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1;q('gift_speed').value=c.gift_speed||1
+    q('growth').onchange=()=>q('fixedLabel').hidden=q('growth').checked
+    q('growth').onchange();this.life9()
     q('apply').onclick=()=>{const d=animalDraft();if(d)this.save(d,'home')}
     this.addBtn(q('body'),'Modifier en YAML',()=>{const cfg=animalDraft();if(cfg)yamlEditor(this,'animal',0,{cfg,form:o=>{this.home({...c,...o});this.dirty=true}})})
+    const translate=translator(c.language)
+    const nodes=document.createTreeWalker(q('body'),NodeFilter.SHOW_TEXT)
+    while(nodes.nextNode()){
+      const n=nodes.currentNode,k=n.data.trim()
+      if(k&&!n.parentElement.closest('#weather,#language,#life9'))n.data=n.data.replace(k,translate(k))
+    }
   }
   yamlTab(){
     const body=this.q('body')
@@ -284,7 +309,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=080</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.8.0 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=090</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.0 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

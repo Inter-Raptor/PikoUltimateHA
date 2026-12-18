@@ -1098,11 +1098,18 @@ function show3(){
 }
 
 const changeLang13=initLang13()
-data.a=0;data.name='Piko';sound=false;
+data.a=0;data.name='Piko';sound=false;data.stay=1;data.gen=2;data.e=[0,0,0,0,0];data.n=0;let outfit=0;
 let reaction='',untilHA=0
 window.addEventListener('message',e=>{
  if(e.source!==parent||!e.data?.ultimate)return
- const {act,pet}=e.data
+ const {act,pet,wardrobe}=e.data
+ if(wardrobe&&Array.isArray(wardrobe.wear)){
+   const old=data.e[2]
+   data.e=wardrobe.wear.slice(0,5)
+   data.n=Math.min(364,7*wardrobe.stage)
+   outfit=wardrobe.wear[5]||0
+   if(old!==data.e[2]&&data.e[2])flip=now()+2600
+ }
  if([0,1,2].includes(pet))data.a=pet
  reaction=act;untilHA=performance.now()+7000;draw()
 })
@@ -1525,6 +1532,34 @@ function capShape(t,cap){
  capMuzzle.material.color.setHex(0x784530).lerp(grayNose,old)
 }
 
+const suits=group(body), fabrics=[]
+function dress(){
+ suits.visible=!!outfit
+ if(!outfit)return
+ if(!fabrics[outfit]){
+   const g=fabrics[outfit]=group(suits),[cloth,trim,badge]=[
+     [],[0x145597,0xfffcdd,0xe52342],[0xffb419,0x331e22,0xfffcdd],[0xf0f6ff,0x4089c8,0xff532a],
+     [0x9b192a,0x2a2333,0xffc33e],[0x697846,0xb7a05f,0x583216],[0xed333a,0x221f29,0xffec94],
+     [0x46688f,0xb6d5e0,0xffae29],[0x712599,0xffca33,0xfff09a]][outfit]
+   ball(g,cloth,0,0,0,1,1,1)
+   for(const y of ([1,2].includes(outfit)?[-.48,-.17,.14,.45]:[-.35])){
+     const r=Math.sqrt(1-y*y)
+     ball(g,trim,0,y,0,r+.04,.121,r+.04,cylGeo)
+   }
+   if(outfit===6)for(let i=0;i<6;i++)ball(g,trim,(i%2?1:-1)*.52,.39-.36*Math.floor(i/2),.78,.14)
+   else if(outfit===3||outfit===5){
+     box(g,trim,0,.03,.98,.44,.255,.075)
+     for(let j=0;j<3;j++)ball(g,[badge,0x52cf97,0xffc545][j],.24*(j-1),.05,1.08,.075)
+   }else if(outfit===4){box(g,badge,0,-.35,.96,.225,.15,.06);box(g,trim,0,-.35,1.03,.12,.08,.04)}
+   else if(outfit===7||outfit===8){
+     for(let j=0;j<5;j++)box(g,badge,0,.04,1.02,.054,.36,.044).rotation.z=j*Math.PI/5
+   }else ball(g,badge,0,.09,1,.144,.144,.056)
+ }
+ fabrics.forEach((g,i)=>g.visible=i===outfit)
+ suits.position.copy(belly.position);suits.position.z-=.055
+ suits.scale.set(belly.scale.x*1.17,belly.scale.y*.94,belly.scale.z*1.22)
+}
+
 function grow(t){
  let worn=equip()[2]
  for(let k=3;k<5;k++)crest.children[k].visible=!worn||k===3
@@ -1542,6 +1577,7 @@ function grow(t){
  necklace.visible=crown.visible=false
  if(animal()===2){stars.visible=false;weekly.forEach(m=>m.visible=false)}
  capShape(t,animal()===2)
+ dress()
 }
 
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}

@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Puiko Ultimat",
+        "description": "Añade el panel y los ajustes a la barra lateral. No requiere sensores."
+      }
+    },
+    "abort": {
+      "already_configured": "Puiko Ultimat ya está instalado."
+    }
+  },
+  "services": {
+    "message": {
+      "name": "Mostrar mensaje",
+      "description": "Muestra un texto temporal en Puiko.",
+      "fields": {
+        "message": {
+          "name": "Mensaje"
+        },
+        "duration": {
+          "name": "Duración en segundos (opcional)"
+        },
+        "icon": {
+          "name": "Icono (opcional)"
+        }
+      }
+    }
+  }
+}

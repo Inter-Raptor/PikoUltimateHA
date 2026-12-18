@@ -1,6 +1,10 @@
 """Clock-driven pet and rules. No Home Assistant imports or device commands."""
 
 import math
+if __package__:
+    from .progression import tick, credit
+else:
+    from progression import tick, credit
 import random
 import uuid
 from datetime import datetime, timedelta
@@ -108,7 +112,14 @@ def normalize(raw):
         or (weather and not weather.startswith("weather."))
     ):
         raise ValueError("Vérifie le prénom, l’animal et la météo.")
+    if type(raw.get("growth",True))!=bool or raw.get("gift_speed",1) not in (1,10) or type(raw.get("gift_speed",1))!=int:
+        raise ValueError("Vérifie la croissance et la vitesse des cadeaux")
+    if raw.get("language","fr") not in ("fr","en","es","de"): raise ValueError("Langue incorrecte")
     cfg = {
+        "language":raw.get("language","fr"),
+        "growth":raw.get("growth",True),
+        "fixed_age":integer(raw.get("fixed_age",-1),-1,3650),
+        "gift_speed":raw.get("gift_speed",1),
         "dashboard": dashboard(raw.get("dashboard",{})),
         "name": name,
         "animal": animal,
@@ -242,6 +253,7 @@ class Pet:
         # The previous observed state only covers time while Core was running.
         self.progress = None
         self.dirty = False
+        tick(self,now)
 
     def change(self, k, n):
         if k:
@@ -249,6 +261,7 @@ class Pet:
 
     def advance(self, t):
         """Split elapsed time at wake-up so offline sleep never counts twice."""
+        tick(self,t)
         d = self.d
         if t <= d["last"]:
             return
@@ -265,6 +278,7 @@ class Pet:
             else:
                 self.change(k, -rate * elapsed / 3600)
             if self.cfg["auto"] and d["levels"][k] < 35:
+                credit(self,k,t)
                 d["levels"][k] = 65
                 self.dirty = True
         d["last"] = t
@@ -280,10 +294,12 @@ class Pet:
             waking = self.d["until"] > t
             self.d["until"] = 0 if waking else t + 60 * self.cfg["nap"]
             self.manual = None
+            if not waking: credit(self,a,t)
             self.log(t, a, "Réveil" if waking else "Sieste")
             return
         if self.d["until"] > t:
             raise ValueError("Réveille ton animal avant ce soin.")
+        credit(self,a,t)
         self.change(a, self.cfg["gains"][a])
         text = {
             "food": "Bon appétit !",
@@ -357,6 +373,7 @@ class Pet:
                 if lane not in winners:
                     if first and r["gain_mode"] == "instant":
                         self.change(r["need"], r["amount"])
+                    if first and r["amount"]>0 and lane=="reactions": credit(self,r["need"],t)
                     self.log(t, selected, text)
             if lane in winners:
                 continue

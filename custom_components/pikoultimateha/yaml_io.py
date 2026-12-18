@@ -31,7 +31,7 @@ Loader.add_implicit_resolver('tag:yaml.org,2002:int',re.compile('^-?(?:0|[1-9][0
 Loader.add_implicit_resolver('tag:yaml.org,2002:float',re.compile(r'^-?[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?$'),list('-0123456789'))
 
 FIELDS="id label enabled message icon need amount gain_mode mode seconds repeat delay priority"
-ANIMAL="name animal weather heat auto show nap rates gains message_seconds"
+ANIMAL="language growth fixed_age gift_speed name animal weather heat auto show nap rates gains message_seconds"
 def rule_out(r):
     row={k:r[k] for k in FIELDS.split() if k in r}
     row["animations"]=r.get("choices",[r["action"]])
@@ -72,7 +72,7 @@ def extract(cfg,scope,index):
     if scope=="element":return cfg["dashboard"]["elements"][index]
     if scope=="rule":return rule_out(cfg["rules"][index])
     if scope=="dashboard":return cfg[scope]
-    if scope=="animal":return {k:cfg[k] for k in ANIMAL.split()}
+    if scope=="animal":return {k:cfg[k] for k in ANIMAL.split() if k in cfg}
     if scope in ("reactions","alerts"):
         return [rule_out(r) for r in cfg["rules"] if (r["action"]=="info")== (scope=="alerts")]
     return {"puiko":{"version":1,**{k:extract(cfg,k,0) for k in ("animal","reactions","alerts","dashboard")}}}

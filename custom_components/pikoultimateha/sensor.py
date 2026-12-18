@@ -11,7 +11,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt
 
-from . import DOMAIN
+from . import DOMAIN, progression
 from .engine import Messages
 from .engine import Pet, degrees, normalize, outlook
 
@@ -181,7 +181,9 @@ class Piko(SensorEntity):
             pet_name=self.cfg["name"],
             show=self.cfg["show"],
             autonomous=self.cfg["auto"],
-            puiko_version="0.8.0",
+            language=self.cfg["language"],
+            wardrobe=progression.state(self.pet,now),
+            puiko_version="0.9.0",
         )
         if self.cfg["dashboard"]["layout"]!="off":
             info["dashboard"]=self.cfg["dashboard"]

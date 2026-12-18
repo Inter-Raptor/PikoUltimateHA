@@ -3,26 +3,26 @@
     "step": {
       "user": {
         "title": "Puiko Ultimat",
-        "description": "Ajoute le tableau de bord et les réglages dans la barre latérale. Aucun capteur obligatoire."
+        "description": "Add the dashboard and settings to the sidebar. No sensors required."
       }
     },
     "abort": {
-      "already_configured": "Puiko Ultimat est déjà installé."
+      "already_configured": "Puiko Ultimat is already installed."
     }
   },
   "services": {
     "message": {
-      "name": "Afficher un message",
-      "description": "Affiche un texte temporaire sur Puiko.",
+      "name": "Show a message",
+      "description": "Show temporary text on Puiko.",
       "fields": {
         "message": {
           "name": "Message"
         },
         "duration": {
-          "name": "Durée en secondes (facultative)"
+          "name": "Duration in seconds (optional)"
         },
         "icon": {
-          "name": "Icône (facultative)"
+          "name": "Icon (optional)"
         }
       }
     }
