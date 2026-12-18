@@ -1,38 +1,38 @@
-# Puiko Ultimat pour Home Assistant
+# Puiko Ultimat for Home Assistant
 
-**Version 0.6.0 bêta · Interface en français · Installation manuelle**
+[Guide français](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v09/FR.md) · [English guide](https://github.com/Inter-Raptor/PikoUltimateHA/tree/test-0.9.3#start-here) · [Español](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v09/ES.md) · [Deutsch](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v09/DE.md)
 
-Quand la cafetière chauffe, ton dinosaure boit un café. Quand tu allumes la salle de bain, ton chaton passe sous la douche. Tu choisis les appareils que Puiko observe et ce que chaque événement lui apporte. Sans capteur, ton animal vit déjà tout seul.
+Give your Home Assistant dashboard a dinosaur, kitten or capybara. Puiko can sip coffee when the coffee maker starts, sleep while your phone charges and show you a message when the laundry is done. Start with no sensors and add the connections you want.
 
-**[Télécharger le ZIP 0.6.0](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-0.6.0.zip)** · **[Première installation](docs/guides/debuter.md)** · **[Mettre à jour](docs/guides/mise-a-jour.md)** · [Essayer la démo](demo/README.md)
+**[Download Puiko Ultimat 0.9.3 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/downloads/Puiko-Ultimat-0.9.3-test.zip)** · [Installation et mise à jour en français](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v09/FR.md) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/SHA256SUMS)
 
-![Une douche déclenchée par les lumières dans Home Assistant](apercus/shower06.png)
+<img src="https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/docs/v09/outfit.png" width="325" alt="Puiko playing on a Home Assistant card"> <img src="https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/docs/v09/wardrobe.png" width="325" alt="Nine categories of items in the wardrobe">
 
-## Par où commencer ?
+## Install in four steps
 
-| Tu veux… | Guide |
+1. Back up Home Assistant. Use the **0.9.3 ZIP linked above**. GitHub’s green Code button on this page downloads the older 0.6.0 source.
+2. Extract the ZIP and copy the included `pikoultimateha` directory into `/config/custom_components/`. Check that `/config/custom_components/pikoultimateha/manifest.json` exists. When upgrading, replace the files and keep your integration entry.
+3. Restart Home Assistant. On first install, go to **Settings → Devices & services → Add integration** and search for **Puiko Ultimat**.
+4. Open **Puiko Ultimat** in the sidebar. To change the language, open **Puiko · Réglages → Animal → Langue** as an administrator and select **Enregistrer**.
+
+**Upgrading from 0.8.0?** You can upgrade directly. If you have a separate dashboard card, change the existing JavaScript resource to `/puiko-ultimat-assets/pikoultimateha.js?v=093` and refresh the browser. The sidebar works without this extra step.
+
+## What can I do?
+
+| I want to… | Where to start |
 |---|---|
-| Installer Puiko, choisir ton animal et tester une lumière | [Premiers pas illustrés](docs/guides/debuter.md) |
-| Comprendre les jauges, les points et les priorités | [Réglages et règles](docs/guides/regles.md) |
-| Reproduire un café, la douche, le sommeil ou une partie sur PC | [Exemples pour la maison](exemples/README.md) |
-| Faire apparaître un message avec une température | [Alertes, automatisations et Node-RED](docs/guides/messages.md) |
-| Prévoir la neige ou la chaleur | [Météo](docs/guides/meteo.md) |
-| Découvrir les animations et leurs déclencheurs | [Galerie](docs/animations/README.md) |
-| Mettre le jeu dans un tableau de bord personnel | [Carte facultative](docs/guides/carte.md) |
-| Résoudre un problème, mettre à jour ou retirer Puiko | [Maintenance](docs/guides/mise-a-jour.md) |
-| Consulter toutes les instructions sur une seule page | [Manuel complet](docs/guides/manuel.md) |
+| Dress my pet or open a gift | Tap ☰ or the gift icon on the card. Choose from 314 items, including color variants. |
+| Pick a pace | In Pet settings, choose 1, 5 or 10 years, or unlock everything. New pets start at 5 years. |
+| Connect an appliance | Open Reactions, pick an animation, choose a sensor and set a condition. [Browse 60 animations](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v08/galerie.md) |
+| Show a warning or a reading | Use Alerts for a threshold, a message and a repeat interval. Alerts can appear during a reaction. |
+| Send a message | Use the action `pikoultimateha.message` or [import the Node-RED flow](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/Puiko-Node-RED.json). |
+| Put Puiko beside my other cards | Copy the card YAML from My card. Optional tiles can show values or control devices. [Dashboard instructions](https://github.com/Inter-Raptor/PikoUltimateHA/tree/test-0.9.3#optional-dashboard-card) |
+| Edit or share my setup | [YAML guide](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v08/README.md) · [Example](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v08/maison.yaml) · [AI editing instructions](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.3/docs/v08/AI-GUIDE.md) |
 
-## Une partie pour la maison
+One pet is shared across the home. A YAML export holds settings only. **Removing the integration deletes the shared progress.** Keep a full Home Assistant backup for recovery. Review imported device actions before saving. Puiko’s notifications are supplementary.
 
-| Manger | Boire | Se laver | Jouer |
-|:---:|:---:|:---:|:---:|
-| ![Repas](apercus/phonefood.png) | ![Eau](apercus/phonewater.png) | ![Douche](apercus/phonewash.png) | ![Jeu](apercus/phoneplay.png) |
+## Versions
 
-Les captures viennent d’une instance de test et montrent plusieurs étapes du développement. Les données sont simulées.
+The latest test build is [0.9.3](https://github.com/Inter-Raptor/PikoUltimateHA/tree/test-0.9.3). It fixes a misleading error when saving unchanged YAML. Tests use simulated Home Assistant data. Live validation of this build is pending.
 
-- **Puiko Ultimat** affiche l’animal et les cinq soins. **Puiko · Réglages** permet aux administrateurs de configurer les réactions sans écrire de YAML.
-- Le serveur Home Assistant conserve les jauges et suit les événements, même quand les écrans sont fermés. Une partie est partagée entre les utilisateurs autorisés.
-- Les réactions utilisent les états des appareils. Le jeu ne commande pas les équipements.
-- [PikoLife classique](https://github.com/Inter-Raptor/PikoLife) reste indépendant, avec ses propres sauvegardes et sa progression annuelle.
-
-Le dépôt conserve son nom historique **PikoUltimateHA**. Dans Home Assistant, cherche **Puiko Ultimat**. La version 0.6.0 est distribuée ici en ZIP. [Somme SHA-256](SHA256SUMS) · [Code de l’intégration](custom_components/pikoultimateha/) · [Tests et limites](docs/projet/README.md) · [Licence Three.js](THREE-LICENSE.txt).
+[Previous 0.9.2 build](https://github.com/Inter-Raptor/PikoUltimateHA/tree/test-0.9.2) · [Older 0.6.0 guide and downloads](GUIDE-0.6.0-FR.md) · [PikoLife Classic, a separate game](https://github.com/Inter-Raptor/PikoLife) · [Three.js license](THREE-LICENSE.txt)
