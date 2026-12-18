@@ -1,67 +1,89 @@
-# Installer, mettre à jour et retirer PikoUltimateHA
+# Installer Puiko et réussir sa première réaction
 
-Piko raconte ce qui se passe à la maison. Il salue les habitants, indique les appareils en marche et montre le temps prévu aujourd’hui. Tu peux laisser le tableau de bord fermé, les règles tournent dans Home Assistant.
+[Accueil](../../README.md) · [Déjà installé ? Mise à jour](mise-a-jour.md)
 
-**Version de test en français.** Carte testée dans Chromium avec des données simulées, moteur testé séparément en Python. L’installation sur Home Assistant reste à valider. Projet indépendant de PikoLife et PikoLife-Card. Aucun soin obligatoire, aucune commande envoyée aux appareils.
+## 1. Choisir le bon fichier
 
-## Installation manuelle
+Télécharge **[Puiko-Ultimat-0.6.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-0.6.0.zip)**. Le bouton vert Code de GitHub télécharge tout le dépôt, avec une arborescence différente.
 
-1. Télécharge [l’archive du projet](https://github.com/Inter-Raptor/PikoUltimateHA/archive/refs/heads/main.zip) et décompresse-la. Sauvegarde ta configuration HA.
-2. Copie le dossier `custom_components/pikoultimateha` dans `/config/custom_components/`. Le fichier manifest.json doit se trouver dans `/config/custom_components/pikoultimateha/`.
-3. Crée `/config/www/pikoultimateha/` et copie dedans les **deux fichiers** du dossier www. Aucun fichier personnel dans ce dossier public.
-4. Redémarre Home Assistant. Ouvre **Paramètres → Appareils et services → Ajouter une intégration → PikoUltimateHA**. Choisis éventuellement ton entité météo et le seuil de forte chaleur.
-5. Dans **Paramètres → Tableaux de bord → ⋮ → Ressources**, ajoute `/local/pikoultimateha/pikoultimateha.js?v=01` comme module JavaScript. Active le mode avancé dans ton profil si nécessaire.
-6. Recharge la page et ajoute une carte manuelle sur ton tableau de bord.
+Prévois un compte administrateur et une sauvegarde récente de Home Assistant. Si tu as seulement PikoLife classique, suis la première installation. Si tu as déjà le dossier `custom_components/pikoultimateha`, lis [la mise à jour](mise-a-jour.md).
 
-```yaml
-type: custom:piko-ultimate-ha
-entity: sensor.pikoultimateha
-animal: dino
+## 2. Installer les fichiers par une seule des deux méthodes
+
+### Méthode A · Avec un gestionnaire de fichiers
+
+1. Décompresse le ZIP sur ton ordinateur. Ouvre le dossier `custom_components` de l’archive.
+2. Ouvre le dossier de configuration de Home Assistant avec le partage Samba ou un éditeur qui permet de copier des dossiers. C’est le dossier qui contient `configuration.yaml`. Tu n’as rien à modifier dans ce fichier.
+3. Dans ce dossier, ouvre `custom_components` ou crée-le s’il manque.
+4. Copie uniquement le dossier **pikoultimateha** complet dedans. Conserve les autres dossiers présents.
+5. Contrôle le résultat. Tu dois retrouver cette structure, avec un seul niveau `custom_components`.
+
+```text
+/config/
+├── configuration.yaml
+└── custom_components/
+    └── pikoultimateha/
+        ├── manifest.json
+        ├── __init__.py
+        ├── config_flow.py
+        ├── engine.py
+        ├── sensor.py
+        ├── services.yaml
+        ├── strings.json
+        ├── translations/
+        └── frontend/
+            ├── panel.js
+            ├── piko-stage.html
+            └── pikoultimateha.js
 ```
 
-Choix possibles pour animal · `dino`, `chat`, `capybara`. Vérifie l’identifiant du capteur créé si tu as renommé une entité. Si la scène est vide, vérifie que piko-stage.html est à côté du module. En cas de cache, essaie Ctrl + F5.
+### Méthode B · Avec Terminal & SSH sur Home Assistant OS
 
-## Ta première interaction
+1. Dépose le ZIP entier, sans le décompresser, à côté de `configuration.yaml`. Vérifie le nom, notamment l’absence de « (1) ».
+2. Ouvre Terminal & SSH. Si tu ne l’as pas, tu peux utiliser la méthode A. Le terminal doit disposer de la commande `unzip`.
+3. Copie cette ligne complète puis appuie sur Entrée.
 
-Ouvre **Appareils et services → PikoUltimateHA → Configurer → Ajouter une réaction**. Choisis un modèle, les entités, leur état ou leur seuil et le message. Pour essayer sans déclencher un vrai détecteur, utilise une entrée booléenne de test et l’état `on`.
+```sh
+cd /config && test ! -e custom_components/pikoultimateha && unzip -n Puiko-Ultimat-0.6.0.zip 'custom_components/pikoultimateha/*' && test -f custom_components/pikoultimateha/manifest.json && echo "Puiko copié"
+```
 
-| Modèle | Source à choisir | Condition | Réglage conseillé |
-|---|---|---|---|
-| Retour à la maison | Personne ou téléphone | home | Une règle par personne, message « Bonjour Alex ! ». Il faut d’abord avoir vu la personne absente. |
-| Aspirateur | Robot | cleaning | Maintenir pendant le nettoyage |
-| Fuite | Un ou plusieurs détecteurs | on | Une seule source suffit, priorité 5, maintien |
-| Consommation | Puissance en W | > 4000 | Délai de 30 s, message « Maison · {valeur} W » |
-| Pollen | Indice local | > 3 selon ton échelle | Répéter toutes les 10 minutes |
-| Jeu vidéo | Prise du PC en W | 180 à 350 | Vérifier les watts réels sur son PC |
+Attends **Puiko copié**. Si rien ne s’affiche, le dossier existe peut-être déjà. En cas d’erreur, consulte [le dépannage](mise-a-jour.md) avant de poursuivre.
 
-La condition est commune à toutes les entités de la règle. Tu peux exiger toutes les sources ou une seule. Pour utiliser des seuils différents, ajoute plusieurs règles avec le même modèle. Les états bruts figurent dans les outils de développement. La durée et la répétition sont vérifiées toutes les 5 secondes et aux changements d’état. Un délai de répétition nul donne une seule réaction par activation. Le maintien conserve la bulle. La priorité la plus élevée passe devant, puis la plus récente.
+## 3. Faire apparaître Puiko dans la barre latérale
 
-Le journal affiche les 20 derniers déclenchements en mémoire. Un redémarrage ou une modification des options le vide et réévalue les règles. Les messages, valeurs et entités indisponibles figurent dans les attributs du capteur, que Home Assistant peut enregistrer. N’y mets aucune information confidentielle. Ces indications visuelles ne remplacent jamais les alarmes ni les notifications de sécurité.
+1. Redémarre Home Assistant depuis les paramètres. Cela interrompt brièvement les automatisations. Attends que l’interface revienne, puis actualise-la.
+2. Va dans **Paramètres → Appareils et services → Ajouter une intégration**.
+3. Recherche **Puiko Ultimat**, sélectionne-le et valide une seule fois.
+4. Recharge la page si nécessaire. Ouvre **Puiko Ultimat** pour voir le jeu. Ouvre **Puiko · Réglages** avec ton compte administrateur pour le configurer.
 
-## Météo
+Tu peux t’arrêter ici si tu veux seulement jouer. Les deux panneaux sont intégrés. La carte Lovelace est facultative.
 
-Le bandeau du haut affiche le temps actuel. Le décor anticipe la neige, la pluie ou une forte chaleur annoncée aujourd’hui. Aucun flocon lié au mois de décembre. Le seuil de 32 °C est personnalisable et ne constitue pas une alerte canicule officielle.
+## 4. Choisir ton animal
 
-Le moteur demande les [prévisions Home Assistant](https://www.home-assistant.io/integrations/weather/) toutes les 15 minutes. Il retient les heures restantes du jour dans le fuseau de HA ou, à défaut, la prévision quotidienne. Sans prévision, seul le temps actuel est utilisé. Sans entité météo, le décor reste neutre.
+![Onglet Animal de Puiko](../../apercus/reglages.png)
 
-## Périmètre et retrait
+Dans **Animal**, saisis un prénom, choisis Dinosaure, Chaton ou Capybara et garde les soins autonomes pour commencer. Laisse la météo vide si tu n’as pas d’entité météo. Descends jusqu’à **Enregistrer**.
 
-20 modèles de réaction combinent messages, pictogrammes et gestes 3D partagés. Pas encore de mini-jeu, de panneau latéral dédié ni d’accessoires 3D propres à chaque appareil. Le rendu reprend les animaux de PikoLife avec Three.js (voir THREE-LICENSE.txt). Test local du moteur avec `python test_engine.py` depuis la racine.
+Sur le jeu, appuie sur la pomme. L’animal mange et la barre Faim remonte, sauf si elle est déjà pleine. Le bouton Journal permet de lire les niveaux. Un clic sur la lune lance la sieste, un second réveille l’animal.
 
-Pour retirer cette version, supprime sa carte, sa ressource et son intégration, puis uniquement ses dossiers pikoultimateha dans www et custom_components. Redémarre Home Assistant. Conserve les dossiers de PikoLife classique.
+## 5. Tester une lumière déjà présente chez toi
 
-## Mise à jour manuelle
+Choisis une lumière dont tu peux changer l’état facilement. Pour que le test soit clair, commence avec la lumière éteinte.
 
-Sauvegarde Home Assistant. Conserve la même entrée d’intégration. Remplace les fichiers du composant et les deux fichiers web par ceux de la même version. Redémarre HA, modifie le suffixe de la ressource existante (par exemple `?v=02`) puis recharge le navigateur sans cache. Ne crée pas une deuxième ressource.
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction**.
+2. Donne-lui le nom **Douche test**. Sélectionne **Hygiène → Douche**.
+3. Appuie sur **Tester l’animation**. Pendant 9 secondes, tu vois le rendu sans changer les points. Tu peux arrêter le test.
+4. Dans la recherche, tape le nom de ta lumière puis clique sur le résultat. Vérifie que son identifiant apparaît dans la règle.
+5. Sélectionne **État exact** et écris `on` en minuscules. Choisis **Par minute d’activité** et **2**. L’affichage continu est automatique.
+6. Laisse le délai à zéro et enregistre. Vérifie que **Douche test** apparaît dans ta liste.
+7. Allume la lumière. La douche doit démarrer. Éteins-la au bout d’une minute. La douche doit s’arrêter et la propreté doit avoir gagné deux points si elle était au-dessous de 99 %.
 
-## Diagnostic
+![Réglages du gain progressif](../../apercus/gain06.png)
 
-| Symptôme | Vérification |
-|---|---|
-| Intégration introuvable | Vérifie le chemin du fichier manifest.json, le redémarrage et les journaux HA. |
-| Carte inconnue | Vérifie le chemin du module dans Ressources et recharge le tableau de bord. |
-| Flocons sans personnage | Vérifie la présence de piko-stage.html, puis ouvre directement son chemin sous /local/pikoultimateha/ sur ton serveur. La démo autonome utilise un rendu intégré différent. |
-| Aucun événement | Compare l’état brut de l’entité à la condition et vérifie la durée minimale. |
-| Décor sans prévisions | Vérifie les prévisions disponibles pour le jour actuel dans ton fournisseur météo. |
+Si le test échoue, vérifie l’état brut de l’entité dans **Outils de développement → États**. `on` et `off` sont les valeurs utilisées par une lumière classique, même si les textes affichés sont traduits. Vérifie aussi qu’aucune réaction plus haute dans la liste n’est active.
 
-[Accueil](../../README.md)
+Pour essayer sans installer de capteur, crée une entrée de type **Interrupteur** dans **Paramètres → Appareils et services → Entrées**. Utilise son identifiant `input_boolean.…` à la place de la lumière. Tu peux ensuite suspendre ou supprimer la règle de test.
+
+**Suite** · [Comprendre les cinq jauges](regles.md) · [Configurer quatre capteurs pour le café](../../exemples/README.md)
+
+[Lire le manuel complet](manuel.md)

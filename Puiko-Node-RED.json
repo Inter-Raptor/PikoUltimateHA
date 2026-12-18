@@ -1,0 +1,86 @@
+[
+  {
+    "id": "769feafa4d280301",
+    "type": "tab",
+    "label": "Puiko • Messages",
+    "disabled": false,
+    "info": "Sélectionner le serveur Home Assistant dans le nœud Action."
+  },
+  {
+    "id": "769feafa4d280303",
+    "type": "inject",
+    "z": "769feafa4d280301",
+    "name": "Durée par défaut",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "once": false,
+    "repeat": "",
+    "crontab": "",
+    "onceDelay": 0.1,
+    "payload": "{\"message\": \"Le four est prêt !\", \"icon\": \"🍕\"}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 100,
+    "wires": [
+      [
+        "769feafa4d280302"
+      ]
+    ]
+  },
+  {
+    "id": "769feafa4d280304",
+    "type": "inject",
+    "z": "769feafa4d280301",
+    "name": "20 secondes",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "once": false,
+    "repeat": "",
+    "crontab": "",
+    "onceDelay": 0.1,
+    "payload": "{\"message\": \"La lessive est terminée\", \"icon\": \"🧺\", \"duration\": 20}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 180,
+    "wires": [
+      [
+        "769feafa4d280302"
+      ]
+    ]
+  },
+  {
+    "id": "769feafa4d280302",
+    "type": "api-call-service",
+    "z": "769feafa4d280301",
+    "name": "Puiko • Afficher",
+    "server": "",
+    "version": 7,
+    "debugenabled": false,
+    "action": "pikoultimateha.message",
+    "domain": "pikoultimateha",
+    "service": "message",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "payload",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "outputProperties": [],
+    "queue": "none",
+    "blockInputOverrides": true,
+    "x": 490,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  }
+]

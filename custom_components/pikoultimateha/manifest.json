@@ -1,1 +1,7 @@
-{"domain":"pikoultimateha","name":"PikoUltimateHA","version":"0.1.0","config_flow":true,"codeowners":["@Inter-Raptor"],"documentation":"https://github.com/Inter-Raptor/PikoUltimateHA","dependencies":["sensor"],"integration_type":"service","iot_class":"local_push"}
+{
+ "domain":"pikoultimateha","name":"Puiko Ultimat","version":"0.6.0",
+ "config_flow":true,"codeowners":["@Inter-Raptor"],
+ "documentation":"https://github.com/Inter-Raptor/PikoUltimateHA",
+ "dependencies":["sensor","panel_custom","websocket_api"],
+ "integration_type":"service","iot_class":"local_push"
+}

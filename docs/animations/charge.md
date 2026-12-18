@@ -1,27 +1,11 @@
-# Téléphone en charge
+# En charge
 
-[Galerie](README.md) · [Fiche suivante](clock.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Recharge](../../images/charge.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Divers → En charge** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Téléphone branché**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko hoche la tête près du symbole de batterie.
+![Aperçu de démonstration](../../images/charge.png)
 
-> Téléphone en charge
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Téléphone en charge**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Recharge**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Téléphone en charge |
-| Condition | Égal à on |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Pour un capteur textuel, remplace on par son état exact. Un capteur de pourcentage seul ne signale pas le branchement.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

@@ -1,0 +1,24 @@
+message:
+  name: Afficher un message
+  description: Affiche une bulle temporaire sans modifier les jauges.
+  fields:
+    message:
+      name: Message
+      required: true
+      example: Le four est prêt !
+      selector:
+        text:
+    duration:
+      name: Durée en secondes
+      description: Laisser vide pour utiliser la durée de Puiko.
+      selector:
+        number:
+          min: 1
+          max: 3600
+          step: 1
+          mode: box
+    icon:
+      name: Icône
+      example: 🍕
+      selector:
+        text:

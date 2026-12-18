@@ -1,27 +1,11 @@
-# Consommation
+# Électricité
 
-[Galerie](README.md) · [Fiche suivante](charge.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Énergie](../../images/power.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Divers → Électricité** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Puissance du logement supérieure au seuil choisi**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko attire le regard avec le bras et un éclair.
+![Aperçu de démonstration](../../images/power.png)
 
-> Maison · 5 420 W
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Consommation**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Énergie**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Puissance totale en W |
-| Condition | Supérieur à 4 000 pendant 30 s |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Saisis Maison · {valeur} W. Si ton compteur fournit des kW, utilise 4 et remplace aussi l’unité du message.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

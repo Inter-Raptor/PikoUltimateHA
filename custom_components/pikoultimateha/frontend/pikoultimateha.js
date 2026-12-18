@@ -1,0 +1,236 @@
+const icons = {
+  hello: '👋',
+  done: '✅',
+  clean: '🧹',
+  coffee: '☕',
+  mail: '✉️',
+  fire: '🔥',
+  air: '🫧',
+  sneeze: '🌾',
+  cold: '🧣',
+  heat: '🌡️',
+  info: '💬',
+  power: '⚡',
+  toilet: '🧻',
+  charge: '🔋',
+  leak: '💧',
+  food: '🍎',
+  wash: '🧼',
+  clock: '⏰',
+  music: '🎵',
+  play: '🎮'
+}
+const skies = {
+  sunny: 'Soleil',
+  'clear-night': 'Nuit claire',
+  partlycloudy: 'Éclaircies',
+  cloudy: 'Nuageux',
+  fog: 'Brouillard',
+  snowy: 'Neige',
+  'snowy-rainy': 'Pluie et neige',
+  pouring: 'Forte pluie',
+  rainy: 'Pluie',
+  lightning: 'Orage',
+  'lightning-rainy': 'Pluie et orages',
+  windy: 'Vent',
+  'windy-variant': 'Vent',
+  hail: 'Grêle',
+  exceptional: 'Temps exceptionnel'
+}
+class Ultimate extends HTMLElement {
+  static getStubConfig() {
+    return {
+      entity: 'sensor.puiko_ultimat',
+    }
+  }
+  getGridOptions() {
+    return {
+      columns: 12,
+      rows: 'auto',
+      min_columns: 6
+    }
+  }
+  getCardSize() {
+    return 7
+  }
+  setConfig(c) {
+    this.cfg = c
+    if (!this.shadowRoot) {
+      const root = this.attachShadow({
+        mode: 'open'
+      })
+      this.q = s => root.querySelector(s)
+      root.innerHTML = `<style>
+ :host{display:block;color:#fff9e6;font:600 14px system-ui}
+ article{position:relative;overflow:hidden;border-radius:5cqw;background:#124542;container-type:inline-size;aspect-ratio:1}
+ iframe,.veil,.fx{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+ .snow{background:#a3ceff28}.hot{background:linear-gradient(#ff922595,#ffdb5b22 70%)}.rain{background:#34446944}
+ .fx .drop{top:-8%;width:var(--size);height:calc(var(--size)*1.58);animation:pour var(--time) linear infinite;opacity:var(--opacity)}
+ .drop svg{width:100%;height:100%;overflow:visible}
+ @keyframes pour{0%{transform:translate(0,0) rotate(9deg)}100%{transform:translate(-14cqw,110cqw) rotate(9deg)}}
+ .fx .splash{top:var(--y);height:1.3cqw;width:5cqw;border:1.5px solid #d4faff;border-radius:100%;animation:ripple 1.65s ease-out infinite}
+ @keyframes ripple{0%{opacity:0;transform:scale(.1)}12%{opacity:.9}52%,100%{opacity:0;transform:scale(1.15)}}
+ .rain{background:linear-gradient(#2c517379,#21587925 60%,#0d344937)}
+ .fx i{position:absolute;top:-10%;animation:fall linear infinite;color:white;font-style:normal;text-shadow:0 1px 5px #3477}
+ @keyframes fall{to{transform:translate(5cqw,115cqw) rotate(60deg)}}
+ header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+ header{top:4%}footer{bottom:4%}
+ header div,footer,button,aside{background:#0b3739ed;color:#fff8df;border-radius:4cqw;padding:2.5cqw 3.5cqw;font-size:3.4cqw}
+ button{border:0;cursor:pointer;font:inherit;font-size:3.4cqw}
+ strong{display:block;font-size:4.3cqw}small{font-size:2.9cqw;color:#a6f3db}
+ output{position:absolute;top:23%;left:7%;right:7%;text-align:center;color:#113e41;background:#fffae4;border-radius:4cqw;padding:2.4cqw;font:750 4cqw/1.2 system-ui;overflow-wrap:anywhere;max-height:24%;overflow:auto}
+ output:empty,b:empty{display:none}output.danger{background:#a92334;color:white}
+ b{position:absolute;left:65%;top:48%;font-size:10cqw;animation:bob 1.5s ease-in-out infinite alternate}
+ @keyframes bob{to{transform:translateY(-2cqw) rotate(10deg)}}
+ aside{position:absolute;inset:3%;overflow:auto}aside button{float:right;background:#ffffff20}p{border-top:1px solid #ffffff36;padding-top:2cqw}
+ .meters{display:flex;gap:1cqw;position:absolute;inset:auto 3% 3%;height:15%}
+ .meters button{flex:1;min-width:0;background:#0b3739ee;border-radius:3cqw;font-size:2.9cqw;padding:1cqw .65cqw;line-height:1.15}
+ .meters button:active{transform:scale(.94)}.meters button:disabled{opacity:.68}
+ .meters em{display:block;font:normal 4.7cqw system-ui}
+ .meters i{display:block;height:1.25cqw;border-radius:2cqw;background:#071e23;margin:.8cqw .5cqw;overflow:hidden}
+ .meters span{display:block;height:100%;border-radius:2cqw}
+ footer{bottom:20%;font-size:3.1cqw;padding:1.45cqw 2.6cqw;left:8%;right:8%}
+ .compact footer{bottom:4%}.compact .meters{display:none}
+ aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
+ </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><button>Journal ☰</button></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
+      this.stats = [
+        ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
+        ['water', '💧', 'Soif', '#54cffa', 'Donner à boire'],
+        ['rest', '🌙', 'Repos', '#b69dfa', 'Dormir'],
+        ['wash', '🧼', 'Propreté', '#55dfcb', 'Laver'],
+        ['play', '❤️', 'Joie', '#ff8097', 'Jouer']
+      ]
+      for (const [key, icon, label, color] of this.stats) {
+        const btn = document.createElement('button');
+        btn.dataset.key = key
+        btn.innerHTML = '<em>' + icon + '</em><label>' + label + '</label><i><span style="background:' + color + '"></span></i>'
+        btn.onclick = async () => {
+          if (this.pending) return;
+          this.pending = true
+          try {
+            await this.h.callWS({
+              type: 'pikoultimateha/care',
+              action: key
+            })
+          } catch (e) {
+            this.q('output').textContent = e.message || 'Soin indisponible'
+          } finally {
+            this.pending = false
+          }
+        }
+        this.q('.meters').append(btn)
+      }
+      this.q('header button').onclick = () => this.q('aside').hidden = false
+      this.q('aside button').onclick = () => this.q('aside').hidden = true
+      this.q('iframe').onload = () => this.send()
+      this.q('iframe').src = new URL('piko-stage.html?v=060', import.meta.url).href
+    }
+    this.prev = null
+    if (this.h) this.hass = this.h
+  }
+  send() {
+    this.q('iframe').contentWindow?.postMessage({
+      ultimate: true,
+      act: this.act || '',
+      pet: Math.max(0, ['dino', 'chat', 'capybara'].indexOf(this.cfg.animal || this.pet))
+    }, '*')
+  }
+  set hass(h) {
+    this.h = h;
+    if (!this.cfg) return
+    const state = this.cfg.entity ? h.states[this.cfg.entity] : h.states['sensor.puiko_ultimat'] || Object.values(h.states).find(x => x.attributes?.puiko_version)
+    if (state === this.prev) return
+    this.prev = state
+    const attrs = state?.attributes || {}
+    this.pet = attrs.animal
+    this.q('article').classList.toggle('compact', !attrs.show)
+    for (const [key, icon, label, color, action] of this.stats) {
+      const btn = this.q('[data-key=' + key + ']'),
+        n = attrs.levels?.[key] ?? 0
+      btn.querySelector('span').style.width = n + '%'
+      btn.querySelector('label').textContent = key === 'rest' && attrs.sleeping ? 'Réveil' : label
+      btn.title = (key === 'rest' && attrs.sleeping ? 'Réveiller' : action) + ' · ' + n + ' %'
+      btn.setAttribute('aria-label', btn.title)
+      btn.disabled = !attrs.levels || !!attrs.sleeping && key !== 'rest' || !!this.cfg.preview
+    }
+    this.q('header small').textContent = attrs.pet_name || 'Puiko'
+
+    const q = this.q,
+      a = state?.attributes || {},
+      sky = a.sky || [],
+      cur = a.current,
+      events = a.events || [],
+      ex = events[0], animation = events.find(e => e.action !== "info")
+    const has = (...keys) => keys.some(k => sky.includes(k)),
+      snow = has('snowy', 'snowy-rainy') || cur?.includes('snowy'),
+      hot = Math.max(a.temp ?? -100, a.high ?? -100) >= a.limit
+    const rain = ['rainy', 'pouring', 'lightning-rainy'].includes(cur) || has('rainy', 'pouring', 'lightning-rainy')
+    const kind = snow ? 'snow' : hot ? 'hot' : rain ? 'rain' : ''
+    if (kind !== this.kind) {
+      this.kind = kind;
+      q('.veil').className = 'veil ' + kind
+      q('.fx').replaceChildren()
+      if (snow)
+        for (let j = 0; j < 36; j++) {
+          let el = document.createElement('i');
+          el.textContent = '❄'
+          el.style.cssText = 'left:' + ((j * 37) % 99) + '%;font-size:' + (2 + j % 3) + 'cqw;animation-duration:' + (6 + j % 5) + 's;animation-delay:-' + j * .71 + 's'
+          q('.fx').append(el)
+        }
+      if (kind === 'rain') {
+        for (let j = 0; j < 52; j++) {
+          let el = document.createElement('i'),
+            d = (j * 31 % 53) / 53
+          el.className = 'drop'
+          el.style.cssText = 'left:' + ((j * 41) % 114) + '%;--size:' + (1.12 + d * 1.52) + 'cqw;--opacity:' + (.39 + d * .57) + ';--time:' + (2.2 - d * 1.04) + 's;animation-delay:-' + j * .373 + 's'
+          el.innerHTML = '<svg viewBox="0 0 16 26"><path d="M8 1C6 8 1 12 1 18a7 7 0 0 0 14 0C15 12 10 8 8 1Z" fill="#40c5ef" stroke="#bcefff" stroke-width="1.1"/><path d="M3 19Q8 24 13 17Q12 23 8 23Q4 23 3 19" fill="#117bbc"/><path d="M5 18Q4 16 7 11" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/><circle cx="10" cy="21" r="1.1" fill="#a2fbff"/></svg>'
+          q('.fx').append(el)
+        }
+        for (let j = 0; j < 10; j++) {
+          let el = document.createElement('i');
+          el.className = 'splash';
+          el.style.cssText = 'left:' + (17 + j * 7) + '%;--y:' + (76 + 3 * Math.sin(j)) + '%;animation-delay:-' + j * .43 + 's';
+          q('.fx').append(el)
+        }
+      }
+    }
+    q('strong').textContent = [skies[cur] || (a.weather_set ? 'Indisponible' : 'Maison'), a.temp != null ? a.temp + ' °C' : ''].join(' ')
+    let title = sky.length || a.high != null ? [has('snowy', 'snowy-rainy') ? 'Neige prévue' : has('lightning', 'lightning-rainy') ? 'Orages prévus' : hot ? 'Forte chaleur' : has('rainy', 'pouring') ? 'Pluie prévue' : skies[sky[0]] || 'Prévisions', a.high != null ? 'jusqu’à ' + a.high + ' °C' : ''].filter(Boolean).join(' · ') : a.weather_set ? 'Prévisions indisponibles' : a.levels ? this.stats.map(([k, _, label]) => [label, a.levels[k]]).sort((a, b) => a[1] - b[1])[0].join(' · ') + ' %' : 'Puiko Ultimat'
+    q('footer span').textContent = title
+    q('footer small').textContent = a.forecast_type ? 'Aujourd’hui' : !a.weather_set && a.levels ? (a.autonomous ? 'Autonome' : 'Manuel') : ''
+    const bad = !state || ['unknown', 'unavailable'].includes(state.state)
+    q('output').textContent = bad ? 'Vérifie le capteur Puiko Ultimat' : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? 'Forte chaleur · Pense à boire !' : a.missing?.length ? 'Capteur indisponible · Voir journal' : ''
+    q('output').className = ex?.priority >= 5 ? 'danger' : ''
+    this.act = animation?.action || (hot ? 'heat' : cur === 'sunny' ? 'sun' : '')
+    const info = ex?.action === 'info'
+    if (info) q('output').textContent = (ex.icon || '💬') + '  ' + ex.text
+    q('b').textContent = info || ['coffee','heat','wash','sun','food','play','water'].includes(this.act) ? '' : animation?.icon || icons[this.act] || ''
+    if (!info && ((!ex && hot && !bad) || (['coffee','heat','wash'].includes(this.act) && ex?.priority < 5 && ['Pause café','Sous la douche','Il fait chaud','Il fait chaud au salon'].includes(ex.text)))) q('output').textContent=''
+    const frameKey = [this.pet, this.act, animation?.at].join(':')
+    if (this.frameKey !== frameKey) {
+      this.frameKey = frameKey;
+      this.send()
+    }
+    let list = q('aside div');
+    list.replaceChildren()
+    const line = t => {
+      let p = document.createElement('p');
+      p.textContent = t;
+      list.append(p)
+    }
+    if (a.levels) line(this.stats.map(([k, _, label]) => label + ' ' + a.levels[k] + ' %').join(' · '))
+    for (let e of events) line('En cours · ' + e.text)
+    for (let s of a.missing || []) line('Indisponible · ' + s)
+    for (let e of a.journal || []) line(new Date(e.at * 1000).toLocaleTimeString('fr-FR') + ' · ' + e.text)
+    if (!list.children.length) line('Aucun événement')
+  }
+}
+if (!customElements.get('puiko-ultimat-card')) {
+  customElements.define('puiko-ultimat-card', Ultimate)
+  window.customCards = window.customCards || []
+  window.customCards.push({
+    type: 'puiko-ultimat-card',
+    name: 'Puiko Ultimat',
+    description: 'La maison racontée par Piko'
+  })
+}

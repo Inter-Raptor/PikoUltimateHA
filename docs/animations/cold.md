@@ -1,27 +1,11 @@
 # Froid
 
-[Galerie](README.md) · [Fiche suivante](coffee.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Froid](../../images/cold.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Divers → Froid** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Température sous le seuil**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko grelotte avec une écharpe en pictogramme.
+![Aperçu de démonstration](../../images/cold.png)
 
-> Brrr… il fait 17 °C
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Froid**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Froid**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Sonde du bureau |
-| Condition | Inférieur à 18 °C |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Essaie un délai de 300 secondes. La consigne du radiateur peut différer de la température mesurée.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

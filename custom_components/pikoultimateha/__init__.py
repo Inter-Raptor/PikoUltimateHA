@@ -1,12 +1,134 @@
+import time
+from pathlib import Path
+
+import voluptuous as vol
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components import websocket_api as ws
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
+
+from .engine import NEEDS, normalize
+
 DOMAIN = "pikoultimateha"
+BASE = "/puiko-ultimat-assets"
+PANELS = [
+    ("puiko-ultimat", "Puiko Ultimat", "mdi:paw", False),
+    ("puiko-reglages", "Puiko · Réglages", "mdi:tune", True),
+]
+
+
+@ws.websocket_command(
+    {
+        vol.Required("type"): "pikoultimateha/config",
+        vol.Optional("settings"): dict,
+        vol.Optional("revision"): int,
+    }
+)
+@ws.require_admin
+@callback
+def settings(hass, conn, msg):
+    pet = hass.data.get(DOMAIN)
+    if not pet:
+        conn.send_error(
+            msg["id"], "offline", "Puiko démarre. Réessaie dans un instant."
+        )
+        return
+    if "settings" in msg:
+        if msg.get("revision") != pet.revision:
+            conn.send_error(
+                msg["id"], "conflict", "Réglages modifiés ailleurs. Recharge la page."
+            )
+            return
+        try:
+            cfg = normalize(msg["settings"])
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as err:
+            conn.send_error(msg["id"], "invalid", str(err))
+            return
+        if cfg != pet.cfg:
+            hass.config_entries.async_update_entry(pet.entry, options=cfg)
+            pet.configure(cfg)
+    conn.send_result(
+        msg["id"],
+        {"settings": pet.cfg, "revision": pet.revision, "entity": pet.entity_id},
+    )
+
+
+@ws.websocket_command(
+    {vol.Required("type"): "pikoultimateha/care", vol.Required("action"): vol.In(NEEDS)}
+)
+@callback
+def care(hass, conn, msg):
+    pet = hass.data.get(DOMAIN)
+    if not pet or not conn.user.permissions.check_entity(pet.entity_id, "control"):
+        conn.send_error(msg["id"], "not_allowed", "Soin indisponible ou non autorisé.")
+        return
+    now = time.time()
+    try:
+        pet.pet.care(msg["action"], now)
+    except ValueError as err:
+        conn.send_error(msg["id"], "sleep", str(err))
+        return
+    pet.update_view()
+    conn.send_result(msg["id"])
+
+
+async def async_setup(hass, config):
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(BASE, str(Path(__file__).parent / "frontend"), False)]
+    )
+    async def message(call):
+        pet = hass.data.get(DOMAIN)
+        if pet is None:
+            raise HomeAssistantError("Puiko est indisponible.")
+        if uid := call.context.user_id:
+            user = await hass.auth.async_get_user(uid)
+            if not user or not user.permissions.check_entity(pet.entity_id, "control"):
+                raise Unauthorized()
+        now = time.time()
+        try:
+            pet.messages.add(call.data["message"], call.data["icon"],
+                             call.data.get("duration", pet.cfg["message_seconds"]), now)
+        except ValueError as exc:
+            raise HomeAssistantError(str(exc)) from exc
+        pet.update_view()
+
+    hass.services.async_register(DOMAIN, "message", message, schema=vol.Schema({
+        vol.Required("message"): vol.All(str, vol.Strip, vol.Length(min=1, max=160)),
+        vol.Optional("duration"): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
+        vol.Optional("icon", default="💬"): vol.All(str, vol.Length(max=16)),
+    }))
+    ws.async_register_command(hass, settings)
+    ws.async_register_command(hass, care)
+    return True
+
 
 async def async_setup_entry(hass, entry):
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
-    entry.async_on_unload(entry.add_update_listener(reload_settings))
+    for path, title, icon, admin in PANELS:
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=path,
+            webcomponent_name=path,
+            sidebar_title=title,
+            sidebar_icon=icon,
+            module_url=BASE + "/panel.js?v=060",
+            require_admin=admin,
+            trust_external=True,
+            embed_iframe=False,
+        )
     return True
 
-async def reload_settings(hass, entry):
-    await hass.config_entries.async_reload(entry.entry_id)
 
 async def async_unload_entry(hass, entry):
-    return await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    if not await hass.config_entries.async_unload_platforms(entry, ["sensor"]):
+        return False
+    for path, *_ in PANELS:
+        frontend.async_remove_panel(hass, path)
+    return True
+
+
+async def async_remove_entry(hass, entry):
+    from homeassistant.helpers.storage import Store
+
+    await Store(hass, 1, DOMAIN + "." + entry.entry_id).async_remove()

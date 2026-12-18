@@ -1,74 +1,387 @@
+"""Clock-driven pet and rules. No Home Assistant imports or device commands."""
+
+import math
+import uuid
 from datetime import datetime, timedelta
+
 
 def degrees(value, unit):
     try:
         n = float(value)
-        return round((n-32)*5/9 if unit in ('°F','F') else n,1)
+        return round((n - 32) * 5 / 9 if unit in ("°F", "F") else n, 1)
     except (TypeError, ValueError):
         return None
+
 
 def outlook(rows, now, unit, daily=False):
     temperatures, conditions = [], []
     for row in rows:
         try:
-            dt = datetime.fromisoformat(row['datetime'])
+            dt = datetime.fromisoformat(row["datetime"])
             if dt.tzinfo:
                 dt = dt.astimezone(now.tzinfo)
             else:
                 dt = dt.replace(tzinfo=now.tzinfo)
-            if dt.date()!=now.date() or (not daily and dt+timedelta(hours=1)<=now):
+            if dt.date() != now.date() or (
+                not daily and dt + timedelta(hours=1) <= now
+            ):
                 continue
-        except (ValueError,TypeError,KeyError):
+        except (ValueError, TypeError, KeyError):
             continue
-        temp = degrees(row.get('temperature'),unit)
+        temp = degrees(row.get("temperature"), unit)
         if temp is not None:
             temperatures.append(temp)
-        if row.get('condition'):
-            conditions.append(row['condition'])
-    return dict(high=max(temperatures,default=None), sky=list(dict.fromkeys(conditions)))
+        if row.get("condition"):
+            conditions.append(row["condition"])
+    return {
+        "high": max(temperatures, default=None),
+        "sky": list(dict.fromkeys(conditions)),
+    }
 
-def matches(v,r):
-    if v in (None,'unknown','unavailable',''):
+
+def matches(v, r):
+    if v in (None, "unknown", "unavailable", ""):
         return None
-    if r['op']=='eq':
-        return v==r['target']
+    if r["op"] == "eq":
+        return v == r["target"]
     try:
-        x=float(v)
-        a=float(r['target'])
-        return {'gt': x>a,'lt':x<a,'range':a<=x<=float(r.get('upper',0))}[r['op']]
-    except (ValueError,TypeError):
+        x = float(v)
+        a = float(r["target"])
+        return {"gt": x > a, "lt": x < a, "range": a <= x <= float(r.get("upper", 0))}[
+            r["op"]
+        ]
+    except (ValueError, TypeError):
         return None
 
-class Brain:
-    def __init__(self):
-        self.memory={}
-        self.log=[]
 
-    def run(self, rules, values, now):
-        active=[]
-        for i,r in enumerate(rules):
-            pairs=[(k,matches(values.get(k),r)) for k in r['sources']]
-            hits=[k for k,b in pairs if b]
-            mem=self.memory.setdefault(i,dict(start=None,last=None,ready=False))
-            if not hits or (r.get('all') and len(hits)!=len(pairs)):
-                if all(b is not None for k,b in pairs):
-                    mem.update(start=None,last=None,ready=True)
-                else:
-                    mem.update(start=None,ready=False)
+NEEDS = ["food", "water", "rest", "wash", "play"]
+RATES = dict(zip(NEEDS, [4, 5, 4, 2, 3]))
+GAINS = dict(zip(NEEDS, [30, 30, 40, 40, 25]))
+LINK = {**{k: k for k in NEEDS}, "coffee": "water", "music": "play", "sleep": "rest"}
+ACTIONS = set(LINK) | set(
+    [
+        "hello",
+        "clean",
+        "leak",
+        "fire",
+        "air",
+        "sneeze",
+        "heat",
+        "cold",
+        "power",
+        "charge",
+        "clock",
+        "toilet",
+        "mail",
+        "done",
+        "info",
+        "sun",
+    ]
+)
+
+
+def integer(x, a, b):
+    if (
+        type(x) not in (int, float)
+        or not math.isfinite(x)
+        or int(x) != x
+        or not a <= x <= b
+    ):
+        raise ValueError(f"Valeur attendue de {a} à {b}")
+    return int(x)
+
+
+def normalize(raw):
+    name = str(raw.get("name", "Puiko")).strip()
+    animal = raw.get("animal", "dino")
+    weather = raw.get("weather") or ""
+    if (
+        not name
+        or len(name) > 22
+        or animal not in ("dino", "chat", "capybara")
+        or (weather and not weather.startswith("weather."))
+    ):
+        raise ValueError("Vérifie le prénom, l’animal et la météo.")
+    cfg = {
+        "name": name,
+        "animal": animal,
+        "weather": weather,
+        "heat": integer(raw.get("heat", 32), 15, 55),
+        "auto": bool(raw.get("auto", True)),
+        "show": bool(raw.get("show", True)),
+        "message_seconds": integer(raw.get("message_seconds", 12), 1, 3600),
+        "nap": integer(raw.get("nap", 60), 1, 720),
+        "rules": [],
+    }
+    for field, defaults, low in [("rates", RATES, 0), ("gains", GAINS, 1)]:
+        cfg[field] = {
+            k: integer(raw.get(field, {}).get(k, v), low, 100)
+            for k, v in defaults.items()
+        }
+    for rule in raw.get("rules", []):
+        r = dict(rule)
+        a = r["action"]
+        if (
+            a not in ACTIONS
+            or r["op"] not in ("gt", "lt", "range", "eq")
+            or not isinstance(r["sources"], list)
+            or not 1 <= len(r["sources"]) <= 30
+        ):
+            raise ValueError(
+                "Choisis une action, une condition et au moins une entité."
+            )
+        if any(
+            not isinstance(s, str) or "." not in s or len(s) > 255 for s in r["sources"]
+        ):
+            raise ValueError("Entité invalide")
+        r["id"] = r.get("id") or uuid.uuid4().hex
+        if (
+            not isinstance(r["id"], str)
+            or len(r["id"]) > 64
+            or any(j["id"] == r["id"] for j in cfg["rules"])
+        ):
+            raise ValueError("Identifiant de règle invalide")
+        r["mode"] = r.get("mode") or (
+            "hold" if r.get("hold") else "repeat" if r.get("repeat") else "once"
+        )
+        if r["mode"] not in ("hold", "repeat", "once"):
+            raise ValueError("Mode invalide")
+        r["target"] = str(r["target"]).strip()
+        r["upper"] = float(r.get("upper") or 0)
+        if (
+            not math.isfinite(r["upper"])
+            or not r["target"]
+            or (r["op"] != "eq" and not math.isfinite(float(r["target"])))
+            or (r["op"] == "range" and float(r["target"]) > r["upper"])
+        ):
+            raise ValueError("Vérifie les seuils.")
+        r["label"] = str(r.get("label","")).strip()[:60]
+        custom = r.get("conditions", {})
+        if not isinstance(custom, dict):
+            raise ValueError("Conditions invalides")
+        conditions = {}
+        for source in r["sources"]:
+            part = custom.get(source, r)
+            op = part["op"]
+            target = str(part["target"]).strip()
+            upper = float(part.get("upper") or 0)
+            if (op not in ("gt","lt","range","eq") or not target or not math.isfinite(upper)
+                or (op != "eq" and not math.isfinite(float(target)))
+                or (op == "range" and float(target) > upper)):
+                raise ValueError("Condition invalide pour " + source)
+            conditions[source] = {"op":op,"target":target,"upper":upper}
+        r["conditions"] = conditions
+        r["message"] = str(r.get("message", "")).strip()
+        r["icon"] = str(r.get("icon", ""))
+        if not r["message"] or len(r["message"]) > 120 or len(r["icon"]) > 16:
+            raise ValueError("Message ou icône invalide")
+        r["need"] = r.get("need", LINK.get(a, ""))
+        if r["need"] not in NEEDS + [""]:
+            raise ValueError("Besoin inconnu")
+        for k, v, minval, maxval in [
+            ("priority", 2, 1, 5),
+            ("delay", 0, 0, 86400),
+            ("seconds", 12, 1, 3600),
+            ("amount", cfg["gains"].get(r["need"], 0), -100, 100),
+        ]:
+            r[k] = integer(r.get(k, v), minval, maxval)
+        r["gain_mode"] = r.get("gain_mode", "instant")
+        if r["gain_mode"] not in ("instant", "minute", "hour"):
+            raise ValueError("Mode de gain invalide")
+        if not r["need"] or a == "info":
+            r["gain_mode"] = "instant"
+        if r["gain_mode"] != "instant":
+            r["mode"] = "hold"
+        r["repeat"] = (
+            integer(r.get("repeat", 1), 1, 1440) if r["mode"] == "repeat" else 0
+        )
+        if r["repeat"] and r["seconds"] > 60 * r["repeat"]:
+            raise ValueError("Durée supérieure à la période.")
+        r["enabled"] = bool(r.get("enabled", True))
+        r["all"] = bool(r.get("all", False))
+        sources = r["sources"]
+        default_groups = [sources] if r["all"] else [[k] for k in sources]
+        groups = r.get("groups", default_groups)
+        if (not isinstance(groups, list) or not groups or
+            any(not isinstance(g, list) or not g for g in groups) or
+            [k for g in groups for k in g] != sources):
+            raise ValueError("Groupes de conditions invalides")
+        r["groups"] = groups
+        cfg["rules"].append(r)
+    if len(cfg["rules"]) > 100:
+        raise ValueError("Maximum de 100 règles")
+    return cfg
+
+
+class Pet:
+    def __init__(self, cfg, now, saved=None):
+        self.cfg = cfg
+        self.d = saved or {
+            "levels": {k: 80 for k in NEEDS},
+            "last": now,
+            "until": 0,
+            "memory": {},
+            "journal": [],
+        }
+        self.manual = None
+        # The previous observed state only covers time while Core was running.
+        self.progress = None
+        self.dirty = False
+
+    def change(self, k, n):
+        if k:
+            self.d["levels"][k] = max(0, min(100, self.d["levels"][k] + n))
+
+    def advance(self, t):
+        """Split elapsed time at wake-up so offline sleep never counts twice."""
+        d = self.d
+        if t <= d["last"]:
+            return
+        sleep = max(0, min(t, d["until"]) - d["last"])
+        elapsed = t - d["last"]
+        for k, rate in self.cfg["rates"].items():
+            if self.progress and self.progress["need"] == k:
+                rule = self.progress
+                seconds = 60 if rule["gain_mode"] == "minute" else 3600
+                self.change(k, rule["amount"] * elapsed / seconds)
+            elif k == "rest":
+                self.change(k, self.cfg["gains"][k] * sleep / (self.cfg["nap"] * 60))
+                self.change(k, -rate * (elapsed - sleep) / 3600)
+            else:
+                self.change(k, -rate * elapsed / 3600)
+            if self.cfg["auto"] and d["levels"][k] < 35:
+                d["levels"][k] = 65
+                self.dirty = True
+        d["last"] = t
+
+    def log(self, t, a, text):
+        self.d["journal"].insert(0, {"at": t, "action": a, "text": text})
+        del self.d["journal"][20:]
+        self.dirty = True
+
+    def care(self, a, t):
+        self.advance(t)
+        if a == "rest":
+            waking = self.d["until"] > t
+            self.d["until"] = 0 if waking else t + 60 * self.cfg["nap"]
+            self.manual = None
+            self.log(t, a, "Réveil" if waking else "Sieste")
+            return
+        if self.d["until"] > t:
+            raise ValueError("Réveille ton animal avant ce soin.")
+        self.change(a, self.cfg["gains"][a])
+        text = {
+            "food": "Bon appétit !",
+            "water": "Un peu d’eau !",
+            "wash": "Sous la douche",
+            "play": "On joue !",
+        }[a]
+        self.manual = {"at": t, "action": a, "text": text, "priority": 3}
+        self.log(t, a, text)
+
+    def run(self, values, units, t):
+        self.advance(t)
+        previous = self.progress
+        self.progress = None
+        active = []
+        if self.manual and t - self.manual["at"] < 9:
+            active.append(self.manual)
+        if self.d["until"] > t:
+            active.append(
+                {
+                    "at": self.d["until"] - self.cfg["nap"] * 60,
+                    "action": "sleep",
+                    "priority": 3,
+                    "text": f"Sieste · encore {math.ceil((self.d['until'] - t) / 60)} min",
+                }
+            )
+        # Each lane has its own winner, in saved order.
+        winners = set()
+        for r in self.cfg["rules"]:
+            if not r["enabled"]:
                 continue
-            if mem['start'] is None:
-                mem['start']=now
-            if now-mem['start']<r.get('delay',0):
+            mem = self.d["memory"].setdefault(
+                r["id"], {"start": None, "last": None, "ready": False}
+            )
+            checks = {k: matches(values.get(k), r["conditions"][k]) for k in r["sources"]}
+            hits = next((g for g in r["groups"] if all(checks[k] for k in g)), None)
+            if not hits:
+                definite = all(any(checks[k] is False for k in g) for g in r["groups"])
+                if definite:
+                    if mem["start"] is not None or not mem["ready"]:
+                        self.dirty = True
+                    mem.update(start=None, last=None, ready=True)
+                elif mem["last"] is None:
+                    mem.update(start=None, ready=False)
                 continue
-            if r['action']=='hello' and not mem['ready']:
+            if mem["start"] is None:
+                mem["start"] = t
+                self.dirty = True
+            if t - mem["start"] < r["delay"] or (
+                r["action"] == "hello" and not mem["ready"]
+            ):
                 continue
-            period=r.get('repeat',0)*60
-            if mem['last'] is None or (period and now-mem['last']>=period):
-                mem['last']=now
-                text=r['message'].replace('{valeur}',str(values[hits[0]]))
-                self.log.insert(0,dict(at=now,action=r['action'],text=text))
-                del self.log[20:]
-            if r.get('hold') or now-mem['last']<r.get('seconds',12):
-                active.append(dict(priority=r['priority'],at=mem['last'],action=r['action'],
-                    text=r['message'].replace('{valeur}',str(values[hits[0]]))))
-        return sorted(active,key=lambda a:(a['priority'],a['at']),reverse=True)
+            text = (
+                r["message"]
+                .replace("{valeur}", str(values[hits[0]]))
+                .replace("{unité}", units.get(hits[0]) or "")
+            )
+            # Only the rising edge affects needs. Timed reminders are visual.
+            text = text[:160]
+            lane = "alerts" if r["action"] == "info" else "reactions"
+            first = mem["last"] is None
+            if first or (r["repeat"] and t - mem["last"] >= r["repeat"] * 60):
+                mem["last"] = t
+                self.dirty = True
+                if lane not in winners:
+                    if first and r["gain_mode"] == "instant":
+                        self.change(r["need"], r["amount"])
+                    self.log(t, r["action"], text)
+            if lane in winners:
+                continue
+            if r["mode"] == "hold" or t - mem["last"] < r["seconds"]:
+                winners.add(lane)
+                if r["gain_mode"] != "instant":
+                    self.progress = r
+                active.append(
+                    {
+                        "rule_id": r["id"],
+                        "at": mem["last"],
+                        "action": r["action"],
+                        "priority": r["priority"],
+                        "icon": r["icon"],
+                        "text": text,
+                    }
+                )
+        if previous is not self.progress:
+            self.dirty = True
+        return sorted(active, key=lambda e: (e["priority"] == 5, e["action"] == "info", e["priority"], e["at"]), reverse=True)
+
+class Messages:
+    """Transient FIFO. Time spent behind a critical alert does not count."""
+    def __init__(self):
+        self.items = []
+        self.last = None
+        self.paused = False
+
+    def add(self, text, icon, seconds, now):
+        if len(self.items) >= 20:
+            raise ValueError("File pleine (20 messages).")
+        if not self.items:
+            self.last = now
+        self.items.append(({"text": text, "icon": icon, "at": now,
+                            "priority": 4, "action": "info"}, seconds))
+
+    def current(self, now, critical):
+        if not self.items:
+            return None
+        event, left = self.items[0]
+        if not self.paused:
+            left -= max(0, now - self.last)
+        self.paused = critical
+        self.last = now
+        if left <= 0:
+            self.items.pop(0)
+        else:
+            self.items[0] = event, left
+        return self.items[0][0] if self.items and not critical else None

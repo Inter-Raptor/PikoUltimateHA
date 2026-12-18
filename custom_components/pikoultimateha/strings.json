@@ -2,74 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Météo de la maison",
-        "description": "La météo est facultative. Le seuil active le décor de forte chaleur, sans valeur de vigilance officielle.",
-        "data": {
-          "weather": "Prévisions locales",
-          "heat": "Seuil de forte chaleur en °C"
-        }
+        "title": "Puiko Ultimat",
+        "description": "Ajoute le tableau de bord et les réglages dans la barre latérale. Aucun capteur obligatoire."
       }
     },
     "abort": {
-      "already_configured": "Piko est déjà configuré."
+      "already_configured": "Puiko Ultimat est déjà installé."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "menu_options": {
-          "weather": "Météo",
-          "add": "Ajouter une réaction",
-          "edit": "Modifier une réaction",
-          "remove": "Supprimer une réaction"
-        }
-      },
-      "weather": {
-        "title": "Météo de la maison",
-        "description": "La météo est facultative. Le seuil active le décor de forte chaleur, sans valeur de vigilance officielle.",
-        "data": {
-          "weather": "Prévisions locales",
-          "heat": "Seuil de forte chaleur en °C"
-        }
-      },
-      "add": {
-        "title": "Nouvelle réaction",
-        "data": {
-          "action": "Animation"
-        }
-      },
-      "edit": {
-        "data": {
-          "index": "Réaction à modifier"
-        }
-      },
-      "remove": {
-        "title": "Confirmer la suppression en validant",
-        "data": {
-          "index": "Réaction à supprimer"
-        }
-      },
-      "rule": {
-        "title": "{action}",
-        "description": "Choisis une ou plusieurs entités. Utilise leur état brut (on, off, home, playing…) ou un nombre avec un point décimal. Le marqueur entre accolades affiche la première valeur correspondante.",
-        "data": {
-          "sources": "Entités",
-          "all": "Exiger toutes les entités (sinon une suffit)",
-          "op": "Condition",
-          "target": "État, seuil ou borne basse",
-          "upper": "Borne haute pour un intervalle uniquement",
-          "message": "Bulle de Piko",
-          "delay": "Condition maintenue (secondes)",
-          "seconds": "Affichage (secondes)",
-          "hold": "Afficher tant que la condition reste vraie",
-          "repeat": "Répéter après X minutes (0 pour une seule fois)",
-          "priority": "Priorité de 1 à 5 (5 en premier)"
+  "services": {
+    "message": {
+      "name": "Afficher un message",
+      "description": "Affiche un texte temporaire sur Puiko.",
+      "fields": {
+        "message": {
+          "name": "Message"
+        },
+        "duration": {
+          "name": "Durée en secondes (facultative)"
+        },
+        "icon": {
+          "name": "Icône (facultative)"
         }
       }
-    },
-    "error": {
-      "numeric": "Saisis un nombre.",
-      "range": "Vérifie les deux bornes."
     }
   }
 }

@@ -1,48 +1,37 @@
-# Les réactions de Piko
+# Les réactions de Puiko
 
-[Accueil](../../README.md) · [Guide des règles](../guides/regles.md) · [Météo](../guides/meteo.md)
+[Accueil](../../README.md) · [Créer une règle](../guides/regles.md) · [Alertes](../guides/messages.md)
 
-Ouvre une fiche pour voir la scène, le déclencheur et une suggestion de réglage. Les exemples utilisent des données simulées. Les 20 modèles associent une bulle, un pictogramme et un geste partagé. Le café apparaît à côté de Piko, par exemple. Une tasse saisie en 3D reste à développer.
+Dans **Puiko · Réglages → Réactions**, choisis une catégorie, puis une animation. Utilise **Tester l’animation** pour voir le geste, les accessoires ou le pictogramme avant de sélectionner un capteur. Certains événements utilisent surtout une bulle et une icône. Pour afficher librement une valeur, ouvre **Alertes**.
 
-Pour voir les mouvements, [télécharge la démo](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/demo/PikoUltimateHA-demo-v2.html) et ouvre le fichier enregistré dans un navigateur. Les boutons fonctionnent sans connexion à Home Assistant.
+| Repas | Boisson | Douche | Jeu |
+|---|---|---|---|
+| ![Repas](../../apercus/phonefood.png) | ![Eau](../../apercus/phonewater.png) | ![Douche](../../apercus/phonewash.png) | ![Jeu](../../apercus/phoneplay.png) |
 
-## Habitants et quotidien
+Les images viennent de tests avec des données simulées. Les exemples ci-dessous sont facultatifs. Vérifie toujours les états que tes appareils transmettent.
 
-| Aperçu | Réaction | Exemple de source |
+| Catégorie | Réaction | Exemple de déclencheur |
 |---|---|---|
-| [<img src="../../images/hello.png" width="125" alt="Bonjour">](hello.md) | [Bonjour](hello.md) | Personne ou téléphone |
-| [<img src="../../images/coffee.png" width="125" alt="Café">](coffee.md) | [Café](coffee.md) | Prise mesurant la puissance en W |
-| [<img src="../../images/food.png" width="125" alt="Repas">](food.md) | [Repas](food.md) | Éclairage de cuisine |
-| [<img src="../../images/wash.png" width="125" alt="Douche">](wash.md) | [Douche](wash.md) | Humidité de salle de bain |
-| [<img src="../../images/toilet.png" width="125" alt="Toilettes">](toilet.md) | [Toilettes](toilet.md) | Lumière des WC |
-
-## Appareils et loisirs
-
-| Aperçu | Réaction | Exemple de source |
-|---|---|---|
-| [<img src="../../images/clean.png" width="125" alt="Aspirateur">](clean.md) | [Aspirateur](clean.md) | Robot aspirateur |
-| [<img src="../../images/music.png" width="125" alt="Musique">](music.md) | [Musique](music.md) | Enceinte ou lecteur multimédia |
-| [<img src="../../images/play.png" width="125" alt="Jeu vidéo">](play.md) | [Jeu vidéo](play.md) | Prise du PC en W |
-| [<img src="../../images/charge.png" width="125" alt="Recharge">](charge.md) | [Recharge](charge.md) | Téléphone en charge |
-| [<img src="../../images/clock.png" width="125" alt="Réveil">](clock.md) | [Réveil](clock.md) | Entrée booléenne pilotée par une automatisation |
-
-## Confort et environnement
-
-| Aperçu | Réaction | Exemple de source |
-|---|---|---|
-| [<img src="../../images/heat.png" width="125" alt="Trop chaud">](heat.md) | [Trop chaud](heat.md) | Thermomètre du séjour |
-| [<img src="../../images/cold.png" width="125" alt="Froid">](cold.md) | [Froid](cold.md) | Sonde du bureau |
-| [<img src="../../images/air.png" width="125" alt="CO₂">](air.md) | [CO₂](air.md) | Sonde CO₂ en ppm |
-| [<img src="../../images/sneeze.png" width="125" alt="Pollen">](sneeze.md) | [Pollen](sneeze.md) | Indice de pollen |
-| [<img src="../../images/power.png" width="125" alt="Énergie">](power.md) | [Énergie](power.md) | Puissance totale en W |
-
-## Alertes et rappels
-
-| Aperçu | Réaction | Exemple de source |
-|---|---|---|
-| [<img src="../../images/leak.png" width="125" alt="Fuite">](leak.md) | [Fuite](leak.md) | Détecteur de fuite |
-| [<img src="../../images/fire.png" width="125" alt="Fumée">](fire.md) | [Fumée](fire.md) | Détecteur de fumée |
-| [<img src="../../images/mail.png" width="125" alt="Courrier">](mail.md) | [Courrier](mail.md) | Contact de boîte aux lettres |
-| [<img src="../../images/done.png" width="125" alt="Cycle terminé">](done.md) | [Cycle terminé](done.md) | Machine à laver |
-| [<img src="../../images/info.png" width="125" alt="Message libre">](info.md) | [Message libre](info.md) | Ouverture du garage |
-
+| Faim | [Repas](food.md) | Présence en cuisine pendant 60 s |
+| Soif | [Boire](water.md) | Débit d’eau supérieur au seuil choisi |
+| Soif | [Café](coffee.md) | Prise de cafetière en chauffe |
+| Repos | [Dormir](sleep.md) | Téléphone branché pendant la nuit |
+| Hygiène | [Douche](wash.md) | Une des lumières de salle de bain allumée |
+| Joie | [Jouer](play.md) | Consommation du PC en jeu |
+| Joie | [Musique](music.md) | Lecteur en état playing |
+| Hygiène | [Toilettes](toilet.md) | Lumière des toilettes allumée |
+| Divers | [Arrivée](hello.md) | Retour à la maison |
+| Divers | [Aspirateur](clean.md) | Robot en état cleaning |
+| Divers | [Électricité](power.md) | Puissance du logement supérieure au seuil choisi |
+| Divers | [En charge](charge.md) | Téléphone branché |
+| Divers | [Réveil](clock.md) | Alarme du matin active |
+| Divers | [Courrier](mail.md) | Contact de boîte aux lettres ouvert |
+| Divers | [Cycle terminé](done.md) | Lave-linge en état terminé |
+| Divers | [Soleil](sun.md) | Météo en état sunny |
+| Divers | [Chaleur](heat.md) | Température au-dessus du seuil |
+| Divers | [Froid](cold.md) | Température sous le seuil |
+| Divers | [Air / CO₂](air.md) | Mesure de CO₂ élevée |
+| Divers | [Pollen](sneeze.md) | Indice de pollen élevé, rappel toutes les heures |
+| Divers | [Fuite](leak.md) | Détecteur d’eau actif |
+| Divers | [Fumée](fire.md) | Détecteur de fumée actif |
+| Alertes | [Message personnalisé](info.md) | Message personnalisé |

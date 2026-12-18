@@ -1,27 +1,11 @@
-# Jeu vidéo
+# Jouer
 
-[Galerie](README.md) · [Fiche suivante](food.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Jeu vidéo](../../images/play.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Joie → Jouer** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Consommation du PC en jeu**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko sautille et une manette apparaît.
+![Aperçu de démonstration](../../apercus/phoneplay.png)
 
-> Une partie ?
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Jeu vidéo**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Jeu vidéo**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Prise du PC en W |
-| Condition | Entre 180 et 350 inclus |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Le seuil est un indice. Une tâche de calcul peut produire la même consommation.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

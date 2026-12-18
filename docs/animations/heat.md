@@ -1,27 +1,11 @@
 # Chaleur
 
-[Galerie](README.md) · [Fiche suivante](cold.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Trop chaud](../../images/heat.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Divers → Chaleur** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Température au-dessus du seuil**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko hoche la tête et remue le bras devant un thermomètre.
+![Aperçu de démonstration](../../images/heat.png)
 
-> Il fait chaud au salon
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Chaleur**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Trop chaud**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Thermomètre du séjour |
-| Condition | Supérieur à 26 °C |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Utilise une sonde intérieure pour distinguer cette réaction de la chaleur annoncée dehors.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

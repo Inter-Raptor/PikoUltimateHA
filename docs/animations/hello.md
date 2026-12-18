@@ -1,27 +1,11 @@
-# Retour à la maison
+# Arrivée
 
-[Galerie](README.md) · [Fiche suivante](clean.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Bonjour](../../images/hello.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Divers → Arrivée** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Retour à la maison**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko lève le bras et salue.
+![Aperçu de démonstration](../../images/hello.png)
 
-> Bonjour Alex !
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Retour à la maison**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Bonjour**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Personne ou téléphone |
-| Condition | Égal à home après une absence |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Crée une règle par habitant et adapte le prénom. Un délai de 30 secondes filtre les arrivées brèves.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.

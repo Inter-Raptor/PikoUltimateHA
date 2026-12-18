@@ -1,27 +1,11 @@
 # Douche
 
-[Galerie](README.md) · [Fiche suivante](toilet.md)
+[Galerie](README.md) · [Durée, gains et priorité](../guides/regles.md)
 
-![Aperçu de la réaction Douche](../../images/wash.png)
+1. Ouvre **Puiko · Réglages → Réactions → Ajouter une réaction → Hygiène → Douche** et teste l’animation.
+2. Sélectionne une entité et vérifie son état réel. Exemple pour cette règle — **Une des lumières de salle de bain allumée**.
+3. Choisis la durée et le message, puis enregistre. Vérifie le résultat dans le journal. Si une autre règle occupe l’écran, vérifie sa position dans la liste.
 
-Piko bouge le bras et du savon apparaît.
+![Aperçu de démonstration](../../apercus/shower06.png)
 
-> Sous la douche
-
-## Reproduire cet exemple
-
-1. Dans les options de PikoUltimateHA, choisis **Ajouter une réaction → Douche**.
-2. Sélectionne la source correspondante dans ton installation et règle la condition ci-dessous.
-3. Personnalise la bulle puis valide. Dans la démo hors ligne, utilise le bouton **Douche**.
-
-| Paramètre | Exemple |
-|---|---|
-| Source | Humidité de salle de bain |
-| Condition | Supérieure à 75 % |
-| Maintien proposé par défaut | Non |
-| Priorité initiale | 2 sur 5 |
-| Répétition initiale | Une fois par activation |
-
-Vérifie le niveau habituel avant de fixer un seuil. Cette règle mesure une valeur absolue.
-
-[Comprendre les délais, les priorités et les sources multiples](../guides/regles.md)
+Les captures illustrent plusieurs versions de démonstration. Les alertes du jeu restent un complément visuel aux dispositifs de sécurité.
