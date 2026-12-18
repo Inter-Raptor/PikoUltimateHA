@@ -1,51 +1,32 @@
-# PikoUltimateHA · 0.1.0 alpha
+# PikoUltimateHA
 
-Piko raconte ce qui se passe à la maison. Il salue les habitants, indique les appareils en marche et montre le temps prévu aujourd’hui. Tu peux laisser le tableau de bord fermé, les règles tournent dans Home Assistant.
+Un dinosaure, un chaton ou un capybara pour lire les nouvelles de la maison en un coup d’œil. Piko salue un habitant à son retour, réagit à l’aspirateur et fait tomber des flocons si la météo annonce de la neige aujourd’hui. Il vit sa vie sans réclamer de soins.
 
-**Version de test en français.** Carte testée dans Chromium avec des données simulées, moteur testé séparément en Python. L’installation sur Home Assistant reste à valider. Projet indépendant de PikoLife et PikoLife-Card. Aucun soin obligatoire, aucune commande envoyée aux appareils.
+**0.1.0 alpha · Home Assistant · Français**  
+[Essayer la démo autonome](demo/README.md) · [Voir les 20 réactions](docs/animations/README.md) · [Installer](docs/guides/installation.md)
 
-## Installation manuelle
+| Neige annoncée | Forte chaleur | Retour à la maison |
+|:---:|:---:|:---:|
+| [![Neige](images/snow.png)](docs/guides/meteo.md) | [![Chaleur](images/hot.png)](docs/guides/meteo.md) | [![Bonjour](images/hello.png)](docs/animations/hello.md) |
 
-1. Télécharge [l’archive du projet](https://github.com/Inter-Raptor/PikoUltimateHA/archive/refs/heads/main.zip) et décompresse-la. Sauvegarde ta configuration HA.
-2. Copie le dossier `custom_components/pikoultimateha` dans `/config/custom_components/`. Le fichier manifest.json doit se trouver dans `/config/custom_components/pikoultimateha/`.
-3. Crée `/config/www/pikoultimateha/` et copie dedans les **deux fichiers** du dossier www. Aucun fichier personnel dans ce dossier public.
-4. Redémarre Home Assistant. Ouvre **Paramètres → Appareils et services → Ajouter une intégration → PikoUltimateHA**. Choisis éventuellement ton entité météo et le seuil de forte chaleur.
-5. Dans **Paramètres → Tableaux de bord → ⋮ → Ressources**, ajoute `/local/pikoultimateha/pikoultimateha.js?v=01` comme module JavaScript. Active le mode avancé dans ton profil si nécessaire.
-6. Recharge la page et ajoute une carte manuelle sur ton tableau de bord.
+*Captures de la démo avec données simulées. Les animaux sont interchangeables.*
 
-```yaml
-type: custom:piko-ultimate-ha
-entity: sensor.pikoultimateha
-animal: dino
-```
+## Par où commencer ?
 
-Choix possibles pour animal · `dino`, `chat`, `capybara`. Vérifie l’identifiant du capteur créé si tu as renommé une entité. Si la scène est vide, vérifie que piko-stage.html est à côté du module. En cas de cache, essaie Ctrl + F5.
+| Tu veux… | Ouvre… |
+|---|---|
+| Voir Piko bouger sans rien installer | [Démo HTML · 24 scènes](demo/README.md) |
+| Ajouter la carte, la mettre à jour ou la retirer | [Installation et dépannage](docs/guides/installation.md) |
+| Choisir les capteurs, conditions et priorités | [Guide des règles](docs/guides/regles.md) |
+| Comprendre la neige, la pluie et les seuils de chaleur | [Météo du jour](docs/guides/meteo.md) |
+| Voir chaque animation et son déclencheur | [Galerie illustrée](docs/animations/README.md) |
+| Reproduire un cas précis chez toi | [Cinq exemples](exemples/README.md) |
+| Connaître les limites et la suite | [Fonctions et développement](docs/projet/README.md) · [Idées de scènes](docs/projet/idees.md) |
 
-## Ta première interaction
+## Comment ça marche ?
 
-Ouvre **Appareils et services → PikoUltimateHA → Configurer → Ajouter une réaction**. Choisis un modèle, les entités, leur état ou leur seuil et le message. Pour essayer sans déclencher un vrai détecteur, utilise une entrée booléenne de test et l’état `on`.
+L’intégration surveille uniquement les sources choisies, même lorsque le tableau de bord est fermé. La carte affiche le message prioritaire. Le journal conserve les 20 derniers déclenchements en mémoire. Chaque association est facultative. Une même réaction peut répondre à plusieurs entités.
 
-| Modèle | Source à choisir | Condition | Réglage conseillé |
-|---|---|---|---|
-| Retour à la maison | Personne ou téléphone | home | Une règle par personne, message « Bonjour Alex ! ». Il faut d’abord avoir vu la personne absente. |
-| Aspirateur | Robot | cleaning | Maintenir pendant le nettoyage |
-| Fuite | Un ou plusieurs détecteurs | on | Une seule source suffit, priorité 5, maintien |
-| Consommation | Puissance en W | > 4000 | Délai de 30 s, message « Maison · {valeur} W » |
-| Pollen | Indice local | > 3 selon ton échelle | Répéter toutes les 10 minutes |
-| Jeu vidéo | Prise du PC en W | 180 à 350 | Vérifier les watts réels sur son PC |
+Les 20 modèles associent des gestes 3D partagés à des messages et pictogrammes. Le moteur Python et la démo ont été testés séparément. La validation sur une vraie installation Home Assistant reste à faire. Garde des alarmes et notifications de sécurité indépendantes.
 
-La condition est commune à toutes les entités de la règle. Tu peux exiger toutes les sources ou une seule. Pour utiliser des seuils différents, ajoute plusieurs règles avec le même modèle. Les états bruts figurent dans les outils de développement. La durée et la répétition sont vérifiées toutes les 5 secondes et aux changements d’état. Un délai de répétition nul donne une seule réaction par activation. Le maintien conserve la bulle. La priorité la plus élevée passe devant, puis la plus récente.
-
-Le journal affiche les 20 derniers déclenchements en mémoire. Un redémarrage ou une modification des options le vide et réévalue les règles. Les messages, valeurs et entités indisponibles figurent dans les attributs du capteur, que Home Assistant peut enregistrer. N’y mets aucune information confidentielle. Ces indications visuelles ne remplacent jamais les alarmes ni les notifications de sécurité.
-
-## Météo
-
-Le bandeau du haut affiche le temps actuel. Le décor anticipe la neige, la pluie ou une forte chaleur annoncée aujourd’hui. Aucun flocon lié au mois de décembre. Le seuil de 32 °C est personnalisable et ne constitue pas une alerte canicule officielle.
-
-Le moteur demande les [prévisions Home Assistant](https://www.home-assistant.io/integrations/weather/) toutes les 15 minutes. Il retient les heures restantes du jour dans le fuseau de HA ou, à défaut, la prévision quotidienne. Sans prévision, seul le temps actuel est utilisé. Sans entité météo, le décor reste neutre.
-
-## Périmètre et retrait
-
-20 modèles de réaction combinent messages, pictogrammes et gestes 3D partagés. Pas encore de mini-jeu, de panneau latéral dédié ni d’accessoires 3D propres à chaque appareil. Le rendu reprend les animaux de PikoLife avec Three.js (voir THREE-LICENSE.txt). Test local du moteur avec `python test_engine.py` depuis la racine.
-
-Pour retirer cette version, supprime sa carte, sa ressource et son intégration, puis uniquement ses dossiers pikoultimateha dans www et custom_components. Redémarre Home Assistant. Conserve les dossiers de PikoLife classique.
+Projet autonome d’[Inter-Raptor](https://github.com/Inter-Raptor). Pour le jeu classique, voir [PikoLife](https://github.com/Inter-Raptor/PikoLife) et [PikoLife-Card](https://github.com/Inter-Raptor/PikoLife-Card). Rendu avec [Three.js](THREE-LICENSE.txt).
