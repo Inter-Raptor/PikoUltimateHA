@@ -1,7 +1,8 @@
-import {advanced,ops,hit,numeric,bounds,diagnostics} from './smart.js?v=096'
-import {translator} from './i18n.js?v=096'
-import {yamlEditor} from './editor.js?v=096'
-import './pikoultimateha.js?v=096'
+import {controls} from './controls.js?v=097'
+import {advanced,ops,hit,numeric,bounds,diagnostics} from './smart.js?v=097'
+import {translator} from './i18n.js?v=097'
+import {yamlEditor} from './editor.js?v=097'
+import './pikoultimateha.js?v=097'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -67,7 +68,9 @@ header strong{flex:1;font-size:18px}header button{background:transparent;font-si
 a{color:#97ead4;text-decoration:none;font-weight:bold}
 main{width:min(1120px,100%);margin:auto;padding:20px;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.12fr);gap:22px;align-items:start}
 section{min-width:0}section:first-child{position:sticky;top:76px}
-.game{width:min(calc(100% - 24px),calc(100dvh - 90px),850px);margin:14px auto}
+.game{height:calc(100% - 56px);width:100%;container-type:size;display:grid;place-items:center;grid-template-columns:100%;background:#102e32}
+.game:fullscreen{height:100%}
+.game puiko-ultimat-card{width:min(100%,calc((100cqh - var(--offset,0px))*var(--aspect,1) + var(--extra,0px)))}
 .box{background:#194346;border-radius:20px;padding:18px;margin:12px 0}
 h2,h3,p{margin:0 0 9px}h2{font-size:21px}h3{font-size:17px}
 small,.hint{color:#aae1d7;font-size:13px;font-weight:450;overflow-wrap:anywhere}
@@ -166,6 +169,33 @@ class Panel extends HTMLElement {
     }))
     this.card = this.shadowRoot.querySelector('puiko-ultimat-card');
     this.card.setConfig({editor:admin})
+    const game=this.shadowRoot.querySelector('.game')
+    if(game){
+      const expand=document.createElement('button')
+      expand.textContent='⛶'
+      expand.title=expand.ariaLabel=({fr:'Plein écran',de:'Vollbild',es:'Pantalla completa'})[this.h.language]||'Full screen'
+      const header=this.shadowRoot.querySelector('header')
+      function maximized(on){
+        header.hidden=on
+        game.style.height=on?'100%':''
+        exit.hidden=!on
+      }
+      expand.onclick=()=>{
+        maximized(true)
+        if(game.requestFullscreen&&document.fullscreenEnabled)game.requestFullscreen().catch(()=>{})
+      }
+      this.shadowRoot.querySelector('header').append(expand)
+      const exit=expand.cloneNode(true)
+      exit.style.cssText='position:absolute;top:0;right:0;padding:4px;opacity:.7;z-index:5'
+      exit.title=exit.ariaLabel='Esc'
+      exit.onclick=()=>{
+        if(document.fullscreenElement)document.exitFullscreen()
+        maximized(false)
+      }
+      exit.hidden=true
+      game.onfullscreenchange=()=>maximized(!!document.fullscreenElement)
+      game.append(exit)
+    }
     if(admin){this.q('stopTest').onclick=()=>this.stopTest();this.load()}
   }
   toast(message) {
@@ -356,7 +386,7 @@ class Panel extends HTMLElement {
   }
   board(){
     const q=this.q,c=this.data.settings,d=c.dashboard
-    q('body').insertAdjacentHTML('beforeend','<h2>Cases facultatives</h2><div class=row><select aria-label="Disposition" id=layout></select><select id=slots aria-label="Cases"><option>4</option><option>8</option></select></div><div class=row id=tools></div><div id=tiles></div>')
+    q('body').insertAdjacentHTML('beforeend','<h2>Cases facultatives</h2><div class=row><select aria-label="Disposition" id=layout></select><select id=slots aria-label="Cases"><option>4</option><option>5</option><option>8</option><option>10</option></select></div><div class=row id=tools></div><div id=tiles></div>')
     for(const [k,v] of Object.entries({off:'Sans cases',right:'À droite',left:'À gauche',top:'Au-dessus',bottom:'En dessous'}))q('layout').add(new Option(v,k))
     q('layout').value=d.layout;q('slots').value=d.slots
     const draft=()=>({...c,dashboard:{...d,layout:q('layout').value,slots:+q('slots').value}})
@@ -392,16 +422,17 @@ class Panel extends HTMLElement {
       else if(typeof v==='number'){el.type='number';el.step='any'}
       else if(typeof v==='boolean'){el.type='checkbox';el.checked=o?.[k]??v}
       else if(['entity','target','state_entity'].includes(k))el.setAttribute('list','available')
-      el.value=o?.[k]??v;l.textContent=label+' ';l.append(el);q('fields').append(l)
+      el.value=o?.[k]??(k==='type'?'button':v);l.textContent=label+' ';l.append(el);q('fields').append(l)
     }
-    q('f_type').onchange=()=>{if(q('f_type').value==='toggle')q('f_tap').value='toggle'}
-    const draft=()=>{let a=structuredClone(c),es=a.dashboard.elements;while(es.length<i)es.push({type:'empty'});es[i]=get();return a}
+    const configure=controls(this,i,o)
+    const draft=()=>{let a=structuredClone(c),es=a.dashboard.elements;while(es.length<i)es.push({type:'empty'});es[i]=configure(get());return a}
+    const attempt=fn=>{try{fn(draft())}catch(e){this.toast(e.message)}}
     this.addBtn(q('buttons'),'Retour',()=>this.navigate('links'))
-    this.addBtn(q('buttons'),'YAML',()=>yamlEditor(this,'element',i,{cfg:draft(),form:x=>{this.tileForm(i,x,c);this.dirty=true}}))
-    this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
+    this.addBtn(q('buttons'),'YAML',()=>attempt(cfg=>yamlEditor(this,'element',i,{cfg,form:x=>{this.tileForm(i,x,c);this.dirty=true}})))
+    this.addBtn(q('buttons'),'Enregistrer',()=>attempt(cfg=>this.save(cfg,'links'))).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=096</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.6 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=097</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.7 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

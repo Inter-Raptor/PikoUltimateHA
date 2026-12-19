@@ -1,10 +1,12 @@
-# Puiko 0.9.6 · Guide d’essai du YAML et des cases
+# Puiko 0.9.7 · Guide d’essai du YAML et des cases
+
+[Cinq boutons personnalisables, actions, conditions et plein écran](../v09/BUTTONS.md)
 
 [Référence de la section advanced, événements, plages horaires et exemples de cycles](../v09/RULES.md)
 
 **Cette version remplace Puiko Ultimat sur ton instance.** Elle conserve le domaine pikoultimateha. Elle ne modifie pas PikoLife classique. Pour comparer deux versions simultanément, utilise une instance de test.
 
-[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.6/downloads/Puiko-Ultimat-0.9.6-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
+[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.7/downloads/Puiko-Ultimat-0.9.7-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
 
 ## 1. Où coller le YAML ?
 
@@ -144,7 +146,7 @@ elements:
 Pour changer uniquement le deuxième bouton, ouvre son YAML et colle un seul élément, sans le tiret initial, sans layout ni slots. Dans le panneau de réglages, les commandes des cases sont neutralisées. Teste les actions dans la vue Puiko Ultimat ou sur la carte personnelle. La couleur dépend de l’état reçu, même si tu as utilisé un interrupteur physique.
 
 - **layout** accepte "off", left, right, top, bottom. Le mode "off" masque les cases sans les effacer. En mode latéral, les cases se remplissent ligne par ligne. Le tableau est partagé entre les écrans.
-- **slots** accepte 4 ou 8. **elements** est une liste ordonnée. Utilise `{type: empty}` pour laisser un trou. Pour réduire le tableau à quatre cases, retire d’abord les entrées excédentaires dans le YAML.
+- **slots** accepte 4, 5, 8 ou 10. **elements** est une liste ordonnée. Utilise `{type: empty}` pour laisser un trou. Pour réduire le tableau à quatre cases, retire d’abord les entrées excédentaires dans le YAML.
 - **type** accepte value, bar, gauge, button, toggle et empty. **entity** fournit la valeur. **min** et **max** règlent l’échelle. **name** et **icon** personnalisent le titre et l’icône mdi.
 - **state_entity** fournit le retour d’état, **active_state** vaut "on" par défaut. **target** désigne l’appareil commandé. Sans précision, les deux reprennent entity.
 - **tap** et **hold** choisissent l’appui simple et long (au moins 550 ms, à la relâche). Actions disponibles — none, more-info, navigate avec path local, toggle (light, switch, fan, input_boolean), press (button, input_button), run (scene ou script). Choisis explicitement tap pour un interrupteur en YAML. **confirm** à true demande confirmation.
@@ -158,4 +160,4 @@ Dans **YAML → Historique**, ouvre une date, vérifie le contenu puis enregistr
 
 ## 9. Limites de l’essai
 
-Cette version inclut les cases fixes, les appuis simples et longs, les commandes listées et le retour d’état. Les graphiques historiques, la disposition flottante, le double appui et l’envoi de données vers une IA ne sont pas inclus. Les commandes de carte sont soumises aux permissions Home Assistant. Le test navigateur utilise des entités simulées. Vérifie sur ton installation avant un usage quotidien.
+Cette version inclut les cases fixes, les appuis simples, doubles et longs, les commandes listées et le retour d’état. Les graphiques historiques, la disposition flottante et l’envoi de données vers une IA ne sont pas inclus. Les commandes de carte sont soumises aux permissions Home Assistant. Le test navigateur utilise des entités simulées. Vérifie sur ton installation avant un usage quotidien.

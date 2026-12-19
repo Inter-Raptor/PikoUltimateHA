@@ -9,6 +9,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from . import yaml_io, progression
+from .dashboard import services
 from .engine import NEEDS, normalize
 
 DOMAIN = "pikoultimateha"
@@ -43,6 +44,9 @@ def settings(hass, conn, msg):
             return
         try:
             cfg = normalize(msg["settings"])
+            for name in set(services(cfg['dashboard']))-set(services(pet.cfg['dashboard'])):
+                if not hass.services.has_service(*name.split(".")):
+                    raise ValueError("Action inconnue — "+name)
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as err:
             conn.send_error(msg["id"], "invalid", str(err))
             return
@@ -190,7 +194,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=096",
+            module_url=BASE + "/panel.js?v=097",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,

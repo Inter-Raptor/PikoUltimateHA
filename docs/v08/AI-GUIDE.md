@@ -1,4 +1,6 @@
-# Générer du YAML pour Puiko Ultimat 0.9.6
+# Générer du YAML pour Puiko Ultimat 0.9.7
+
+[Cinq boutons personnalisables, actions, conditions et plein écran](../v09/BUTTONS.md)
 
 [Référence de la section advanced, événements, plages horaires et exemples de cycles](../v09/RULES.md)
 

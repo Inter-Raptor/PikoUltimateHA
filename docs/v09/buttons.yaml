@@ -1,0 +1,124 @@
+# Puiko 0.9.7 · Ma carte → YAML de toutes les cases
+layout: right
+slots: 5
+elements:
+- type: button
+  name: Croquettes
+  shape: round
+  icon: puiko:cat
+  color: '#d94347'
+  show_value: false
+  tap_action:
+    action: conditional
+    conditions:
+    - - entity: binary_sensor.distribution
+        value: 'off'
+    then:
+      action: perform-action
+      perform_action: number.set_value
+      target:
+        entity_id: number.distributeur_portions
+      data:
+        value: 1
+      confirmation:
+        text: Distribuer une portion de croquettes ?
+    else:
+      action: none
+  cooldown: 30
+  state_entity: binary_sensor.distribution
+  active_color: '#89334b'
+- type: button
+  name: Volets
+  shape: round
+  icon: puiko:shutters
+  color: '#ffd04a'
+  show_value: false
+  tap_action:
+    action: conditional
+    conditions:
+    - - entity: cover.volet_nord
+        attribute: current_position
+        value: 100
+      - entity: cover.volet_sud
+        attribute: current_position
+        value: 100
+      - entity: cover.volet_est
+        attribute: current_position
+        value: 100
+      - entity: cover.volet_ouest
+        attribute: current_position
+        value: 100
+    then:
+      action: perform-action
+      perform_action: cover.close_cover
+      target:
+        entity_id:
+        - cover.volet_nord
+        - cover.volet_sud
+        - cover.volet_est
+        - cover.volet_ouest
+    else:
+      action: perform-action
+      perform_action: cover.open_cover
+      target:
+        entity_id:
+        - cover.volet_nord
+        - cover.volet_sud
+        - cover.volet_est
+        - cover.volet_ouest
+  active_conditions:
+  - - entity: cover.volet_nord
+      attribute: current_position
+      value: 100
+    - entity: cover.volet_sud
+      attribute: current_position
+      value: 100
+    - entity: cover.volet_est
+      attribute: current_position
+      value: 100
+    - entity: cover.volet_ouest
+      attribute: current_position
+      value: 100
+  active_icon: puiko:closed
+  active_color: '#ffb643'
+- type: button
+  name: Éteindre
+  shape: round
+  icon: puiko:bulb
+  color: '#128459'
+  show_value: false
+  tap_action:
+    action: perform-action
+    perform_action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.lumieres
+  state_entity: input_boolean.lumieres
+  active_color: '#159769'
+- type: button
+  name: Cosy
+  shape: round
+  icon: puiko:fire
+  color: '#2468c9'
+  show_value: false
+  tap_action:
+    action: perform-action
+    perform_action: input_boolean.toggle
+    target:
+      entity_id: input_boolean.cosy
+  state_entity: input_boolean.cosy
+  active_color: '#d46222'
+- type: button
+  name: Stop
+  shape: round
+  icon: puiko:stop
+  color: '#233f40'
+  show_value: false
+  tap_action:
+    action: perform-action
+    perform_action: cover.stop_cover
+    target:
+      entity_id:
+      - cover.volet_nord
+      - cover.volet_sud
+      - cover.volet_est
+      - cover.volet_ouest

@@ -1,4 +1,4 @@
-import {translator} from './i18n.js?v=096'
+import {translator} from './i18n.js?v=097'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -126,7 +126,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=096')).closet(this)
+          this.closet??=(await import('./closet.js?v=097')).closet(this)
           this.closet.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
@@ -140,7 +140,7 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=096', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=097', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
@@ -166,10 +166,20 @@ class Ultimate extends HTMLElement {
     const previousLang=this.trLang
     this.trLang=state?.attributes?.language;this.tr=translator(this.trLang)
     const layout=state?.attributes?.dashboard
+    const side=['left','right'].includes(layout?.layout),vertical=['top','bottom'].includes(layout?.layout)
+    const n=layout?.slots||4,count=n%5===0?5:4,ratio=1+n/(count*count)
+    this.style.setProperty('--aspect',side?ratio:vertical?1/ratio:1)
+    this.style.setProperty('--offset',vertical?(4-(count-1)*4*n/(count*count))+'px':'0px')
+    this.style.setProperty('--extra',side?'4px':'0px')
+    if(this.cfg.fit_screen===true){
+      this.style.width='min(100%, calc((100dvh - var(--header-height,56px) - 16px - var(--offset))*var(--aspect) + var(--extra)))'
+      this.style.margin='0 auto'
+      this.fitted=true
+    }else if(this.fitted){this.style.width=this.style.margin='';this.fitted=false}
     this.latestBoard=layout
     if(layout&&layout.layout!=="off"){
       if(this.boardFn)this.boardFn(this,layout,h)
-      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=096').then(({board})=>{
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=097').then(({board})=>{
         this.boardFn=board
         if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
       }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})

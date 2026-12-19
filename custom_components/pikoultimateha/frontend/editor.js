@@ -101,7 +101,26 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
    if(c.rules.length>100)throw Error('Maximum 100 règles')
    const ids=c.rules.map(r=>r.id).filter(Boolean)
    if(new Set(ids).size!==ids.length)throw Error('Identifiant déjà utilisé dans une autre liste.')
-   const missing=[...new Set([c.weather,...c.rules.flatMap(r=>[...r.sources,r.advanced?.presence]),...c.dashboard.elements.flatMap(x=>[x.entity,x.target,x.state_entity])].filter(s=>s&&!panel.h.states[s]))]
+   const extra=[]
+   const gather=g=>g?.flat().forEach(x=>extra.push(x.entity))
+   for(const tile of c.dashboard.elements){
+     gather(tile.active_conditions)
+     for(const key of ['tap_action','double_tap_action','hold_action']){
+       const spec=tile[key]
+       if(!spec)continue
+       gather(spec.conditions)
+       for(const action of spec.action==='conditional'?[spec.then,spec.else]:[spec]){
+         const ids=action.target?.entity_id||action.data?.entity_id||action.service_data?.entity_id||action.entity
+         if(ids)extra.push(...[ids].flat())
+         const name=action.perform_action||action.service
+         if(name&&panel.h.services&&Object.keys(panel.h.services).length){
+           const [d,n]=name.split('.')
+           if(!panel.h.services[d]?.[n])throw Error(panel.t('Action inconnue')+' '+name)
+         }
+       }
+     }
+   }
+   const missing=[...new Set([...extra,c.weather,...c.rules.flatMap(r=>[...r.sources,r.advanced?.presence]),...c.dashboard.elements.flatMap(x=>[x.entity,x.target,x.state_entity])].filter(s=>s&&!panel.h.states[s]))]
    const summary=[]
    const seen=new Set()
    for(const {id,label,...rule} of c.rules){

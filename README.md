@@ -4,11 +4,19 @@
 
 A dinosaur, kitten or capybara lives on your Home Assistant dashboard. Let your coffee machine trigger a coffee break, put your pet to sleep while your phone charges, or display a message from Node-RED. All sensors are optional.
 
-**[Download 0.9.6 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.6/downloads/Puiko-Ultimat-0.9.6-test.zip)**
+**[Download 0.9.7 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.7/downloads/Puiko-Ultimat-0.9.7-test.zip)**
+
+## Five controls and full screen
+
+Click **⛶** in Puiko Ultimat to expand the game. In **My card**, select five slots on the right. Pick a round button, name, icon and colors for each state. Assign separate tap, hold and double-tap actions with optional confirmation. Combine AND and OR conditions to choose between two actions. Existing layouts are preserved until you replace them.
+
+[Button guide in French](docs/v09/BUTTONS.md) · [Five-button YAML example](docs/v09/buttons.yaml)
+
+<img src="docs/v09/round.png" width="500" alt="Five round buttons alongside Puiko">
 
 <img src="docs/v09/puiko.png" width="370" alt="Puiko wearing the starter cap and sailor outfit on the Home Assistant card">
 
-**Manual installation · Test build** · [Previous 0.9.5 ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.5/downloads/Puiko-Ultimat-0.9.5-test.zip) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.6/SHA256SUMS)
+**Manual installation · Test build** · [Previous 0.9.6 ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.6/downloads/Puiko-Ultimat-0.9.6-test.zip) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.7/SHA256SUMS)
 
 ## Start here
 
@@ -17,13 +25,13 @@ A dinosaur, kitten or capybara lives on your Home Assistant dashboard. Let your 
 3. **Restart Home Assistant.** For a new installation, open Settings → Devices & services → Add integration. Search for **Puiko Ultimat**.
 4. **Open Puiko Ultimat** in the sidebar. Use **Puiko · Réglages → Animal → Langue** as an administrator to choose English, then select **Enregistrer**. All screens share the same pet. Start without sensors and open your first gift.
 
-**Updating from 0.9.5?** Keep the integration. For an existing dashboard card, change `?v=095` to `?v=096` on its JavaScript resource and hard-refresh after restarting. The sidebar needs no extra resource.
+**Updating from 0.9.6?** Keep the integration. For an existing dashboard card, change `?v=096` to `?v=097` on its JavaScript resource and hard-refresh after restarting. The sidebar needs no extra resource.
 
 Each shop tile has a short name. Tap it for the full name and preview. Edit your pet’s name and language at the top of **Game life** and save. Use the links below settings to [suggest an idea](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new?title=%5BIdea%5D%20) or [report a bug](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new?title=%5BBug%5D%20). GitHub issues are public.
 
 <img src="docs/v09/names.png" width="320" alt="Short names under outfit thumbnails">
 
-**New in 0.9.6** · Open Advanced options in a reaction or alert. Detect state transitions, appliance cycles and group changes. Mix food and drinks with individual rewards, vary the messages, schedule quiet hours and acknowledge alerts. All options run locally. [French guide and YAML examples](docs/v09/RULES.md)
+**Advanced rules** · Open Advanced options in a reaction or alert. Detect state transitions, appliance cycles and group changes. Mix food and drinks with individual rewards, vary the messages, schedule quiet hours and acknowledge alerts. All options run locally. [French guide and YAML examples](docs/v09/RULES.md)
 
 <img src="docs/v09/shopping.png" width="320" alt="Puiko pushing a shopping cart">
 
@@ -31,14 +39,14 @@ Each shop tile has a short name. Tap it for the full name and preview. Edit your
 
 <img src="docs/v09/try-on.png" width="310" alt="Sailor outfit preview"> <img src="docs/v09/life.png" width="310" alt="Game life settings in French">
 
-Upgrading from 0.8.0? Go directly to 0.9.6. Your existing rules, meters and tiles carry over. Age and gifts start at the upgrade. Change the card resource from `?v=080` to `?v=096`.
+Upgrading from 0.8.0? Go directly to 0.9.7. Your existing rules, meters and tiles carry over. Age and gifts start at the upgrade. Change the card resource from `?v=080` to `?v=097`.
 
 ## Optional dashboard card
 
 In dashboard resources, add the JavaScript module below once. Update the existing URL if you already have the card. Refresh the browser.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=096
+/puiko-ultimat-assets/pikoultimateha.js?v=097
 ```
 
 Add a manual card using **My card**. If your entity has the default name, this works directly.
@@ -84,6 +92,6 @@ The selected plant grows for up to 30 active days. Places change the landscape c
 
 * If the sidebar works but your card is missing, check the module URL, reload without cache and copy the actual entity ID from **My card**.
 * Before removing the integration, take a full backup. A YAML export includes configuration only. Removing the integration deletes the shared progress and settings history. Remove dashboard cards and their module, remove the integration, then remove only its component directory and restart. Restore a full backup to roll back.
-* The 0.9.6 beta adds advanced rules and an animated shopping cart. Tests cover local logic and a simulated Home Assistant frontend. Validation on a live installation is still pending. Some technical messages remain in French.
+* The 0.9.7 beta adds advanced rules and an animated shopping cart. Tests cover local logic and a simulated Home Assistant frontend. Validation on a live installation is still pending. Some technical messages remain in French.
 
 [Code](custom_components/pikoultimateha/) · [Three.js license](THREE-LICENSE.txt)
