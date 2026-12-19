@@ -199,7 +199,7 @@ class Piko(SensorEntity):
             autonomous=self.cfg["auto"],
             language=self.cfg["language"],
             wardrobe=progression.state(self.pet,now),
-            puiko_version="0.9.7",
+            puiko_version="0.9.8",
         )
         if self.cfg["dashboard"]["layout"]!="off":
             info["dashboard"]=self.cfg["dashboard"]

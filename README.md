@@ -4,7 +4,9 @@
 
 A dinosaur, kitten or capybara lives on your Home Assistant dashboard. Let your coffee machine trigger a coffee break, put your pet to sleep while your phone charges, or display a message from Node-RED. All sensors are optional.
 
-**[Download 0.9.7 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.7/downloads/Puiko-Ultimat-0.9.7-test.zip)**
+**[Download 0.9.8 beta for Home Assistant](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.8/downloads/Puiko-Ultimat-0.9.8-test.zip)**
+
+**0.9.8 display fix.** The sidebar view now uses the viewport height when the surrounding panel has no explicit height. This fixes a blank game view while keeping existing controls.
 
 ## Five controls and full screen
 
@@ -16,7 +18,7 @@ Click **⛶** in Puiko Ultimat to expand the game. In **My card**, select five s
 
 <img src="docs/v09/puiko.png" width="370" alt="Puiko wearing the starter cap and sailor outfit on the Home Assistant card">
 
-**Manual installation · Test build** · [Previous 0.9.6 ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.6/downloads/Puiko-Ultimat-0.9.6-test.zip) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.7/SHA256SUMS)
+**Manual installation · Test build** · [Previous 0.9.7 ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.7/downloads/Puiko-Ultimat-0.9.7-test.zip) · [Checksums](https://github.com/Inter-Raptor/PikoUltimateHA/blob/test-0.9.8/SHA256SUMS)
 
 ## Start here
 
@@ -25,7 +27,7 @@ Click **⛶** in Puiko Ultimat to expand the game. In **My card**, select five s
 3. **Restart Home Assistant.** For a new installation, open Settings → Devices & services → Add integration. Search for **Puiko Ultimat**.
 4. **Open Puiko Ultimat** in the sidebar. Use **Puiko · Réglages → Animal → Langue** as an administrator to choose English, then select **Enregistrer**. All screens share the same pet. Start without sensors and open your first gift.
 
-**Updating from 0.9.6?** Keep the integration. For an existing dashboard card, change `?v=096` to `?v=097` on its JavaScript resource and hard-refresh after restarting. The sidebar needs no extra resource.
+**Updating from 0.9.7?** Keep the integration. For an existing dashboard card, change `?v=097` to `?v=098` on its JavaScript resource and hard-refresh after restarting. The sidebar needs no extra resource.
 
 Each shop tile has a short name. Tap it for the full name and preview. Edit your pet’s name and language at the top of **Game life** and save. Use the links below settings to [suggest an idea](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new?title=%5BIdea%5D%20) or [report a bug](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new?title=%5BBug%5D%20). GitHub issues are public.
 
@@ -39,14 +41,14 @@ Each shop tile has a short name. Tap it for the full name and preview. Edit your
 
 <img src="docs/v09/try-on.png" width="310" alt="Sailor outfit preview"> <img src="docs/v09/life.png" width="310" alt="Game life settings in French">
 
-Upgrading from 0.8.0? Go directly to 0.9.7. Your existing rules, meters and tiles carry over. Age and gifts start at the upgrade. Change the card resource from `?v=080` to `?v=097`.
+Upgrading from 0.8.0? Go directly to 0.9.8. Your existing rules, meters and tiles carry over. Age and gifts start at the upgrade. Change the card resource from `?v=080` to `?v=098`.
 
 ## Optional dashboard card
 
 In dashboard resources, add the JavaScript module below once. Update the existing URL if you already have the card. Refresh the browser.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=097
+/puiko-ultimat-assets/pikoultimateha.js?v=098
 ```
 
 Add a manual card using **My card**. If your entity has the default name, this works directly.
@@ -92,6 +94,6 @@ The selected plant grows for up to 30 active days. Places change the landscape c
 
 * If the sidebar works but your card is missing, check the module URL, reload without cache and copy the actual entity ID from **My card**.
 * Before removing the integration, take a full backup. A YAML export includes configuration only. Removing the integration deletes the shared progress and settings history. Remove dashboard cards and their module, remove the integration, then remove only its component directory and restart. Restore a full backup to roll back.
-* The 0.9.7 beta adds advanced rules and an animated shopping cart. Tests cover local logic and a simulated Home Assistant frontend. Validation on a live installation is still pending. Some technical messages remain in French.
+* The 0.9.8 beta adds advanced rules and an animated shopping cart. Tests cover local logic and a simulated Home Assistant frontend. Validation on a live installation is still pending. Some technical messages remain in French.
 
 [Code](custom_components/pikoultimateha/) · [Three.js license](THREE-LICENSE.txt)

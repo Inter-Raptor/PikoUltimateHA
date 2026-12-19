@@ -1,8 +1,8 @@
-import {controls} from './controls.js?v=097'
-import {advanced,ops,hit,numeric,bounds,diagnostics} from './smart.js?v=097'
-import {translator} from './i18n.js?v=097'
-import {yamlEditor} from './editor.js?v=097'
-import './pikoultimateha.js?v=097'
+import {controls} from './controls.js?v=098'
+import {advanced,ops,hit,numeric,bounds,diagnostics} from './smart.js?v=098'
+import {translator} from './i18n.js?v=098'
+import {yamlEditor} from './editor.js?v=098'
+import './pikoultimateha.js?v=098'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -68,8 +68,9 @@ header strong{flex:1;font-size:18px}header button{background:transparent;font-si
 a{color:#97ead4;text-decoration:none;font-weight:bold}
 main{width:min(1120px,100%);margin:auto;padding:20px;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.12fr);gap:22px;align-items:start}
 section{min-width:0}section:first-child{position:sticky;top:76px}
+:host(puiko-ultimat){height:100vh;height:100dvh;max-height:100%}
 .game{height:calc(100% - 56px);width:100%;container-type:size;display:grid;place-items:center;grid-template-columns:100%;background:#102e32}
-.game:fullscreen{height:100%}
+.game:fullscreen{height:100vh;height:100dvh}
 .game puiko-ultimat-card{width:min(100%,calc((100cqh - var(--offset,0px))*var(--aspect,1) + var(--extra,0px)))}
 .box{background:#194346;border-radius:20px;padding:18px;margin:12px 0}
 h2,h3,p{margin:0 0 9px}h2{font-size:21px}h3{font-size:17px}
@@ -432,7 +433,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>attempt(cfg=>this.save(cfg,'links'))).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=097</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.7 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=098</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.8 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

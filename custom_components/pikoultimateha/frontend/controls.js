@@ -1,5 +1,5 @@
-import {illustrated,setIcon} from './illustrations.js?v=097'
-import {ops} from './smart.js?v=097'
+import {illustrated,setIcon} from './illustrations.js?v=098'
+import {ops} from './smart.js?v=098'
 const palette=['#d94347','#ffd04a','#128459','#2468c9','#233f40']
 const icons='cat dog paw food-drumstick food-apple bowl bowl-mix fish window-shutter window-shutter-open blinds blinds-open blinds-horizontal stop stop-circle pause arrow-up arrow-down lightbulb lightbulb-on lightbulb-group lightbulb-group-off floor-lamp lamp led-strip-variant power power-plug power-socket-eu fireplace fire sofa moon-waning-crescent weather-night weather-sunny home home-automation lock lock-open door door-open garage fan air-conditioner thermometer radiator water water-pump television music speaker play play-pause volume-high bell alarm coffee washing-machine dishwasher robot-vacuum car flash solar-power battery charging-station camera cctv shield menu heart gamepad-variant dinosaur-t-rex'.split(' ')
 const asList=x=>x==null?[]:Array.isArray(x)?x:[x]

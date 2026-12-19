@@ -1,4 +1,4 @@
-import {setIcon} from './illustrations.js?v=097'
+import {setIcon} from './illustrations.js?v=098'
 const unknown=x=>x==null||['unknown','unavailable',''].includes(x)
 const list=x=>x==null?[]:Array.isArray(x)?x:[x]
 export function evaluate(groups,states){
@@ -107,9 +107,9 @@ export function board(card,d,h){
    const style=document.createElement('style')
    style.textContent=`
     .deck{display:grid;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr));container-type:inline-size}
-    .deck.side{grid-template-rows:repeat(4,minmax(0,1fr));min-height:0}
+    .deck.side{contain:size;grid-template-rows:repeat(4,minmax(0,1fr));min-height:0}
     .deck button{border:1px solid #34706e;background:#163e40;color:#effefc;display:flex;flex-direction:column;justify-content:center;align-items:center;font:600 clamp(10px,3cqw,16px)/1.2 system-ui;gap:3px;overflow:hidden;padding:4px;min-width:0;border-radius:12px;min-height:0;touch-action:manipulation;user-select:none;position:relative}
-    .deck:not(.side) button{aspect-ratio:1;width:100%}
+    .deck:not(.side)>div,.deck:not(.side) button{aspect-ratio:1;width:100%}
     .deck.side button{font-size:clamp(10px,9cqw,16px)}
     .deck button.on{background:#ffde79;color:#12383a}.deck button:active{filter:brightness(1.3)}
     .deck button.missing{color:#b0bebf;background:#344347}
