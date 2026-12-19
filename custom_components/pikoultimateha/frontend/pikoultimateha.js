@@ -1,4 +1,4 @@
-import {translator} from './i18n.js?v=095'
+import {translator} from './i18n.js?v=096'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -126,7 +126,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=095')).closet(this)
+          this.closet??=(await import('./closet.js?v=096')).closet(this)
           this.closet.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
@@ -140,7 +140,7 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=095', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=096', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
@@ -169,7 +169,7 @@ class Ultimate extends HTMLElement {
     this.latestBoard=layout
     if(layout&&layout.layout!=="off"){
       if(this.boardFn)this.boardFn(this,layout,h)
-      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=095').then(({board})=>{
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=096').then(({board})=>{
         this.boardFn=board
         if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
       }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})
@@ -201,7 +201,7 @@ class Ultimate extends HTMLElement {
       btn.querySelector('label').textContent = key === 'rest' && attrs.sleeping ? T('Réveil') : T(label)
       btn.title = (key === 'rest' && attrs.sleeping ? T('Réveiller') : T(action)) + ' · ' + n + ' %'
       btn.setAttribute('aria-label', btn.title)
-      btn.disabled = !attrs.levels || !!attrs.sleeping && key !== 'rest' || !!this.cfg.preview
+      btn.disabled = attrs.linked_sleep || !attrs.levels || !!attrs.sleeping && key !== 'rest' || !!this.cfg.preview
     }
     this.q('header small').textContent = attrs.pet_name || 'Puiko'
 
@@ -210,7 +210,7 @@ class Ultimate extends HTMLElement {
       sky = a.sky || [],
       cur = a.current,
       events = a.events || [],
-      ex = events[0], animation = events.find(e => e.action !== "info")
+      ex = events.find(e=>e.action==='info'&&e.rule_id&&e.priority===5)||events[0], animation = events.find(e => e.action !== "info")
     const has = (...keys) => keys.some(k => sky.includes(k)),
       snow = has('snowy', 'snowy-rainy') || cur?.includes('snowy'),
       hot = Math.max(a.temp ?? -100, a.high ?? -100) >= a.limit
@@ -254,6 +254,18 @@ class Ultimate extends HTMLElement {
     this.act = animation?.action || (hot ? 'heat' : cur === 'sunny' ? 'sun' : '')
     const info = ex?.action === 'info'
     if (info) q('output').textContent = (ex.icon || '💬') + '  ' + ex.text
+    const out=q('output')
+    out.style.borderLeft=info&&ex.color?'1.8cqw solid '+ex.color:''
+    if(info&&ex.rule_id&&!this.cfg.preview){
+      const row=document.createElement('div')
+      for(const [pause,label] of [[false,T('Acquitter')],[true,T('Suspendre')+' '+(ex.snooze%60?ex.snooze+' s':ex.snooze/60+' min')]]){
+        const b=document.createElement('button')
+        b.style.cssText='padding:1.6cqw;margin:1cqw;font-size:3cqw;border-radius:2cqw'
+        b.textContent=label;b.onclick=async()=>{try{await h.callWS({type:'pikoultimateha/notice',rule:ex.rule_id,at:ex.at,pause})}catch{b.textContent=T('Action impossible, réessaie.')}}
+        row.append(b)
+      }
+      out.append(row)
+    }
     q('b').textContent = info || ['coffee','heat','wash','sun','food','play','water'].includes(this.act) ? '' : animation?.icon || icons[this.act] || ''
     if (!info && ((!ex && hot && !bad) || (['coffee','heat','wash'].includes(this.act) && ex?.priority < 5 && ['Pause café','Sous la douche','Il fait chaud','Il fait chaud au salon'].includes(ex.text)))) q('output').textContent=''
     const frameKey = [this.pet,this.wardrobe?.stage,this.wardrobe?.plants?.join(","),...(this.wardrobe?.wear||[]), this.act, animation?.at].join(':')

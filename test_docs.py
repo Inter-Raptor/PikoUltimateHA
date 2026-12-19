@@ -20,7 +20,7 @@ class Guides(unittest.TestCase):
 
     def test_catalogue(self):
         items = json.loads((DOCS / "animations.json").read_text())
-        self.assertEqual(len(items),61)
+        self.assertEqual(len(items),62)
         for k, item in items.items():
             rule = parse(f'animations: [{k}]\ngroups: [[{{entity: light.test, target: "on"}}]]',"rule",k=="info")
             self.assertEqual(rule["need"],item["need"] or "")

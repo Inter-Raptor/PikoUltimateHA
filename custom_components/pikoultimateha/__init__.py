@@ -125,6 +125,28 @@ def wardrobe(hass,conn,msg):
     pet.update_view()
     conn.send_result(msg["id"],progression.state(pet.pet,time.time()))
 
+@ws.websocket_command({vol.Required("type"):"pikoultimateha/notice",
+    vol.Required("rule"):str,vol.Required("at"):vol.Coerce(float),vol.Required("pause"):bool})
+@callback
+def notice(hass,conn,msg):
+    entity=hass.data.get(DOMAIN)
+    if not entity or not conn.user.permissions.check_entity(entity.entity_id,"control") or not entity.pet.dismiss(msg["rule"],msg["at"],time.time(),msg["pause"]):
+        conn.send_error(msg["id"],"invalid","Alerte indisponible")
+        return
+    entity.update_view()
+    conn.send_result(msg["id"])
+
+@ws.websocket_command({vol.Required("type"):"pikoultimateha/status"})
+@ws.require_admin
+@callback
+def status(hass,conn,msg):
+    entity=hass.data.get(DOMAIN)
+    if not entity:
+        conn.send_error(msg["id"],"offline","Puiko")
+        return
+    p=entity.pet
+    conn.send_result(msg['id'],dict(wait=p.waiting,last={k:m.get('fired') for k,m in p.d['memory'].items()},logs=p.d.get('technical',[]),now=time.time()))
+
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths(
         [StaticPathConfig(BASE, str(Path(__file__).parent / "frontend"), False)]
@@ -152,6 +174,8 @@ async def async_setup(hass, config):
     }))
     ws.async_register_command(hass, yaml_command)
     ws.async_register_command(hass, settings)
+    ws.async_register_command(hass, notice)
+    ws.async_register_command(hass, status)
     ws.async_register_command(hass, care)
     ws.async_register_command(hass, wardrobe)
     return True
@@ -166,7 +190,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=095",
+            module_url=BASE + "/panel.js?v=096",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,

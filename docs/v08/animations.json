@@ -303,5 +303,6 @@
     "name": "Vélo",
     "need": "",
     "random": true
-  }
+  },
+  "shopping": {"name":"Faire les courses","need":"","random":true}
 }

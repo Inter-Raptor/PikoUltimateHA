@@ -101,8 +101,14 @@ export async function yamlEditor(panel,scope,idx=0,opt={}){
    if(c.rules.length>100)throw Error('Maximum 100 règles')
    const ids=c.rules.map(r=>r.id).filter(Boolean)
    if(new Set(ids).size!==ids.length)throw Error('Identifiant déjà utilisé dans une autre liste.')
-   const missing=[...new Set([c.weather,...c.rules.flatMap(r=>r.sources),...c.dashboard.elements.flatMap(x=>[x.entity,x.target,x.state_entity])].filter(s=>s&&!panel.h.states[s]))]
+   const missing=[...new Set([c.weather,...c.rules.flatMap(r=>[...r.sources,r.advanced?.presence]),...c.dashboard.elements.flatMap(x=>[x.entity,x.target,x.state_entity])].filter(s=>s&&!panel.h.states[s]))]
    const summary=[]
+   const seen=new Set()
+   for(const {id,label,...rule} of c.rules){
+     const key=stable(rule)
+     if(seen.has(key))summary.push('⚠ '+panel.t('Doublon')+' · '+(label||rule.action))
+     seen.add(key)
+   }
    for(const [name,oldRows,rows] of [['Réactions',initial.rules.filter(r=>r.action!=='info'),c.rules.filter(r=>r.action!=='info')],['Alertes',initial.rules.filter(r=>r.action==='info'),c.rules.filter(r=>r.action==='info')]]){
     const find=r=>oldRows.find(x=>x.id===r.id)
     const plus=rows.filter(r=>!find(r)),minus=oldRows.filter(x=>!rows.some(r=>r.id===x.id)),changed=rows.filter((r,i)=>find(r)&&(find(r)!==oldRows[i]||stable(r)!==stable(find(r))))

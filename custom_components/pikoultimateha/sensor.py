@@ -71,6 +71,15 @@ class Piko(SensorEntity):
         if self.unlisten:
             self.unlisten()
         self.ids = {s for r in cfg["rules"] if r["enabled"] for s in r["sources"]}
+        self.pet.edges.intersection_update(self.pet.d["memory"])
+        self.pet.observed={k:v for k,v in self.pet.observed.items() if k in self.ids}
+        if not any(r.get("advanced",{}).get("debug") for r in cfg['rules']):
+            self.pet.d.pop('technical',None)
+        for r in cfg['rules']:
+            a=r.get('advanced',{})
+            if not r['enabled']:continue
+            if a.get('presence'):self.ids.add(a['presence'])
+            if a.get('sun'):self.ids.add('sun.sun')
         if self.weather != cfg["weather"]:
             self.weather = cfg["weather"]
             self.rows = []
@@ -151,7 +160,11 @@ class Piko(SensorEntity):
             for s in self.ids
             if (x := get(s))
         }
-        events = self.pet.run(values, units, now)
+        meta={s:x.name for s in self.ids if (x:=get(s))}
+        for v in set(values.values()):
+            if v and len(v)<=120 and v.isascii() and v.replace('_','').isalnum() and (zone:=get('zone.'+v.lower())):
+                meta['zone:'+v]=zone.name
+        events = self.pet.run(values, units, now,dt.now(),meta)
         notice = self.messages.current(now, bool(events and events[0]["priority"] == 5))
         if notice:
             events.insert(0, notice)
@@ -176,7 +189,8 @@ class Piko(SensorEntity):
                 s for s, v in values.items() if v in (None, "unknown", "unavailable")
             )[:12],
             levels={k: round(v) for k, v in d["levels"].items()},
-            sleeping=d["until"] > now,
+            sleeping=d["until"] > now or self.pet.auto_sleep,
+            linked_sleep=self.pet.auto_sleep,
             animal=self.cfg["animal"],
             pet_name=self.cfg["name"],
             show=self.cfg["show"],
@@ -185,7 +199,7 @@ class Piko(SensorEntity):
             autonomous=self.cfg["auto"],
             language=self.cfg["language"],
             wardrobe=progression.state(self.pet,now),
-            puiko_version="0.9.5",
+            puiko_version="0.9.6",
         )
         if self.cfg["dashboard"]["layout"]!="off":
             info["dashboard"]=self.cfg["dashboard"]

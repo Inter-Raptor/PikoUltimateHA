@@ -30,7 +30,7 @@ Loader.add_implicit_resolver('tag:yaml.org,2002:bool',re.compile('^(?:true|false
 Loader.add_implicit_resolver('tag:yaml.org,2002:int',re.compile('^-?(?:0|[1-9][0-9]*)$'),list('-0123456789'))
 Loader.add_implicit_resolver('tag:yaml.org,2002:float',re.compile(r'^-?[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?$'),list('-0123456789'))
 
-FIELDS="id label enabled message icon need amount gain_mode mode seconds repeat delay priority"
+FIELDS="advanced id label enabled message icon need amount gain_mode mode seconds repeat delay priority"
 ANIMAL="language show_journal show_shop gifts_enabled unlock_all growth fixed_age gift_speed name animal weather heat auto show nap rates gains message_seconds"
 def rule_out(r):
     row={k:r[k] for k in FIELDS.split() if k in r}
@@ -59,6 +59,7 @@ def rule_in(o,alert):
             s=c["entity"]
             if not isinstance(s,str) or not ENTITY.fullmatch(s) or s in cond:
                 raise ValueError("Entité incorrecte ou répétée — "+str(s))
+            if "target" not in c and (c.get("op") in ("available","unavailable") or o.get("advanced",{}).get("trigger") in ("cycle_start","cycle_active","cycle_end","changed")):c["target"]="*"
             if type(c.get("target")) not in (str,int,float):
                 raise ValueError("Cible invalide. Entoure les états texte de guillemets.")
             ids.append(s)

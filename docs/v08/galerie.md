@@ -1,9 +1,10 @@
-# Les 60 réactions et le message personnalisé
+# Les 61 réactions et le message personnalisé
 
 Les vignettes montrent le dinosaure. La scène utilise ton animal. Certaines réactions utilisent aussi une icône et un message sur la carte.
 
 | Aperçu | Nom | Identifiant | Jauge |
 |---|---|---|---|
+| ![shopping](../../custom_components/pikoultimateha/frontend/thumbs/shopping.webp) | Faire les courses | `shopping` | Libre |
 | ![food](../../custom_components/pikoultimateha/frontend/thumbs/food.webp) | Repas | `food` | food |
 | ![water](../../custom_components/pikoultimateha/frontend/thumbs/water.webp) | Boire | `water` | water |
 | ![coffee](../../custom_components/pikoultimateha/frontend/thumbs/coffee.webp) | Café | `coffee` | water |

@@ -1,6 +1,7 @@
-import {translator} from './i18n.js?v=095'
-import {yamlEditor} from './editor.js?v=095'
-import './pikoultimateha.js?v=095'
+import {advanced,ops,hit,numeric,bounds,diagnostics} from './smart.js?v=096'
+import {translator} from './i18n.js?v=096'
+import {yamlEditor} from './editor.js?v=096'
+import './pikoultimateha.js?v=096'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -29,6 +30,7 @@ const actions = {
   cold: ['Froid', 'Brrr…', '', 'lt', '18'],
   air: ['Air / CO₂', 'CO₂ · {valeur} {unité}', '', 'gt', '1200'],
   sneeze: ['Pollen', 'Atchoum !', '', 'gt', '3'],
+  shopping: ['Faire les courses','En route pour les courses !'],
   leak: ['Fuite', 'Fuite d’eau détectée'],
   fire: ['Fumée', 'Fumée détectée'],
   info: ['Message personnalisé', 'Température du PC · {valeur} {unité}', '', 'gt', '75']
@@ -197,7 +199,8 @@ class Panel extends HTMLElement {
     const hitGroup=r.groups?.find(g=>g.every(k=>this.hit(this.h.states[k],r.conditions[k])))
     const source=this.h.states[hitGroup?.[0]||r.sources[0]]
     const text=r.message.replaceAll('{valeur}',source?.state??'…').replaceAll('{unité}',source?.attributes.unit_of_measurement||'')
-    const event={action:r.action,icon:r.icon,text,at:Date.now()/1000,priority:2}
+    const sample={animal:this.data.settings.name,nom:source?.attributes.friendly_name||source?.entity_id,personne:r.advanced?.person||source?.attributes.friendly_name,zone:source?.state,heure:new Date().toTimeString().slice(0,5),durée:'0 s',ancienne_valeur:'…'}
+    const event={action:r.action,icon:r.icon,text:text.replace(/\{([^{}]+)\}/g,(m,k)=>sample[k]??m),at:Date.now()/1000,priority:2}
     this.card.cfg.preview=true
     this.card.q('aside').hidden=true
     this.card.hass={states:{[id]:{...live,attributes:{...live.attributes,events:[event],pet_name:'TEST · '+live.attributes.pet_name}}}}
@@ -398,7 +401,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=095</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.5 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=096</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.6 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }
@@ -433,6 +436,7 @@ class Panel extends HTMLElement {
         catch(err){this.toast(err.message||'Envoi impossible')}
       }
     }
+    const statuses=[]
     const indices=c.rules.map((r,i)=>(r.action==='info')===alerts?i:-1).filter(i=>i>=0)
     const selection=new Set()
     const tools=document.createElement('div');tools.className='row';q('list').before(tools)
@@ -478,7 +482,7 @@ class Panel extends HTMLElement {
       summary.style.whiteSpace='pre-line'
       summary.textContent=r.groups.map(group=>group.map(id=>{
         const f=r.conditions?.[id]||r
-        return id+' '+({gt:'>',lt:'<',eq:'=',range:this.t('entre')})[f.op]+' '+f.target+(f.op==='range'?' '+this.t('et')+' '+f.upper:'')
+        return id+' '+this.t(ops[f.op])+' '+f.target+(bounds(f.op)?' '+this.t('et')+' '+f.upper:'')
       }).join(' '+this.t('ET')+' ')).join('\n'+this.t('OU')+' ')+'\n'+({
         hold: this.t('En continu'),
         once: r.seconds + ' s',
@@ -507,8 +511,9 @@ class Panel extends HTMLElement {
       const tick=document.createElement('input');tick.type='checkbox';tick.setAttribute('aria-label','Sélectionner pour export');tick.onchange=()=>{if(tick.checked)selection.add(i);else selection.delete(i)}
       el.querySelector('h3').prepend(tick)
       this.addBtn(el.querySelector('.row'),'YAML',()=>yamlEditor(this,'rule',i,{alert:alerts,form:x=>{this.edit(i,false,x);this.dirty=true}}))
-      q('list').append(el)
+      q('list').append(el);statuses.push([el,r])
     })
+    if(statuses.length)diagnostics(this,q('list'),statuses)
   }
   edit(i,copy=false,draft) {
     this.stopTest()
@@ -525,14 +530,14 @@ class Panel extends HTMLElement {
  <div hidden><label>Condition<select id=op><option value=eq>État exact</option><option value=gt>Supérieur à</option><option value=lt>Inférieur à</option><option value=range>Entre deux valeurs incluses</option></select></label>
  <div class=row><input aria-label="État ou seuil" id=target placeholder="on, off, 75…"><input type=number step=any id=upper aria-label="Borne haute"></div>
  </div><div id=reading class=hint></div>
- <label>Message<input id=message maxlength=120></label>
+ <label>Message<input id=message maxlength=120></label><div id=messages></div><button id=moreMessages>Ajouter un message</button><details><summary>Variables</summary><div id=tokens class=row></div></details>
  <div class=row><button id=value>+ Valeur</button><button id=unit>+ Unité</button></div><div class=notice id=preview></div>
  <div id=impact class=row><label>Besoin associé<select id=need><option value="">Aucun</option></select></label><label id=effect><span id=amountLabel>Points par action</span><input id=amount type=number min=-100 max=100></label></div>
  <label id=gainBox>Gain de la jauge<select id=gain_mode><option value=instant>Une fois au déclenchement</option><option value=minute>Par minute d’activité</option><option value=hour>Par heure d’activité</option></select></label>
  <p id=points class=hint>Les points sont appliqués une seule fois à chaque déclenchement. Les rappels répètent seulement l’affichage.</p>
  <label>Affichage<select id=mode><option value=hold>En continu pendant la condition</option><option value=once>Une fois par déclenchement</option><option value=repeat>À intervalles réguliers</option></select></label>
  <div class=row><label id=period>Toutes les (min)<input type=number id=repeat min=1 max=1440></label><label id=duration>Pendant (s)<input type=number id=seconds min=1 max=3600></label></div>
- <details><summary>Délai et signalement</summary><div class=row><label>Condition stable (s)<input type=number min=0 max=86400 id=delay></label><label>Signalement<select id=priority><option value=1>Discret</option><option value=2>Normal</option><option value=3>Normal +</option><option value=4>Important</option><option value=5>Critique</option></select></label></div></details>
+ <details><summary>Options avancées</summary><div class=row><label>Délai initial<input type=number min=0 max=86400 id=delay></label><label>Signalement<select id=priority><option value=1>Discret</option><option value=2>Normal</option><option value=3>Normal +</option><option value=4>Important</option><option value=5>Critique</option></select></label></div><div id=advanced></div></details>
  <div class=row><button id=back>Annuler</button><button id=save class=gold>Enregistrer</button></div>`
     const alerts=this.isAlert
     q('animFields').hidden=alerts
@@ -625,13 +630,18 @@ class Panel extends HTMLElement {
       this.dirty = true;
       ui()
     }
+    for(const [k,v] of Object.entries(ops).slice(4))q('op').add(new Option(this.t(v),k))
     const joins=this.joins={}
     for(const group of r?.groups||[])group.forEach((id,j)=>joins[id]=j?'and':'or')
     const conditions=this.conditions=structuredClone(r?.conditions||{})
     q('ruleName').value=(copy?this.t('Copie ·')+' ':'')+(r?.label||'')
     q('returnList').onclick=()=>q('back').click()
     let previewIndex=0
-    q('try').onclick=()=>this.test({action:[...picked][previewIndex++ % picked.size],message:q('message').value,icon:alerts?this.icon:'',sources:this.sources,conditions,groups:buckets(this.sources,joins)})
+    q('try').onclick=()=>{
+      const index=previewIndex++,action=[...picked][index%picked.size]
+      const lines=extra.variants[action]?.messages?.length?extra.variants[action].messages:[q('message').value,...[...q('messages').querySelectorAll('input')].map(e=>e.value)].filter(Boolean)
+      this.test({action,message:lines[index%lines.length]||'',icon:alerts?this.icon:'',sources:this.sources,conditions,groups:buckets(this.sources,joins),advanced:{person:q('adv_person').value}})
+    }
     const chosen = () => {
       q('selected').replaceChildren()
       q('allBox').hidden=this.sources.length<2
@@ -654,10 +664,10 @@ class Panel extends HTMLElement {
         const op=row.querySelector('select'),[target,upper]=row.querySelectorAll('input')
         op.innerHTML=q('op').innerHTML
         op.value=cond.op;target.value=cond.target;upper.value=cond.upper
-        upper.hidden=cond.op!=='range'
+        upper.hidden=!bounds(cond.op);target.hidden=['available','unavailable'].includes(cond.op)
         row.oninput=()=>{
-          upper.hidden=op.value!=='range'
-          Object.assign(cond,{op:op.value,target:op.value==='eq'?target.value.trim():target.value.trim().replace(',','.'),upper:upper.hidden?0:upper.valueAsNumber})
+          upper.hidden=!bounds(op.value);target.hidden=['available','unavailable'].includes(op.value)
+          Object.assign(cond,{op:op.value,target:target.hidden?'*':numeric(op.value)?target.value.trim().replace(',','.'):target.value.trim(),upper:upper.hidden?0:upper.valueAsNumber})
           this.reading()
         }
         row.querySelector('button').onclick=()=>{
@@ -666,7 +676,7 @@ class Panel extends HTMLElement {
         }
         q('selected').append(row)
       })
-      this.reading()
+      this.reading();extra?.update()
     }
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     q('search').onfocus = q('search').oninput = () => {
@@ -695,6 +705,7 @@ class Panel extends HTMLElement {
       if (!box.children.length) box.textContent = 'Aucune entité trouvée.'
     }
 
+    let extra
     const picked=new Set(r?.choices?.length?r.choices:[r?.action||q('action').value])
     const drawGallery=()=>{
       if(alerts)return
@@ -732,20 +743,21 @@ class Panel extends HTMLElement {
           q('action').value=picked.has(old)?old:[...picked][0]
           const msg=q('message'),general={food:'Bon appétit !',water:'Pause boisson',wash:'Pause bien-être',rest:'Au repos',play:'Un peu de détente',other:'À la maison'}[cat]
           if(msg.value===this.t(actions[old][1])||msg.value===this.t(general))msg.value=this.t(picked.size>1?general:actions[q('action').value][1])
-          this.dirty=true;refresh();ui()
+          this.dirty=true;refresh();ui();extra?.update()
         }
       }
       refresh()
     }
     const changeAction=q('action').onchange
     q('action').onchange=()=>{
-      picked.clear();picked.add(q('action').value);changeAction();drawGallery()
+      picked.clear();picked.add(q('action').value);changeAction();drawGallery();extra?.update()
     }
     if(r)drawGallery()
 
     if (r) fill(r);
     else q('action').onchange()
     chosen()
+    extra=advanced(this,r,alerts,picked,actions,groups,ui)
     q('back').onclick = () => this.navigate(this.isAlert?'alerts':'rules')
     const ruleDraft=()=>{
       for (const input of this.q('body').querySelectorAll('input[type=number]'))
@@ -765,13 +777,15 @@ class Panel extends HTMLElement {
       o.conditions=conditions
       for(const id of this.sources){
         const f=conditions[id]
-        if(!f.target||(f.op!=='eq'&&!Number.isFinite(+f.target))||(f.op==='range'&&(!Number.isFinite(f.upper)||+f.target>f.upper)))return this.toast('Vérifie la condition de '+id)
+        if(id===this.sources[0]&&['cycle_start','cycle_end','cycle_active','changed'].includes(q('adv_trigger').value))Object.assign(f,{op:'eq',target:'*',upper:0})
+        if(!f.target||(numeric(f.op)&&!Number.isFinite(+f.target))||(bounds(f.op)&&(!Number.isFinite(f.upper)||+f.target>f.upper)))return this.toast('Vérifie la condition de '+id)
       }
       Object.assign(o,conditions[this.sources[0]])
       if(copy||i<0)delete o.id;else o.id=c.rules[i].id
-      if (o.op !== 'eq') o.target = o.target.replace(',', '.')
-      if (o.op !== 'range') o.upper = 0;
+      if (numeric(o.op)) o.target = o.target.replace(',', '.')
+      if (!bounds(o.op)) o.upper = 0;
       else if (!Number.isFinite(o.upper)) return this.toast('Saisis la borne haute.')
+      try{extra.read(o)}catch(e){return this.toast(e.message)}
       if (o.mode === 'hold') o.seconds = 12
       if (!o.need) o.amount = 0
       const d = structuredClone(c);
@@ -786,11 +800,7 @@ class Panel extends HTMLElement {
       yamlEditor(this,'rule',fresh?cfg.rules.length-1:i,{alert:alerts,cfg,new:fresh,form:x=>{this.edit(i,copy,x);this.dirty=true}})
     })
   }
-  hit(s,f){
-    const x=s?.state
-    if(!f?.target||!x||['unknown','unavailable'].includes(x))return false
-    return {eq:x===f.target,gt:+x>+f.target,lt:+x<+f.target,range:+x>=+f.target&&+x<=f.upper}[f.op]
-  }
+  hit(s,f){return hit(s?.state,f)}
   reading() {
     const q=this.q,v=this.sources.map(id=>this.h.states[id])
     const hits=v.map((s,i)=>this.hit(s,this.conditions?.[this.sources[i]]))
@@ -802,6 +812,11 @@ class Panel extends HTMLElement {
       el.textContent=(state?state.state+' '+(state.attributes.unit_of_measurement||''):'Indisponible')+' · '+(hits[i]?this.t('Condition remplie'):this.t('Inactive'))
     })
     q('reading').textContent=v.length?groups.map((g,i)=>this.t('Groupe')+' '+(i+1)+' · '+(g.every(k=>hits[this.sources.indexOf(k)])?this.t('validé'):this.t('inactif'))).join('  /  '):'Ajoute une ou plusieurs sources, chacune avec sa condition.'
+    if(q('adv_group')&&q('adv_group').value!=='groups'){
+      const total=hits.filter(Boolean).length
+      q('reading').textContent=q('adv_group').selectedOptions[0].text+' · '+total+'/'+hits.length
+    }
+    if(q('adv_trigger')&&q('adv_trigger').value!=='state')q('reading').textContent=this.t('Événement')+' · '+q('adv_trigger').selectedOptions[0].text
     q('preview').textContent = (q('action').value === 'info' ? this.icon + ' ' : '') + q('message').value.replaceAll('{valeur}', first?.state ?? '…').replaceAll('{unité}', first?.attributes.unit_of_measurement || '')
   }
 }
