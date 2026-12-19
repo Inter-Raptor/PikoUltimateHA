@@ -1,6 +1,43 @@
-import {setIcon} from './illustrations.js?v=098'
+import {setIcon} from './illustrations.js?v=099'
 const unknown=x=>x==null||['unknown','unavailable',''].includes(x)
 const list=x=>x==null?[]:Array.isArray(x)?x:[x]
+// One direction for the whole group. Never toggle each cover independently.
+const movements=new Map()
+function cycleKey(ids){return 'puiko-cover:'+JSON.stringify([...ids].sort())}
+function remember(key,entry){
+ movements.set(key,entry)
+ try{localStorage.setItem(key,JSON.stringify(entry))}catch{}
+}
+export function coverStep(ids,states,previous,now=Date.now()){
+ const covers=ids.map(id=>states[id])
+ if(covers.some(s=>unknown(s?.state)))return null
+ const moving=covers.find(s=>['opening','closing'].includes(s.state))
+ const open=covers.every(s=>Number(s.attributes?.current_position)===100)
+ const closed=covers.every(s=>s.state==='closed'||String(s.attributes?.current_position)==='0')
+ const age=now-previous?.time
+ const recent=age>=0&&age<120000
+ const opposite=d=>d==='open_cover'?'close_cover':'open_cover'
+ const stop=d=>({method:'stop_cover',direction:d})
+ const go=d=>({method:d,direction:d})
+ if(recent&&previous.method==='stop_cover'&&age<3000)return go(opposite(previous.direction))
+ if(moving){
+  if(recent&&previous.method!=='stop_cover'&&age<3000)return stop(previous.direction)
+  return stop(moving.state==='opening'?'open_cover':'close_cover')
+ }
+ if(recent&&previous.method==='open_cover'&&!open)return stop(previous.direction)
+ if(recent&&previous.method==='close_cover'&&!closed)return stop(previous.direction)
+ if(open)return go('close_cover')
+ if(closed)return go('open_cover')
+ if(previous?.method==='stop_cover')return go(opposite(previous.direction))
+ return go('open_cover')
+}
+function plan(a,states){
+ const ids=list(a.target.entity_id),key=cycleKey(ids)
+ let prior=movements.get(key)
+ try{prior=JSON.parse(localStorage.getItem(key))||prior}catch{}
+ const step=coverStep(ids,states,prior)
+ return step&&{...step,key}
+}
 export function evaluate(groups,states){
  // Fail closed on missing state or position, including the fallback branch.
  let result=false
@@ -59,7 +96,10 @@ function bind(card,b,o,index){
    if(Date.now()<until)return notify('Patiente encore un instant')}
   const check=a.confirmation||root.confirmation||o.confirm
   const id=a.entity||o.target||o.entity
-  const service=a.perform_action||a.service
+  const cycle=a.action==='cover-cycle'
+  const step=cycle?plan(a,h.states):null
+  if(cycle&&!step)return notify('Cible indisponible')
+  const service=cycle?'cover.'+step.method:a.perform_action||a.service
   if(check&&!confirm(check.text||[check.title||card.tr('Confirmer ·'),o.name||id,service||''].join(' ')+' ?'))return
   if(blocked(card,b))return
   if(a.action==='more-info')return card.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}))
@@ -76,9 +116,10 @@ function bind(card,b,o,index){
   b.pending=b.disabled=true
   try{
    await h.callService(domain,method,structuredClone(data),target?structuredClone(target):undefined)
+   if(step)remember(step.key,{method:step.method,direction:step.direction,time:Date.now()})
    if(o.cooldown){b.until=Date.now()+1000*o.cooldown;try{localStorage.setItem(key,String(b.until))}catch{}}
   }catch{notify('Commande refusée ou indisponible')}
-  finally{b.pending=false;b.disabled=!!card.cfg.editor||!!card.cfg.preview}
+  finally{b.pending=false;b.update(card.h.states)}
  }
  const clear=()=>{clearTimeout(single);single=null}
  b.oncontextmenu=e=>{if(enabled('hold'))e.preventDefault()}
@@ -163,7 +204,9 @@ export function board(card,d,h){
       const s=states[o.entity],feedback=states[o.state_entity||o.entity]
       const missing=!!o.entity&&(!s||s.state==='unavailable'||unknown(s.state)&&!['button','scene','input_button'].includes(o.entity.split('.')[0]))
       const active=o.active_conditions?evaluate(o.active_conditions,states):feedback?.state===o.active_state
-      const stale=active===null||!!o.state_entity&&unknown(feedback?.state)
+      const cycle=o.tap_action?.action==='cover-cycle'
+      const next=cycle?plan(o.tap_action,states):null
+      const stale=(cycle&&!next)||active===null||!!o.state_entity&&unknown(feedback?.state)
       b.classList.toggle('on',!!active&&!missing&&!stale)
       b.classList.toggle('missing',missing||stale)
       const palette=['#d94347','#ffd04a','#128459','#2468c9','#233f40']
@@ -176,7 +219,12 @@ export function board(card,d,h){
       title.textContent=o.name||s?.attributes.friendly_name||o.target||card.tr('Action')
       val.textContent=missing||stale?card.tr('Indispo.'):s?[s.state,s.attributes.unit_of_measurement].filter(Boolean).join(' '):''
       if(o.type==='toggle'&&!missing&&!stale)val.textContent=active?card.tr('Actif'):card.tr('Inactif')
-      b.title=title.textContent+' '+val.textContent
+      if(next){
+        const label=card.tr({stop_cover:'Arrêter',open_cover:'Ouvrir',close_cover:'Fermer'}[next.method])
+        if(!o.name)title.textContent=label
+        if(next.method==='stop_cover'&&!icon.hidden)setIcon(icon,'puiko:stop')
+        b.title=title.textContent+' · '+label
+      }else b.title=title.textContent+' '+val.textContent
       b.setAttribute('aria-label',b.title)
       if(o.shape==='round')title.style.fontSize='clamp(7px,calc('+Math.min(14,138/Math.max(1,title.textContent.length))+'cqw / var(--cols)),16px)'
       const percent=100*(Number(s?.state)-o.min)/(o.max-o.min)

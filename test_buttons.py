@@ -21,3 +21,8 @@ class Controls(unittest.TestCase):
  def test_invalid(self):
   for a in [dict(action='perform-action',perform_action='cover.open_cover'),dict(action='conditional',conditions=[],then={},**{'else':{}}),dict(action='navigate',navigation_path='//example.com'),dict(action='perform-action',perform_action='number.set_value',target={'entity_id':'number.food'},data={'value':'1'})]:
    with self.assertRaises(ValueError):tile(a)
+ def test_cycle_targets(self):
+  for ids in [[],['switch.a'],['cover.a','cover.a'],['cover.a','light.b']]:
+   with self.assertRaises(ValueError):tile(dict(action='cover-cycle',target=dict(entity_id=ids)))
+  a=tile(dict(action='cover-cycle',target=dict(entity_id='cover.a')))
+  self.assertEqual(set(services({'elements':[a]})),{'cover.open_cover','cover.close_cover','cover.stop_cover'})

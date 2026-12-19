@@ -1,5 +1,5 @@
-import {illustrated,setIcon} from './illustrations.js?v=098'
-import {ops} from './smart.js?v=098'
+import {illustrated,setIcon} from './illustrations.js?v=099'
+import {ops} from './smart.js?v=099'
 const palette=['#d94347','#ffd04a','#128459','#2468c9','#233f40']
 const icons='cat dog paw food-drumstick food-apple bowl bowl-mix fish window-shutter window-shutter-open blinds blinds-open blinds-horizontal stop stop-circle pause arrow-up arrow-down lightbulb lightbulb-on lightbulb-group lightbulb-group-off floor-lamp lamp led-strip-variant power power-plug power-socket-eu fireplace fire sofa moon-waning-crescent weather-night weather-sunny home home-automation lock lock-open door door-open garage fan air-conditioner thermometer radiator water water-pump television music speaker play play-pause volume-high bell alarm coffee washing-machine dishwasher robot-vacuum car flash solar-power battery charging-station camera cctv shield menu heart gamepad-variant dinosaur-t-rex'.split(' ')
 const asList=x=>x==null?[]:Array.isArray(x)?x:[x]
@@ -77,7 +77,7 @@ export function controls(p,index,o={}){
  const compact=section(root,'Commandes classiques')
  for(const k of ['target','path','confirm']){const l=old[k].parentElement;l.hidden=false;compact.append(l)}
  function editor(el,init={},nested=false){
-  const kinds={none:'Rien','perform-action':'Action Home Assistant',toggle:'Inverser','more-info':'Plus d’informations',navigate:'Naviguer'}
+  const kinds={'cover-cycle':'Cycle des volets',none:'Rien','perform-action':'Action Home Assistant',toggle:'Inverser','more-info':'Plus d’informations',navigate:'Naviguer'}
   if(!nested)kinds.conditional='Selon les conditions'
   const mode=pick(el,'Action',kinds,init.action==='call-service'?'perform-action':init.action||'none')
   const body=create(el,'div')
@@ -92,6 +92,16 @@ export function controls(p,index,o={}){
     const cond=groups(body,v.conditions)
     const yes=editor(section(body,'Si vrai',true),v.then,true),no=editor(section(body,'Sinon',true),v.else,true)
     build=()=>({conditions:cond(),then:yes(),else:no()})
+   }else if(kind==='cover-cycle'){
+    const targets=create(body,'div')
+    const add=(id='')=>{
+     const r=row(targets),f=entity(r,id)
+     del(r);r.read=()=>f.value.trim()
+    }
+    const ids=asList(v.target?.entity_id)
+    if(ids.length)ids.forEach(add);else add()
+    btn(body,'+ Cible',()=>add())
+    build=()=>({target:{entity_id:Array.from(targets.children,r=>r.read())}})
    }else if(kind==='perform-action'){
     const svc=field(body,'Action Home Assistant',v.perform_action||v.service||'')
     svc.setAttribute('list','haActions');svc.placeholder='number.set_value'

@@ -26,6 +26,35 @@ def check(page):
         panel.hass=h
     }""", [state(Pet(config, 0), 0), config['dashboard']])
     page.wait_for_function('!!panel.card.deck')
+    calls=page.evaluate("""async ()=>{
+      const calls=[],ids=tiles[1].tap_action.target.entity_id,v=tiles[4].state_entity
+      h.callService=async(d,n,data,t)=>calls.push([d+'.'+n,t.entity_id])
+      const set=(state,pos)=>{for(const id of ids)h.states[id]={state,attributes:{current_position:pos}};panel.hass=h}
+      const tap=async i=>{panel.card.deck.children[i].click();await Promise.resolve()}
+      set('closed',0)
+      await tap(1)
+      await tap(1)
+      set('opening',33)
+      await tap(1)
+      set('closing',22)
+      await tap(1)
+      set('open',22)
+      await tap(1)
+      set('open',100)
+      await tap(1)
+      set('unavailable',null)
+      await tap(1)
+      for(const state of ['docked','cleaning','paused','idle','unavailable']){
+        h.states[v]={state,attributes:{}};panel.hass=h;await tap(4)
+      }
+      panel.card.cfg.editor=true
+      set('open',100)
+      await tap(1)
+      return calls
+    }""")
+    assert [c[0] for c in calls]==['cover.open_cover','cover.stop_cover','cover.close_cover','cover.stop_cover','cover.open_cover','cover.close_cover','vacuum.start','vacuum.return_to_base','vacuum.return_to_base','vacuum.start'],calls
+    assert all(len(c[1])==4 for c in calls[:6])
+    print("Cover and vacuum commands passed")
     for w,h in [(1920,1080),(1664,1080),(375,812),(900,420)]:
         page.set_viewport_size(dict(width=w,height=h))
         for slots in [4,5,8,10]:

@@ -52,6 +52,14 @@ def interaction(o,branch=False):
         keys(o,common+'conditions then else')
         conditions(o.get('conditions'))
         for k in ('then','else'):interaction(o.get(k),True)
+    elif a=='cover-cycle':
+        keys(o,common+'target')
+        target=o.get('target',{})
+        keys(target,'entity_id')
+        ids=target.get('entity_id')
+        if isinstance(ids,str):ids=[ids]
+        if not isinstance(ids,list) or not ids or not all(isinstance(v,str) and re.fullmatch(r'cover\.[a-z0-9_]+',v) for v in ids) or len(set(ids))!=len(ids):
+            raise ValueError('Choisis un ou plusieurs volets distincts')
     elif a in ('perform-action','call-service'):
         legacy=a=='call-service'
         keys(o,common+'target data '+('service service_data' if legacy else 'perform_action'))
@@ -141,5 +149,7 @@ def services(d):
         for k in GESTURES:
             a=item.get(k,{})
             for action in (a['then'],a['else']) if a.get('action')=='conditional' else (a,):
+                if action.get('action')=='cover-cycle':
+                    yield from ('cover.open_cover','cover.stop_cover','cover.close_cover')
                 if action.get('action') in ('perform-action','call-service'):
                     yield action.get('perform_action') or action['service']

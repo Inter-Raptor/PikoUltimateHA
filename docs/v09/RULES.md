@@ -1,4 +1,4 @@
-# Puiko 0.9.7 · Réactions et alertes
+# Puiko 0.9.8 · Réactions et alertes
 
 [Installation et mise à jour](FR.md) · [Liste des animations](../v08/galerie.md) · [Guide YAML](../v08/README.md)
 
