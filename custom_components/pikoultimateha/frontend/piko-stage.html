@@ -1099,10 +1099,12 @@ function show3(){
 
 const changeLang13=initLang13()
 data.a=0;data.name='Piko';sound=false;data.stay=1;data.gen=2;data.e=[0,0,0,0,0];data.n=0;let outfit=0;
-let reaction='',untilHA=0
+let fitting=-1,reaction='',untilHA=0
 window.addEventListener('message',e=>{
  if(e.source!==parent||!e.data?.ultimate)return
  const {act,pet,wardrobe}=e.data
+ const wasFitting=fitting>=0
+ fitting=e.data.fitting??-1
  if(wardrobe&&Array.isArray(wardrobe.wear)){
    const old=data.e[2]
    data.e=wardrobe.wear.slice(0,5)
@@ -1113,7 +1115,8 @@ window.addEventListener('message',e=>{
    data.j=wardrobe.wear[8]||0
    data.g=(wardrobe.plants||[]).map(x=>x.toString(36)).join('')
    landscape(data.l-1)
-   if(old!==data.e[2]&&data.e[2])flip=now()+2600
+   if(wasFitting||fitting>=0)flip=0
+   else if(old!==data.e[2]&&data.e[2])flip=now()+2600
  }
  if([0,1,2].includes(pet))data.a=pet
  reaction=act;untilHA=performance.now()+7000;draw()
@@ -2153,7 +2156,7 @@ return (t)=>{
 function frame(ms){
 requestAnimationFrame(frame);if((screen3!=='home'&&!$('#console').classList.contains('split'))||!$('#parcel').hidden||!visible||ms-last<(R.software?64:40))return;last=ms
 let t=ms/1000,u=(now()-start)/1000,a=u<1.6?act:-1,asleep=reaction==='sleep',play=reaction==='play',eat=reaction==='food',bath=a===2,pet=a===4
-let target=page10==='adopt'?-.29:now()<flip?-2.75:-.56
+let target=fitting>=0?(fitting===2?-2.92:-.18):page10==='adopt'?-.29:now()<flip?-2.75:-.56
 if(down===null)yaw+=Math.atan2(sin(target-yaw),cos(target-yaw))*.14
 grow(t);root.rotation.z=0;root.rotation.y=yaw+.09*sin(t*1.35)+(play?.26*sin(u*9):0)
 root.position.y=.22+(play?.52*Math.abs(sin(u*6)):0)
@@ -2171,7 +2174,7 @@ if(!chosenToy.hidden){
 }
 toy.scale.setScalar(1);toy.visible=play&&!data.j;toy.position.set(1.44,.52+Math.abs(sin(u*6))*2.2,1);toy.rotation.z=u*5
 foam.forEach((m,i)=>{m.visible=bath;if(bath)m.position.set(sin(i*7+u)*1.21,.3+(i*.44+u*2)%3.5,1.12+.32*cos(i))})
-life(t,extraActs.has(reaction)||['wash','coffee','heat','sun','play','food','water'].includes(reaction)||ms<untilHA&&!!reaction||screen3!=='home'||!!page10||!!game||a!==-1||asleep||down!==null||now()<flip,asleep);if(page10==='celebrate'){if(!$('#console').classList.contains('split'))root.scale.multiplyScalar(active[0]?.75:.9);arms[1].rotation.z=2.2+.22*sin(t*7);root.position.y+=.08*Math.abs(sin(t*3))}
+life(t,fitting>=0||extraActs.has(reaction)||['wash','coffee','heat','sun','play','food','water'].includes(reaction)||ms<untilHA&&!!reaction||screen3!=='home'||!!page10||!!game||a!==-1||asleep||down!==null||now()<flip,asleep);if(page10==='celebrate'){if(!$('#console').classList.contains('split'))root.scale.multiplyScalar(active[0]?.75:.9);arms[1].rotation.z=2.2+.22*sin(t*7);root.position.y+=.08*Math.abs(sin(t*3))}
 if(page10==='adopt'||page10==='heir'){root.position.y-=.03;head.rotation.z=.065*sin(2*t)}
 if(game){
  head.rotation.x=-.19;head.rotation.y=.23;root.rotation.y=-.23

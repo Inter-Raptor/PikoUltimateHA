@@ -1,4 +1,4 @@
-import {translator} from './i18n.js?v=093'
+import {translator} from './i18n.js?v=094'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -94,7 +94,7 @@ class Ultimate extends HTMLElement {
  .compact footer{bottom:4%}.compact .meters{display:none}
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
- </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
+ </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
         ['water', '💧', 'Soif', '#54cffa', 'Donner à boire'],
@@ -126,7 +126,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=093')).closet(this)
+          this.closet??=(await import('./closet.js?v=094')).closet(this)
           this.closet.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
@@ -137,18 +137,25 @@ class Ultimate extends HTMLElement {
         b.hidden=!v?.pending;b.textContent='🎁 '+(v?.pending||0)
         b.title=this.tr('Cadeaux')
         this.q('.closetBtn').title=this.tr('Garde-robe')
-        this.q('.closetBtn').hidden=!v
+        this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=093', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=094', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
   }
   send() {
+    const fitting=this.fitting
+    let wardrobe=this.wardrobe
+    if(fitting&&wardrobe){
+      const wear=wardrobe.wear.slice()
+      wear[fitting.slot]=fitting.item
+      wardrobe={...wardrobe,wear}
+    }
     this.q('iframe').contentWindow?.postMessage({
-      ultimate: true,wardrobe:this.wardrobe,
-      act: this.act || '',
+      ultimate:true,wardrobe,fitting:fitting?.slot??-1,
+      act:fitting?(fitting.slot===8?'play':''):(this.act||''),
       pet: Math.max(0, ['dino', 'chat', 'capybara'].indexOf(this.cfg.animal || this.pet))
     }, '*')
   }
@@ -161,7 +168,7 @@ class Ultimate extends HTMLElement {
     this.latestBoard=layout
     if(layout&&layout.layout!=="off"){
       if(this.boardFn)this.boardFn(this,layout,h)
-      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=093').then(({board})=>{
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=094').then(({board})=>{
         this.boardFn=board
         if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
       }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})
@@ -174,9 +181,13 @@ class Ultimate extends HTMLElement {
     const attrs = state?.attributes || {}
     const T=this.tr=translator(attrs.language)
     const previous=this.wardrobe
+    if(this.showShop&&!attrs.show_shop&&attrs.show_shop===false)this.closet?.dismiss()
+    this.showShop=attrs.show_shop!==false
+    this.q('header button').hidden=!attrs.show_journal
+    if(!attrs.show_journal)this.q('aside').hidden=true
     this.wardrobe=attrs.wardrobe
     this.updateCloset()
-    if(previous?.unlock_all!==this.wardrobe?.unlock_all||previous?.opened!==this.wardrobe?.opened)this.closet?.refresh()
+    if(previous?.pending!==this.wardrobe?.pending||previous?.unlock_all!==this.wardrobe?.unlock_all||previous?.opened!==this.wardrobe?.opened)this.closet?.refresh()
     this.q('header button').textContent=T('Journal')
     this.q('aside h3').textContent=T('Journal')
     this.q('aside button').textContent=T('Fermer')
@@ -237,7 +248,7 @@ class Ultimate extends HTMLElement {
     q('footer span').textContent = title
     q('footer small').textContent = a.forecast_type ? T('Aujourd’hui') : !a.weather_set && a.levels ? (a.autonomous ? T('Autonome') : T('Manuel')) : ''
     const bad = !state || ['unknown', 'unavailable'].includes(state.state)
-    q('output').textContent = bad ? this.tr('Vérifie le capteur Puiko Ultimat') : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? this.tr('Forte chaleur · Pense à boire !') : a.missing?.length ? this.tr('Capteur indisponible · Voir journal') : ''
+    q('output').textContent = bad ? this.tr('Vérifie le capteur Puiko Ultimat') : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? this.tr('Forte chaleur · Pense à boire !') : a.missing?.length ? this.tr(attrs.show_journal?'Capteur indisponible · Voir journal':'Capteur indisponible') : ''
     q('output').className = ex?.priority >= 5 ? 'danger' : ''
     this.act = animation?.action || (hot ? 'heat' : cur === 'sunny' ? 'sun' : '')
     const info = ex?.action === 'info'

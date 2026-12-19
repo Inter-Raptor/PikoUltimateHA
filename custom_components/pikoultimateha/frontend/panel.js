@@ -1,6 +1,6 @@
-import {translator} from './i18n.js?v=093'
-import {yamlEditor} from './editor.js?v=093'
-import './pikoultimateha.js?v=093'
+import {translator} from './i18n.js?v=094'
+import {yamlEditor} from './editor.js?v=094'
+import './pikoultimateha.js?v=094'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -75,7 +75,11 @@ input,select{width:100%}input[type=checkbox]{width:19px;height:19px;vertical-ali
 button{cursor:pointer;background:#245658;font-weight:650;border:0}button:hover{filter:brightness(1.2)}
 button:disabled{opacity:.5}.gold,[aria-pressed=true]{background:#ffe486;color:#102e32}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}.row>*{flex:1;min-width:0}.row button{flex:auto}
-.nav{display:flex;gap:4px;padding:4px;background:#0b2226;border-radius:14px}.nav button{flex:1;white-space:nowrap;padding:10px 2px;font-size:14px}
+#life9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#life9 div{border-radius:12px;padding:10px 12px;background:#102e32;overflow-wrap:anywhere}
+#life9 span{display:block;color:#9be2d6;font-size:13px}#life9 strong{display:block;margin-top:3px;font-size:18px}
+#body [hidden]{display:none!important}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#0b2226;border-radius:14px}.nav button{min-width:0;overflow-wrap:anywhere;padding:10px 2px;font-size:14px}
 .join{color:#ffe486;font-weight:bold;border:1px solid #aa9853}.condition{padding:10px;margin:9px 0;background:#103638;border-radius:12px;overflow-wrap:anywhere}
 .condition select{flex:1.55}.condition input{flex:1}#returnList{margin-bottom:14px}#stopTest{width:100%;margin-top:8px;color:#ffe486}
 .icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.icons button{font-size:21px;padding:5px 0}
@@ -144,7 +148,7 @@ class Panel extends HTMLElement {
   start() {
     const admin = this.localName === 'puiko-reglages'
     this.shadowRoot.innerHTML = '<style>' + css + '</style><header><button aria-label="Menu" id="menu">☰</button><strong>Puiko Ultimat</strong>' + (admin ? '<a href="/puiko-ultimat">Voir le jeu</a>' : this.h.user?.is_admin ? '<a href="/puiko-reglages">Réglages</a>' : '') + '</header><div class="notice" role="status" id="toast"></div>' + (admin ?
-      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button><button id="yamlTab">YAML</button></div><div id="body" class="box">Chargement…</div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
+      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="life">Vie du jeu</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button><button id="yamlTab">YAML</button></div><div id="body" class="box">Chargement…</div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
     this.q('menu').onclick = () => this.dispatchEvent(new CustomEvent('hass-toggle-menu', {
       bubbles: true,
       composed: true
@@ -163,7 +167,7 @@ class Panel extends HTMLElement {
       this.data = await this.h.callWS({
         type: 'pikoultimateha/config'
       })
-      for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).onclick = () => this.navigate(k)
+      for (const k of ['home','life', 'rules', 'alerts', 'links','yamlTab']) this.q(k).onclick = () => this.navigate(k)
       this.navigate('home')
     } catch (e) {
       this.q('body').textContent = e.message || 'Puiko indisponible. Recharge la page.'
@@ -196,9 +200,9 @@ class Panel extends HTMLElement {
     if (this.dirty && !confirm(this.t('Quitter sans enregistrer les changements ?'))) return
     this.stopTest()
     this.dirty = false
-    for (const k of ['home', 'rules', 'alerts', 'links','yamlTab']) this.q(k).setAttribute('aria-pressed', k === tab)
+    for (const k of ['home','life', 'rules', 'alerts', 'links','yamlTab']) this.q(k).setAttribute('aria-pressed', k === tab)
     const T=translator(this.data.settings.language)
-    for(const [k,v] of Object.entries({home:'Animal',rules:'Réactions',alerts:'Alertes',links:'Ma carte'}))this.q(k).textContent=T(v)
+    for(const [k,v] of Object.entries({home:'Animal',life:'Vie du jeu',rules:'Réactions',alerts:'Alertes',links:'Ma carte'}))this.q(k).textContent=T(v)
     this[tab]()
     this.localize()
     this.q('body').oninput = e => {
@@ -228,7 +232,46 @@ class Panel extends HTMLElement {
   life9(){
     const a=this.h.states[this.data.entity]?.attributes?.wardrobe
     const T=translator(this.data.settings.language)
-    if(a)this.q('life9').textContent=T('Niveau')+' '+a.level+' · '+a.xp+' XP · '+a.age+' '+T('jours')+' · '+T('Stade')+' '+(a.stage+1)+'/53'
+    if(!a)return
+    const values=[a.age+' '+T('jours'),(a.stage+1)+'/53',a.level+' · '+a.xp+' XP',a.opened+'/308']
+    this.q('life9').querySelectorAll('strong').forEach((el,i)=>{if(el.textContent!==values[i])el.textContent=values[i]})
+  }
+  life(){
+    const q=this.q,c=this.data.settings
+    q('body').innerHTML=`<h2>Vie du jeu</h2>
+    <div id=life9>${['Âge','Stade','Niveau','Colis ouverts'].map(k=>'<div><span>'+this.t(k)+'</span><strong></strong></div>').join('')}</div>
+    <h3>Croissance</h3>
+    <label>Rythme de progression<select id=pace><option value=5>×5 · Normal · 5 ans</option><option value=1>×1 · Rapide · 1 an</option><option value=10>×10 · Long · 10 ans</option></select></label>
+    <label>Âge de Puiko<select id=aging><option value=grow>Croissance automatique</option><option value=pause>Figer le stade actuel</option><option value=fixed>Choisir un âge fixe</option></select></label>
+    <label id=fixedLabel>Âge en jours<input id=fixed_age type=number min=0 max=3650 required></label>
+    <p class=hint>La croissance reprend au stade sauvegardé.</p>
+    <h3>Boutique et cadeaux</h3>
+    <label><input type=checkbox id=show_shop> Afficher la boutique sur la carte</label>
+    <label><input type=checkbox id=unlock_all> Tout débloquer</label>
+    <p id=freeHint class=hint>Chaque mode garde sa tenue. Décoche pour retrouver ta collection.</p>
+    <label><input type=checkbox id=gifts_enabled> Activer les cadeaux progressifs</label>
+    <p class=hint>En mode libre, les colis attendent. Désactive les cadeaux pour suspendre leur calendrier.</p>
+    <h3>Affichage</h3>
+    <label><input id=show_journal type=checkbox> Afficher le journal sur la carte</label>
+    <div class=row><button class=gold id=applyLife>Enregistrer</button></div>`
+    for(const k of ['show_shop','unlock_all','gifts_enabled','show_journal'])q(k).checked=c[k]??['show_shop','gifts_enabled'].includes(k)
+    q('pace').value=c.gift_speed||5
+    q('aging').value=c.growth?'grow':c.fixed_age===-1?'pause':'fixed'
+    q('fixed_age').value=c.fixed_age>=0?c.fixed_age:(this.h.states[this.data.entity]?.attributes.wardrobe?.age??0)
+    q('aging').onchange=()=>q('fixedLabel').hidden=q('aging').value!=='fixed'
+    q('aging').onchange()
+    q('unlock_all').onchange=()=>q('freeHint').hidden=!q('unlock_all').checked
+    q('unlock_all').onchange()
+    this.life9()
+    q('applyLife').onclick=()=>{
+      const d=structuredClone(c)
+      for(const k of ['show_shop','unlock_all','gifts_enabled','show_journal'])d[k]=q(k).checked
+      if(q('aging').value==='fixed'&&!q('fixed_age').reportValidity())return
+      d.gift_speed=+q('pace').value
+      d.growth=q('aging').value==='grow'
+      d.fixed_age=q('aging').value==='fixed'?q('fixed_age').valueAsNumber:-1
+      this.save(d,'life')
+    }
   }
   home(draft) {
     const q = this.q,
@@ -236,12 +279,6 @@ class Panel extends HTMLElement {
     q('body').innerHTML = `<h2>Mon animal</h2><p class=hint>Les soins sont partagés entre les écrans de la maison.</p>
  <div class=row><label>Prénom<input id=name maxlength=22></label><label>Animal<select id=animal><option value=dino>Dinosaure</option><option value=chat>Chaton</option><option value=capybara>Capybara</option></select></label></div>
  <label>Langue<select id=language><option value=fr>🇫🇷 Français</option><option value=en>🇬🇧 English</option><option value=es>🇪🇸 Español</option><option value=de>🇩🇪 Deutsch</option></select></label>
- <h3>Croissance</h3><div id=life9 class=notice></div>
- <label><input id=growth type=checkbox> Activer la croissance</label>
- <label id=fixedLabel>Âge fixe en jours (−1 pour figer l’âge actuel)<input id=fixed_age type=number min=-1 max=3650></label>
- <label>Rythme de progression<select id=pace><option value=5>×5 · Normal · 5 ans</option><option value=1>×1 · Rapide · 1 an</option><option value=10>×10 · Long · 10 ans</option><option value=free>Libre · Tout débloquer</option></select></label>
- <p class=hint>Les deux modes conservent chacun leur tenue. Les cadeaux continuent de s’accumuler en mode libre.</p>
-
  <label><input id=auto type=checkbox> Soins autonomes</label><p class=hint>Sous 35 %, Puiko remonte tout seul à 65 %. Aucun besoin de jouer.</p>
  <label><input id=show type=checkbox> Afficher les cinq boutons et les jauges</label>
  <h3 style="margin-top:18px">Rythme de vie</h3><div class="need hint"><span>Besoin</span><span>Perte / h</span><span>Gain / soin</span></div>
@@ -279,13 +316,10 @@ class Panel extends HTMLElement {
       for (const k of ['nap', 'heat']) d[k] = q(k).valueAsNumber
       for (const k of Object.keys(needs))
         for (const f of ['rates', 'gains']) d[f][k] = q(f + k).valueAsNumber
-      Object.assign(d,{language:q('language').value,unlock_all:q('pace').value==='free',growth:q('growth').checked,fixed_age:+q('fixed_age').value,gift_speed:+q('pace').value||c.gift_speed||5})
+      d.language=q('language').value
       return d
     }
     q('language').value=c.language||'fr'
-    q('pace').value=c.unlock_all?'free':(c.gift_speed||5);q('growth').checked=c.growth??true;q('fixed_age').value=c.fixed_age??-1
-    q('growth').onchange=()=>q('fixedLabel').hidden=q('growth').checked
-    q('growth').onchange();this.life9()
     q('apply').onclick=()=>{const d=animalDraft();if(d)this.save(d,'home')}
     this.addBtn(q('body'),'Modifier en YAML',()=>{const cfg=animalDraft();if(cfg)yamlEditor(this,'animal',0,{cfg,form:o=>{this.home({...c,...o});this.dirty=true}})})
 
@@ -348,7 +382,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=093</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.3 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=094</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.4 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

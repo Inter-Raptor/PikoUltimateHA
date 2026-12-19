@@ -70,7 +70,8 @@ def tick(pet,t):
     plant=v["free" if pet.cfg["unlock_all"] else "wear"][6]
     if plant:
         v["plants"][plant-1]=min(30*DAY,v["plants"][plant-1]+elapsed)
-    v["days"]+=elapsed/cfg["gift_speed"]
+    if cfg["gifts_enabled"]:
+        v["days"]+=elapsed/cfg["gift_speed"]
     return v
 
 def credit(pet,need,t):
@@ -96,7 +97,7 @@ def state(pet,t):
     due=[[s,i] for day0,s,i in GIFTS if day0*DAY<=v["days"] and (s,i) not in seen]
     count=v["opened"]
     free=pet.cfg["unlock_all"]
-    if free:due=[]
+    if free or not pet.cfg["gifts_enabled"]:due=[]
     return dict(unlock_all=free,age=day,stage=min(stage,52),level=1+v["xp"]//10,xp=v["xp"],
                 wear=v["free" if free else "wear"][:],opened=count,pending=len(due),claimed=v["claimed"][:],
                 plants=[int(p/DAY) for p in v["plants"]],

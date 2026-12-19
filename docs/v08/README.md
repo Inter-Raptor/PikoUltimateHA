@@ -1,8 +1,8 @@
-# Puiko 0.9.3 · Guide d’essai du YAML et des cases
+# Puiko 0.9.4 · Guide d’essai du YAML et des cases
 
 **Cette version remplace Puiko Ultimat sur ton instance.** Elle conserve le domaine pikoultimateha. Elle ne modifie pas PikoLife classique. Pour comparer deux versions simultanément, utilise une instance de test.
 
-[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/downloads/Puiko-Ultimat-0.9.3-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
+[Télécharger le ZIP de test](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.4/downloads/Puiko-Ultimat-0.9.4-test.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
 
 ## 1. Où coller le YAML ?
 

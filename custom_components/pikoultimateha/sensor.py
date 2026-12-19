@@ -180,10 +180,12 @@ class Piko(SensorEntity):
             animal=self.cfg["animal"],
             pet_name=self.cfg["name"],
             show=self.cfg["show"],
+            show_shop=self.cfg["show_shop"],
+            show_journal=self.cfg["show_journal"],
             autonomous=self.cfg["auto"],
             language=self.cfg["language"],
             wardrobe=progression.state(self.pet,now),
-            puiko_version="0.9.3",
+            puiko_version="0.9.4",
         )
         if self.cfg["dashboard"]["layout"]!="off":
             info["dashboard"]=self.cfg["dashboard"]

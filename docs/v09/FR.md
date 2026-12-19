@@ -1,14 +1,18 @@
-# Puiko Ultimat 0.9.3 · Guide d’essai
+# Puiko Ultimat 0.9.4 · Guide d’essai
 
-[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.3/downloads/Puiko-Ultimat-0.9.3-test.zip)
+[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.4/downloads/Puiko-Ultimat-0.9.4-test.zip)
 
 **Installation manuelle, version de test.** Tu peux commencer sans capteur. Toutes les cartes de la maison partagent le même animal. PikoLife classique conserve sa propre partie.
 
 ![Puiko avec sa tenue et son compagnon](outfit.png)
 
+## Mise à jour depuis la 0.9.3
+
+Après la sauvegarde, suis la procédure ci-dessous en gardant l’intégration. Pour une carte personnelle, remplace `?v=093` par `?v=094` dans la ressource existante. Après le redémarrage, recharge le navigateur avec Ctrl + F5. Le panneau latéral se met à jour sans ajouter de ressource.
+
 ## Déjà en 0.8.0 ?
 
-Tu peux passer directement à la 0.9.3. Garde ton entrée d’intégration. Les règles, les jauges et les cases sont reprises. La collection et l’âge commencent à la mise à jour, en français et au rythme ×5. Si tu as déjà une carte personnelle, remplace `?v=080` par `?v=093` dans sa ressource JavaScript. Le YAML de la carte reste identique.
+Tu peux passer directement à la 0.9.4. Garde ton entrée d’intégration. Les règles, les jauges et les cases sont reprises. La collection et l’âge commencent à la mise à jour, en français et au rythme ×5. Si tu as déjà une carte personnelle, remplace `?v=080` par `?v=094` dans sa ressource JavaScript. Le YAML de la carte reste identique.
 
 ## Installer ou mettre à jour
 
@@ -16,7 +20,7 @@ Tu peux passer directement à la 0.9.3. Garde ton entrée d’intégration. Les 
 2. Télécharge le ZIP de cette page. Choisis une seule des deux méthodes ci-dessous.
 3. Redémarre Home Assistant après la copie. Si tu as exécuté la vérification en terminal, attends son succès avant le redémarrage.
 4. **Première installation uniquement** — ouvre Paramètres → Appareils et services → Ajouter une intégration. Cherche **Puiko Ultimat**. Pour une mise à jour, conserve l’entrée existante.
-5. Ouvre **Puiko Ultimat** dans la barre latérale. Dans Outils de développement → États, retrouve le capteur Puiko et vérifie que son attribut `puiko_version` indique `0.9.3`.
+5. Ouvre **Puiko Ultimat** dans la barre latérale. Dans Outils de développement → États, retrouve le capteur Puiko et vérifie que son attribut `puiko_version` indique `0.9.4`.
 
 ### Méthode A · Avec un gestionnaire de fichiers
 
@@ -27,7 +31,7 @@ Décompresse le ZIP sur ton PC. Dans le dossier qui contient configuration.yaml,
 Dépose le ZIP entier à côté de configuration.yaml. Lance cette commande dans Terminal & SSH. Elle extrait uniquement Puiko et vérifie la configuration.
 
 ```sh
-cd /config && unzip -o Puiko-Ultimat-0.9.3-test.zip 'custom_components/pikoultimateha/*' && ha core check
+cd /config && unzip -o Puiko-Ultimat-0.9.4-test.zip 'custom_components/pikoultimateha/*' && ha core check
 ```
 
 Si le contrôle échoue, corrige l’erreur ou restaure la sauvegarde avant de redémarrer.
@@ -37,7 +41,7 @@ Si le contrôle échoue, corrige l’erreur ou restaure la sauvegarde avant de r
 Le panneau latéral suffit pour jouer. Pour afficher aussi Puiko sur un autre tableau de bord, active le mode avancé dans ton profil. Dans Paramètres → Tableaux de bord → ⋮ → Ressources, ajoute une ressource de type **Module JavaScript**. Si elle existe déjà, remplace son adresse pour éviter un doublon.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=093
+/puiko-ultimat-assets/pikoultimateha.js?v=094
 ```
 
 Recharge avec Ctrl + F5 ou ferme complètement l’appli mobile. Ouvre le tableau de bord, choisis Modifier → Ajouter une carte → Manuel. Copie le bloc de **Puiko · Réglages → Ma carte**. Avec le nom du capteur par défaut, le bloc est le suivant.
@@ -73,20 +77,31 @@ data:
 
 Dans Node-RED, importe [Puiko-Node-RED.json](../../Puiko-Node-RED.json), sélectionne ton serveur Home Assistant dans le nœud Action, puis déploie et essaie les deux boutons d’injection.
 
-## Choisir le rythme
+## Vie du jeu
 
-Dans **Puiko · Réglages → Animal → Rythme de progression**, sélectionne un mode puis **Enregistrer**. Sur une installation neuve, le réglage initial est ×5. Une mise à jour conserve le rythme des cadeaux déjà enregistré. Si tu étais en ×1 ou ×10, choisis ×5 pour passer au nouveau rythme normal.
+Ouvre **Puiko · Réglages → Vie du jeu** avec un compte administrateur. Les quatre compteurs montrent l’âge, le stade, le niveau avec les XP et le nombre de colis ouverts. Clique sur **Enregistrer** après tes modifications.
+
+<img src="life.png" width="420" alt="Vie du jeu, compteurs, croissance et options de la boutique">
+
+- **Âge de Puiko** permet de laisser grandir ton animal, de figer son stade ou de choisir un âge de 0 à 3 650 jours. Revenir à la croissance automatique reprend le stade sauvegardé. Les plantes et les cadeaux ont leur propre calendrier.
+- **Afficher la boutique** commande le bouton ☰. Les colis peuvent toujours arriver si ce bouton est masqué.
+- **Tout débloquer** donne accès aux 314 objets en mode libre. Décoche pour retrouver la tenue et la collection du mode progressif.
+- **Activer les cadeaux progressifs** permet aux colis de s’accumuler, même en mode libre. Décoche pour mettre le calendrier en pause et masquer les colis en attente. Ils réapparaissent en mode progressif quand tu réactives les cadeaux. Les objets déjà obtenus restent disponibles.
+- **Afficher le journal** est décoché par défaut. Cela masque seulement le bouton. Les alertes continuent de fonctionner.
+
+### Choisir le rythme
+
+Dans **Puiko · Réglages → Vie du jeu → Rythme de progression**, sélectionne un mode puis **Enregistrer**. Sur une installation neuve, le réglage initial est ×5. Une mise à jour conserve le rythme des cadeaux déjà enregistré. Si tu étais en ×1 ou ×10, choisis ×5 pour passer au nouveau rythme normal.
 
 | Mode | Évolution | Dernier cadeau |
 |---|---|---|
 | ×5 · Normal | Tous les 35 jours | 1 825 jours |
 | ×1 · Rapide | Tous les 7 jours | 365 jours |
 | ×10 · Long | Tous les 70 jours | 3 650 jours |
-| Libre | Rythme précédent | Tout disponible immédiatement |
+
 
 Les durées supposent un rythme constant depuis le début. Un cadeau du jour 10 arrive au jour 50 en ×5. Changer de rythme conserve les progrès acquis. L’âge en jours écoulés et le stade de croissance sont distincts. Les 53 stades se terminent sans départ de Puiko. L’âge affiché plafonne à 3650 jours.
 
-En mode Libre, le temps continue et les cadeaux attendent ton retour au mode progressif. Les deux modes gardent chacun leur tenue. Pour figer le stade actuel, décoche **Activer la croissance**, saisis −1 et enregistre. Tu peux aussi essayer un âge précis, par exemple 0 pour un bébé ou 3650 pour le dernier stade. Recoche la croissance pour reprendre le stade sauvegardé.
 
 ## Les 308 cadeaux
 
@@ -106,18 +121,23 @@ Les mini-jeux restent dans PikoLife classique. Deux besoins distincts soignés p
 
 ## Ouvrir un colis
 
-Ouvre le cadeau de bienvenue et choisis **Équiper** pour essayer la marinière ou **Ranger** pour la retrouver plus tard. Les autres colis attendent leur tour. Le menu ☰ donne accès à neuf catégories. La première case enlève ce que porte Puiko dans la catégorie. Les objets futurs restent cachés.
+<img src="try-on.png" width="360" alt="Marinière portée avant de choisir Ranger ou Équiper">
+
+Ouvre le cadeau de bienvenue. Puiko essaie la marinière devant toi. **Équiper** la conserve sur lui. **Ranger** ajoute la tenue à la collection et remet la précédente. La croix laisse le colis en attente. Dans la boutique, touche une vignette pour essayer un objet puis valide ou reviens à la grille avec **Retour**. Les autres colis attendent leur tour. Le menu ☰ donne accès à neuf catégories. La première case enlève ce que porte Puiko dans la catégorie. Les objets futurs restent cachés.
 
 Dans **Puiko · Réglages → Animal**, choisis une langue puis enregistre. Les menus, les réactions, les alertes, les cases et l’éditeur YAML existent en français, anglais, espagnol et allemand. Certaines fonctions avancées et notifications restent en français. Tes textes personnalisés sont conservés.
 
 ## YAML
 
-Dans l’export, modifie ces cinq clés sous puiko → animal en conservant les autres champs. Cet extrait seul ne remplace pas ta configuration. La sauvegarde Home Assistant conserve aussi les colis, les vêtements portés, l’âge et les XP.
+Dans l’export, modifie ces huit clés sous puiko → animal en conservant les autres champs. Cet extrait seul ne remplace pas ta configuration. La sauvegarde Home Assistant conserve aussi les colis, les vêtements portés, l’âge et les XP.
 
 ```yaml
 puiko:
   animal:
     language: fr   # fr, en, es, de
+    show_journal: false
+    show_shop: true
+    gifts_enabled: true
     unlock_all: false  # true pour le mode Libre
     growth: true
     fixed_age: -1  # -1 ou 0 à 3650 si growth vaut false
@@ -131,11 +151,11 @@ puiko:
 | Symptôme | Vérification |
 |---|---|
 | Aucune entrée dans la barre latérale | Vérifie le chemin du manifeste, le redémarrage et l’ajout de l’intégration. |
-| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=093 et le nom du capteur dans Ma carte. Actualise sans cache. |
+| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=094 et le nom du capteur dans Ma carte. Actualise sans cache. |
 | Les réglages sont invisibles | Utilise un compte administrateur. |
 | Le capteur ne déclenche rien | Vérifie l’état brut, l’unité, le délai et les règles plus haut dans la liste. |
 | Tu retrouves un ancien rythme | Une mise à jour conserve le réglage précédent. Sélectionne ×5 et enregistre. |
 
 Pour enlever uniquement la carte, supprime-la de ton tableau de bord. Pour désinstaller complètement, sauvegarde Home Assistant, retire les cartes et la ressource JavaScript, puis supprime l’intégration dans Appareils et services. **Cette suppression efface la progression et l’historique des réglages.** Supprime ensuite uniquement le dossier `/config/custom_components/pikoultimateha` et redémarre. Pour revenir à l’état précédent, restaure la sauvegarde complète.
 
-La version 0.9.3 corrige le retour contradictoire après un enregistrement YAML inchangé. Les essais utilisent un navigateur et des données simulées. La validation sur une vraie installation reste à faire.
+La version 0.9.4 ajoute les essayages et l’onglet Vie du jeu. Les essais utilisent un navigateur et des données simulées. La validation sur une vraie installation reste à faire.

@@ -3,6 +3,9 @@ puiko:
   animal:
     language: fr
     gift_speed: 5
+    show_shop: true
+    show_journal: false
+    gifts_enabled: true
     unlock_all: false
     growth: true
     fixed_age: -1

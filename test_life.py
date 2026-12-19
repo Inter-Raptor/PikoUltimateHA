@@ -4,6 +4,26 @@ from standalone.engine import Pet,normalize
 from standalone.progression import state,change,GIFTS,DAY,SIZES,START,ORIGINAL
 
 class Life(unittest.TestCase):
+ def test_game_life_options(self):
+  old=normalize({"gift_speed":10})
+  self.assertFalse(old["show_journal"])
+  self.assertTrue(old["show_shop"] and old["gifts_enabled"])
+  cfg=normalize(dict(old,show_shop=False,show_journal=True,gifts_enabled=False))
+  self.assertEqual(parse(dump(cfg,"full",0),"full",False),cfg)
+  for key in ("show_shop","show_journal","gifts_enabled"):
+   with self.assertRaises(ValueError):normalize({key:"false"})
+ def test_pause_parcels(self):
+  p=Pet(normalize({"gift_speed":1}),0)
+  change(p,0,5,1,0,"put")
+  earlier=state(p,3*DAY)
+  self.assertGreater(earlier["pending"],0)
+  p.cfg["gifts_enabled"]=False
+  self.assertEqual(state(p,20*DAY)["pending"],0)
+  self.assertEqual(state(p,20*DAY)["wear"][5],1)
+  self.assertEqual(state(p,20*DAY)["age"],20)
+  p.cfg["gifts_enabled"]=True
+  self.assertEqual(state(p,20*DAY)["pending"],earlier["pending"])
+  self.assertGreater(state(p,30*DAY)["pending"],earlier["pending"])
  def test_growth(self):
   p=Pet(normalize({"gift_speed":10}),0)
   for t in (0,69,70,100,364,365,3640,3650,10000):

@@ -31,7 +31,7 @@ Loader.add_implicit_resolver('tag:yaml.org,2002:int',re.compile('^-?(?:0|[1-9][0
 Loader.add_implicit_resolver('tag:yaml.org,2002:float',re.compile(r'^-?[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?$'),list('-0123456789'))
 
 FIELDS="id label enabled message icon need amount gain_mode mode seconds repeat delay priority"
-ANIMAL="language unlock_all growth fixed_age gift_speed name animal weather heat auto show nap rates gains message_seconds"
+ANIMAL="language show_journal show_shop gifts_enabled unlock_all growth fixed_age gift_speed name animal weather heat auto show nap rates gains message_seconds"
 def rule_out(r):
     row={k:r[k] for k in FIELDS.split() if k in r}
     row["animations"]=r.get("choices",[r["action"]])
