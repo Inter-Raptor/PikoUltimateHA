@@ -1,6 +1,6 @@
-import {translator} from './i18n.js?v=094'
-import {yamlEditor} from './editor.js?v=094'
-import './pikoultimateha.js?v=094'
+import {translator} from './i18n.js?v=095'
+import {yamlEditor} from './editor.js?v=095'
+import './pikoultimateha.js?v=095'
 const needs = {
   food: '🍎 Faim',
   water: '💧 Soif',
@@ -78,6 +78,8 @@ button:disabled{opacity:.5}.gold,[aria-pressed=true]{background:#ffe486;color:#1
 #life9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #life9 div{border-radius:12px;padding:10px 12px;background:#102e32;overflow-wrap:anywhere}
 #life9 span{display:block;color:#9be2d6;font-size:13px}#life9 strong{display:block;margin-top:3px;font-size:18px}
+.feedback{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;padding:13px 4px;color:#aae1d7;font-size:13px}
+.feedback a{color:#ffe486;text-underline-offset:3px}
 #body [hidden]{display:none!important}
 .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#0b2226;border-radius:14px}.nav button{min-width:0;overflow-wrap:anywhere;padding:10px 2px;font-size:14px}
 .join{color:#ffe486;font-weight:bold;border:1px solid #aa9853}.condition{padding:10px;margin:9px 0;background:#103638;border-radius:12px;overflow-wrap:anywhere}
@@ -128,6 +130,13 @@ class Panel extends HTMLElement {
     if(a)a.textContent=this.t(this.localName==='puiko-reglages'?'Voir le jeu':'Réglages')
     if(hint)hint.textContent=this.t('Aperçu en direct · les boutons agissent sur ton animal.')
     if(this.q('stopTest'))this.q('stopTest').textContent=this.t('■ Arrêter le test · aucun point ajouté')
+    if(this.q('idea')){
+      for(const [id,title,prefix] of [['idea','Proposer une idée','Idea'],['bug','Signaler un bug','Bug']]){
+        const link=this.q(id)
+        link.textContent=this.t(title)
+        link.href='https://github.com/Inter-Raptor/PikoUltimateHA/issues/new?title='+encodeURIComponent('['+prefix+'] ')
+      }
+    }
     if(!lang||lang==='fr')return
     walk(root)
     this.lex=new MutationObserver(records=>{
@@ -148,7 +157,7 @@ class Panel extends HTMLElement {
   start() {
     const admin = this.localName === 'puiko-reglages'
     this.shadowRoot.innerHTML = '<style>' + css + '</style><header><button aria-label="Menu" id="menu">☰</button><strong>Puiko Ultimat</strong>' + (admin ? '<a href="/puiko-ultimat">Voir le jeu</a>' : this.h.user?.is_admin ? '<a href="/puiko-reglages">Réglages</a>' : '') + '</header><div class="notice" role="status" id="toast"></div>' + (admin ?
-      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="life">Vie du jeu</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button><button id="yamlTab">YAML</button></div><div id="body" class="box">Chargement…</div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
+      '<main><section><puiko-ultimat-card></puiko-ultimat-card><button hidden id=stopTest>■ Arrêter le test · aucun point ajouté</button><div class="hint" style="margin-top:10px">Aperçu en direct · les boutons agissent sur ton animal.</div></section><section><div class="nav"><button id="home">Animal</button><button id="life">Vie du jeu</button><button id="rules">Réactions</button><button id="alerts">Alertes</button><button id="links">Ma carte</button><button id="yamlTab">YAML</button></div><div id="body" class="box">Chargement…</div><div class="feedback"><span>GitHub · Public</span><a id="idea" target="_blank" rel="noopener noreferrer">Proposer une idée</a><a id="bug" target="_blank" rel="noopener noreferrer">Signaler un bug</a></div></section></main>' : '<div class="game"><puiko-ultimat-card></puiko-ultimat-card></div>')
     this.q('menu').onclick = () => this.dispatchEvent(new CustomEvent('hass-toggle-menu', {
       bubbles: true,
       composed: true
@@ -239,10 +248,11 @@ class Panel extends HTMLElement {
   life(){
     const q=this.q,c=this.data.settings
     q('body').innerHTML=`<h2>Vie du jeu</h2>
+    <div class=row><label>Prénom<input id=name required maxlength=22></label> <label>Langue<select id=language><option value=fr>🇫🇷 Français</option><option value=en>🇬🇧 English</option><option value=es>🇪🇸 Español</option><option value=de>🇩🇪 Deutsch</option></select></label></div>
     <div id=life9>${['Âge','Stade','Niveau','Colis ouverts'].map(k=>'<div><span>'+this.t(k)+'</span><strong></strong></div>').join('')}</div>
     <h3>Croissance</h3>
     <label>Rythme de progression<select id=pace><option value=5>×5 · Normal · 5 ans</option><option value=1>×1 · Rapide · 1 an</option><option value=10>×10 · Long · 10 ans</option></select></label>
-    <label>Âge de Puiko<select id=aging><option value=grow>Croissance automatique</option><option value=pause>Figer le stade actuel</option><option value=fixed>Choisir un âge fixe</option></select></label>
+    <label>Âge<select id=aging><option value=grow>Croissance automatique</option><option value=pause>Figer le stade actuel</option><option value=fixed>Choisir un âge fixe</option></select></label>
     <label id=fixedLabel>Âge en jours<input id=fixed_age type=number min=0 max=3650 required></label>
     <p class=hint>La croissance reprend au stade sauvegardé.</p>
     <h3>Boutique et cadeaux</h3>
@@ -255,6 +265,8 @@ class Panel extends HTMLElement {
     <label><input id=show_journal type=checkbox> Afficher le journal sur la carte</label>
     <div class=row><button class=gold id=applyLife>Enregistrer</button></div>`
     for(const k of ['show_shop','unlock_all','gifts_enabled','show_journal'])q(k).checked=c[k]??['show_shop','gifts_enabled'].includes(k)
+    q('name').value=c.name
+    q('language').value=c.language||'fr'
     q('pace').value=c.gift_speed||5
     q('aging').value=c.growth?'grow':c.fixed_age===-1?'pause':'fixed'
     q('fixed_age').value=c.fixed_age>=0?c.fixed_age:(this.h.states[this.data.entity]?.attributes.wardrobe?.age??0)
@@ -267,6 +279,10 @@ class Panel extends HTMLElement {
       const d=structuredClone(c)
       for(const k of ['show_shop','unlock_all','gifts_enabled','show_journal'])d[k]=q(k).checked
       if(q('aging').value==='fixed'&&!q('fixed_age').reportValidity())return
+      q('name').value=q('name').value.trim()
+      if(!q('name').reportValidity())return
+      d.name=q('name').value
+      d.language=q('language').value
       d.gift_speed=+q('pace').value
       d.growth=q('aging').value==='grow'
       d.fixed_age=q('aging').value==='fixed'?q('fixed_age').valueAsNumber:-1
@@ -382,7 +398,7 @@ class Panel extends HTMLElement {
     this.addBtn(q('buttons'),'Enregistrer',()=>this.save(draft(),'links')).className='gold'
   }
   links() {
-    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=094</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.4 · Les réglages sont partagés par toutes les cartes.</p>'
+    this.q('body').innerHTML = '<h2>Ma carte</h2><p>Le jeu est déjà dans la barre latérale. Pour le placer aussi dans un tableau de bord personnel, ajoute cette ressource comme module JavaScript une seule fois.</p><code>/puiko-ultimat-assets/pikoultimateha.js?v=095</code><p>Ajoute ensuite une carte manuelle avec ce YAML.</p><code id=yaml></code><p class=hint>Puiko Ultimat · 0.9.5 · Les réglages sont partagés par toutes les cartes.</p>'
     this.q('yaml').textContent = 'type: custom:puiko-ultimat-card\nentity: ' + this.data.entity
     this.board()
   }

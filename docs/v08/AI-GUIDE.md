@@ -1,4 +1,4 @@
-# Générer du YAML pour Puiko Ultimat 0.9.4
+# Générer du YAML pour Puiko Ultimat 0.9.5
 
 Donne à l’assistant le [guide](README.md), le [catalogue](animations.json), ton export ou [l’exemple complet](maison.yaml), les identifiants utiles et la modification souhaitée. Supprime les noms privés, les messages sensibles et les identifiants inutiles avant partage.
 

@@ -166,7 +166,7 @@ async def async_setup_entry(hass, entry):
             webcomponent_name=path,
             sidebar_title=title,
             sidebar_icon=icon,
-            module_url=BASE + "/panel.js?v=094",
+            module_url=BASE + "/panel.js?v=095",
             require_admin=admin,
             trust_external=True,
             embed_iframe=False,

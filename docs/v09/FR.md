@@ -1,18 +1,18 @@
-# Puiko Ultimat 0.9.4 · Guide d’essai
+# Puiko Ultimat 0.9.5 · Guide d’essai
 
-[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.4/downloads/Puiko-Ultimat-0.9.4-test.zip)
+[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/test-0.9.5/downloads/Puiko-Ultimat-0.9.5-test.zip)
 
 **Installation manuelle, version de test.** Tu peux commencer sans capteur. Toutes les cartes de la maison partagent le même animal. PikoLife classique conserve sa propre partie.
 
 ![Puiko avec sa tenue et son compagnon](outfit.png)
 
-## Mise à jour depuis la 0.9.3
+## Mise à jour depuis la 0.9.4
 
-Après la sauvegarde, suis la procédure ci-dessous en gardant l’intégration. Pour une carte personnelle, remplace `?v=093` par `?v=094` dans la ressource existante. Après le redémarrage, recharge le navigateur avec Ctrl + F5. Le panneau latéral se met à jour sans ajouter de ressource.
+Après la sauvegarde, suis la procédure ci-dessous en gardant l’intégration. Pour une carte personnelle, remplace `?v=094` par `?v=095` dans la ressource existante. Après le redémarrage, recharge le navigateur avec Ctrl + F5. Le panneau latéral se met à jour sans ajouter de ressource.
 
 ## Déjà en 0.8.0 ?
 
-Tu peux passer directement à la 0.9.4. Garde ton entrée d’intégration. Les règles, les jauges et les cases sont reprises. La collection et l’âge commencent à la mise à jour, en français et au rythme ×5. Si tu as déjà une carte personnelle, remplace `?v=080` par `?v=094` dans sa ressource JavaScript. Le YAML de la carte reste identique.
+Tu peux passer directement à la 0.9.5. Garde ton entrée d’intégration. Les règles, les jauges et les cases sont reprises. La collection et l’âge commencent à la mise à jour, en français et au rythme ×5. Si tu as déjà une carte personnelle, remplace `?v=080` par `?v=095` dans sa ressource JavaScript. Le YAML de la carte reste identique.
 
 ## Installer ou mettre à jour
 
@@ -20,7 +20,7 @@ Tu peux passer directement à la 0.9.4. Garde ton entrée d’intégration. Les 
 2. Télécharge le ZIP de cette page. Choisis une seule des deux méthodes ci-dessous.
 3. Redémarre Home Assistant après la copie. Si tu as exécuté la vérification en terminal, attends son succès avant le redémarrage.
 4. **Première installation uniquement** — ouvre Paramètres → Appareils et services → Ajouter une intégration. Cherche **Puiko Ultimat**. Pour une mise à jour, conserve l’entrée existante.
-5. Ouvre **Puiko Ultimat** dans la barre latérale. Dans Outils de développement → États, retrouve le capteur Puiko et vérifie que son attribut `puiko_version` indique `0.9.4`.
+5. Ouvre **Puiko Ultimat** dans la barre latérale. Dans Outils de développement → États, retrouve le capteur Puiko et vérifie que son attribut `puiko_version` indique `0.9.5`.
 
 ### Méthode A · Avec un gestionnaire de fichiers
 
@@ -31,7 +31,7 @@ Décompresse le ZIP sur ton PC. Dans le dossier qui contient configuration.yaml,
 Dépose le ZIP entier à côté de configuration.yaml. Lance cette commande dans Terminal & SSH. Elle extrait uniquement Puiko et vérifie la configuration.
 
 ```sh
-cd /config && unzip -o Puiko-Ultimat-0.9.4-test.zip 'custom_components/pikoultimateha/*' && ha core check
+cd /config && unzip -o Puiko-Ultimat-0.9.5-test.zip 'custom_components/pikoultimateha/*' && ha core check
 ```
 
 Si le contrôle échoue, corrige l’erreur ou restaure la sauvegarde avant de redémarrer.
@@ -41,7 +41,7 @@ Si le contrôle échoue, corrige l’erreur ou restaure la sauvegarde avant de r
 Le panneau latéral suffit pour jouer. Pour afficher aussi Puiko sur un autre tableau de bord, active le mode avancé dans ton profil. Dans Paramètres → Tableaux de bord → ⋮ → Ressources, ajoute une ressource de type **Module JavaScript**. Si elle existe déjà, remplace son adresse pour éviter un doublon.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=094
+/puiko-ultimat-assets/pikoultimateha.js?v=095
 ```
 
 Recharge avec Ctrl + F5 ou ferme complètement l’appli mobile. Ouvre le tableau de bord, choisis Modifier → Ajouter une carte → Manuel. Copie le bloc de **Puiko · Réglages → Ma carte**. Avec le nom du capteur par défaut, le bloc est le suivant.
@@ -77,6 +77,12 @@ data:
 
 Dans Node-RED, importe [Puiko-Node-RED.json](../../Puiko-Node-RED.json), sélectionne ton serveur Home Assistant dans le nœud Action, puis déploie et essaie les deux boutons d’injection.
 
+## Prénom, langue et retours
+
+Avec un compte administrateur, ouvre **Puiko · Réglages → Vie du jeu**. En haut, saisis un prénom de 1 à 22 caractères, choisis français, anglais, espagnol ou allemand, puis clique sur **Enregistrer**. Les mêmes réglages restent dans **Animal**. Le changement est partagé entre les écrans de la maison.
+
+En bas des réglages, **Proposer une idée** et **Signaler un bug** ouvrent GitHub. Connecte-toi et vérifie ton texte avant de publier. Les échanges sont publics. Masque les informations personnelles sur tes captures.
+
 ## Vie du jeu
 
 Ouvre **Puiko · Réglages → Vie du jeu** avec un compte administrateur. Les quatre compteurs montrent l’âge, le stade, le niveau avec les XP et le nombre de colis ouverts. Clique sur **Enregistrer** après tes modifications.
@@ -104,6 +110,11 @@ Les durées supposent un rythme constant depuis le début. Un cadeau du jour 10 
 
 
 ## Les 308 cadeaux
+
+Chaque vignette affiche un nom court. Touche-la pour voir le nom complet et essayer l’objet.
+
+<img src="names.png" width="360" alt="Grille des tenues avec leurs noms courts">
+
 
 Six éléments sont accessibles dès le départ. Les 308 cadeaux arrivent à 284 dates distinctes. En mode normal, les livraisons sont espacées de 5 ou 10 jours. Les nouveaux cadeaux dont la date est passée rejoignent ta file de colis après la mise à jour.
 
@@ -151,11 +162,11 @@ puiko:
 | Symptôme | Vérification |
 |---|---|
 | Aucune entrée dans la barre latérale | Vérifie le chemin du manifeste, le redémarrage et l’ajout de l’intégration. |
-| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=094 et le nom du capteur dans Ma carte. Actualise sans cache. |
+| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=095 et le nom du capteur dans Ma carte. Actualise sans cache. |
 | Les réglages sont invisibles | Utilise un compte administrateur. |
 | Le capteur ne déclenche rien | Vérifie l’état brut, l’unité, le délai et les règles plus haut dans la liste. |
 | Tu retrouves un ancien rythme | Une mise à jour conserve le réglage précédent. Sélectionne ×5 et enregistre. |
 
 Pour enlever uniquement la carte, supprime-la de ton tableau de bord. Pour désinstaller complètement, sauvegarde Home Assistant, retire les cartes et la ressource JavaScript, puis supprime l’intégration dans Appareils et services. **Cette suppression efface la progression et l’historique des réglages.** Supprime ensuite uniquement le dossier `/config/custom_components/pikoultimateha` et redémarre. Pour revenir à l’état précédent, restaure la sauvegarde complète.
 
-La version 0.9.4 ajoute les essayages et l’onglet Vie du jeu. Les essais utilisent un navigateur et des données simulées. La validation sur une vraie installation reste à faire.
+La version 0.9.5 ajoute les noms courts, les réglages du prénom et de la langue dans Vie du jeu et deux liens de retour. Les essais utilisent un navigateur et des données simulées. La validation sur une vraie installation reste à faire.
