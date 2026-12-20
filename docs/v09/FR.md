@@ -1,5 +1,7 @@
 # Puiko Ultimat 1.0.0 · Guide français
 
+**Une maison avec Puiko** · [26 réactions, 16 alertes, 5 boutons et tableau des entités](../../exemples/maison.md) · [YAML complet anonymisé](../../exemples/maison.yaml)
+
 [Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip)
 
 [Installer ou mettre à jour](#installation) · [Boutons et plein écran](BUTTONS.md) · [Réactions avancées](RULES.md) · [Configuration YAML](../v08/README.md)

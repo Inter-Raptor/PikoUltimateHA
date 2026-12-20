@@ -1,0 +1,1158 @@
+# Puiko Ultimat 1.0.0 · Exemple de maison · Données fictives
+# Exporter ses réglages AVANT un import complet. Remplacer les identifiants .exemple_
+# dans toutes leurs occurrences. Conserver uniquement les règles et boutons utiles.
+# Les boutons commandent des appareils réels après enregistrement et appui.
+# Le bouton Croquettes distribue une portion sans confirmation. Délai local de 30 s.
+# Guide et liste des entités : https://github.com/Inter-Raptor/PikoUltimateHA/blob/main/exemples/maison.md
+puiko:
+  version: 1
+  animal:
+    name: Puiko
+    animal: dino
+    language: fr
+    weather: weather.exemple_meteo
+    growth: true
+    fixed_age: -1
+    unlock_all: false
+    gifts_enabled: true
+    gift_speed: 5
+    show_journal: false
+    show_shop: true
+    auto: true
+    show: true
+  reactions:
+
+  # Retour d’Alex
+  - id: r01
+    label: Retour d’Alex
+    animations:
+    - dance
+    groups:
+    - - entity: person.exemple_alex
+        op: eq
+        target: home
+    message: Alex ! Tu m’as manqué !
+    seconds: 20
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 10
+    advanced:
+      queue: true
+      cooldown: 180
+      messages:
+      - Bienvenue à la maison, Alex !
+      - Enfin te voilà, Alex ! Je te fais ma danse !
+      trigger: enter
+      mute_sleep: true
+
+  # Départ d’Alex
+  - id: r03
+    label: Départ d’Alex
+    animations:
+    - hello
+    groups:
+    - - entity: person.exemple_alex
+        op: eq
+        target: home
+    message: À tout à l’heure, Alex !
+    seconds: 15
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      queue: true
+      cooldown: 180
+      messages:
+      - Bonne route, Alex !
+      - Je garde la maison, Alex !
+      trigger: leave
+      mute_sleep: true
+
+  # Retour de Camille
+  - id: r02
+    label: Retour de Camille
+    animations:
+    - dance
+    groups:
+    - - entity: person.exemple_camille
+        op: eq
+        target: home
+    message: Camille ! Tu m’as manqué !
+    seconds: 20
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 10
+    advanced:
+      queue: true
+      cooldown: 180
+      messages:
+      - Bienvenue à la maison, Camille !
+      - Enfin te voilà, Camille ! Je te fais ma danse !
+      trigger: enter
+      mute_sleep: true
+
+  # Départ de Camille
+  - id: r04
+    label: Départ de Camille
+    animations:
+    - hello
+    groups:
+    - - entity: person.exemple_camille
+        op: eq
+        target: home
+    message: À tout à l’heure, Camille !
+    seconds: 15
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      queue: true
+      cooldown: 180
+      messages:
+      - Bonne route, Camille !
+      - Je garde la maison, Camille !
+      trigger: leave
+      mute_sleep: true
+
+  # Bonne nuit Lou
+  - id: r06
+    label: Bonne nuit Lou
+    animations:
+    - book
+    groups:
+    - - entity: binary_sensor.exemple_veilleuse
+        op: eq
+        target: 'on'
+    message: Bonne nuit Lou !
+    seconds: 35
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      queue: true
+      cooldown: 120
+      messages:
+      - Fais de beaux rêves, Lou !
+      - Direction les étoiles, Lou !
+      trigger: enter
+      mute_sleep: true
+
+  # Nuit • deux téléphones branchés
+  - id: r07
+    label: Nuit • deux téléphones branchés
+    animations:
+    - sleep
+    groups:
+    - - entity: sensor.exemple_telephone_a_charge
+        op: eq
+        target: wireless
+      - entity: sensor.exemple_telephone_b_charge
+        op: in
+        target: ac,usb,wireless,dock
+    message: Bonne nuit les humains !
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 0
+    amount: 12
+    advanced:
+      wake: true
+      mute_sleep: false
+      messages:
+      - À demain !
+      - Je monte la garde… Zzz…
+      trigger: state
+    gain_mode: hour
+
+  # Machine à café
+  - id: r08
+    label: Machine à café
+    animations:
+    - coffee
+    groups:
+    - - entity: sensor.exemple_cafe_w
+        op: gt
+        target: '100'
+    message: Un double pour moi !
+    seconds: 45
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 25
+    advanced:
+      cooldown: 180
+      messages:
+      - Ça sent bon par ici !
+      - Sans café, je redeviens un fossile !
+      trigger: first
+      mute_sleep: true
+
+  # Distribution de croquettes
+  - id: r09
+    label: Distribution de croquettes
+    animations:
+    - food
+    groups:
+    - - entity: binary_sensor.exemple_distribution
+        op: eq
+        target: 'on'
+    message: Il partage, au moins ?
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 35
+    advanced:
+      queue: true
+      cooldown: 60
+      messages:
+      - Moi aussi, je suis un animal de compagnie !
+      - J’ai entendu les croquettes !
+      trigger: enter
+      mute_sleep: true
+
+  # Ouverture du frigo
+  - id: r26
+    label: Ouverture du frigo
+    animations:
+    - sandwich
+    - juice
+    - milk
+    - icecream
+    - pizza
+    - pasta
+    groups:
+    - - entity: binary_sensor.exemple_frigo
+        op: eq
+        target: 'on'
+    message: Un petit creux ?
+    seconds: 30
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      mixed: true
+      cooldown: 300
+      variants:
+        sandwich:
+          amount: 15
+        juice:
+          amount: 15
+        milk:
+          amount: 15
+        icecream:
+          amount: 15
+        pizza:
+          amount: 15
+        pasta:
+          amount: 15
+      messages:
+      - Voyons ce qu’on a de bon !
+      - Tu partages ?
+      trigger: enter
+      mute_sleep: true
+
+  # Passage aux toilettes
+  - id: r13
+    label: Passage aux toilettes
+    animations:
+    - toilet
+    groups:
+    - - entity: light.exemple_lumiere_wc
+        op: eq
+        target: 'on'
+    message: Un peu d’intimité, merci !
+    seconds: 30
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 5
+    advanced:
+      cooldown: 60
+      messages:
+      - Occupé !
+      - Je surveille le papier !
+      trigger: enter
+      mute_sleep: true
+    need: wash
+
+  # Miroir • brossage des dents
+  - id: r11
+    label: Miroir • brossage des dents
+    animations:
+    - brush
+    groups:
+    - - entity: light.exemple_miroir
+        op: eq
+        target: 'on'
+    message: Et les dents du fond ?
+    seconds: 45
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 15
+    advanced:
+      cooldown: 180
+      messages:
+      - Même les dinos ont des caries !
+      - Un sourire pour le miroir !
+      trigger: enter
+      mute_sleep: true
+
+  # Salle de bain • douche
+  - id: r12
+    label: Salle de bain • douche
+    animations:
+    - wash
+    groups:
+    - - entity: light.exemple_salle_de_bain
+        op: eq
+        target: 'on'
+    message: Il faut faire briller mes écailles !
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 30
+    advanced:
+      cooldown: 300
+      messages:
+      - Où est ma serviette ?
+      - À moi les bulles !
+      trigger: enter
+      mute_sleep: true
+
+  # Lumière de la cuisine
+  - id: r10
+    label: Lumière de la cuisine
+    animations:
+    - cook
+    groups:
+    - - entity: light.exemple_cuisine
+        op: eq
+        target: 'on'
+    message: Qu’est-ce qu’on mange ?
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 10
+    advanced:
+      cooldown: 300
+      messages:
+      - Je mets mon tablier !
+      - Je peux goûter ?
+      trigger: enter
+      mute_sleep: true
+    need: food
+
+  # Atelier • première machine
+  - id: r21
+    label: Atelier • première machine
+    animations:
+    - diy
+    groups:
+    - - entity: switch.exemple_atelier_1
+        op: eq
+        target: 'on'
+    - - entity: switch.exemple_atelier_2
+        op: eq
+        target: 'on'
+    - - entity: switch.exemple_atelier_3
+        op: eq
+        target: 'on'
+    message: Allez, au boulot !
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      queue: true
+      messages:
+      - Tu me fabriques un copain ?
+      - Encore une invention d’Alex !
+      trigger: first
+      mute_sleep: true
+
+  # Atelier • dernière machine
+  - id: r22
+    label: Atelier • dernière machine
+    animations:
+    - dance
+    groups:
+    - - entity: switch.exemple_atelier_1
+        op: eq
+        target: 'on'
+    - - entity: switch.exemple_atelier_2
+        op: eq
+        target: 'on'
+    - - entity: switch.exemple_atelier_3
+        op: eq
+        target: 'on'
+    message: Beau boulot, chef !
+    seconds: 30
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      queue: true
+      messages:
+      - On range les outils !
+      - Mission accomplie !
+      trigger: last
+      mute_sleep: true
+
+  # Présence devant le tableau de bord
+  - id: r05
+    label: Présence devant le tableau de bord
+    animations:
+    - hello
+    groups:
+    - - entity: binary_sensor.exemple_presence_ecran
+        op: eq
+        target: 'on'
+    message: Ah, tu viens me voir ?
+    seconds: 15
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      cooldown: 300
+      messages:
+      - Je t’ai vu !
+      - J’ai quelque chose sur le museau ?
+      trigger: enter
+      mute_sleep: true
+
+  # Courses • quatre supermarchés
+  - id: r25
+    label: Courses • quatre supermarchés
+    animations:
+    - shopping
+    groups:
+    - - entity: zone.exemple_magasin_1
+        op: gt
+        target: '0'
+    - - entity: zone.exemple_magasin_2
+        op: gt
+        target: '0'
+    - - entity: zone.exemple_magasin_3
+        op: gt
+        target: '0'
+    - - entity: zone.exemple_magasin_4
+        op: gt
+        target: '0'
+    message: N’oubliez pas les croquettes !
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 180
+    amount: 0
+    advanced:
+      cooldown: 900
+      queue: true
+      messages:
+      - Des biscuits pour moi ?
+      - Vous avez pris les sacs ?
+      trigger: state
+      mute_sleep: true
+
+  # Lou • chambre en journée
+  - id: r24
+    label: Lou • chambre en journée
+    animations:
+    - ballgame
+    - rope
+    - car
+    - draw
+    - console
+    groups:
+    - - entity: switch.exemple_chambre_enfant
+        op: eq
+        target: 'on'
+      - entity: sun.sun
+        op: eq
+        target: above_horizon
+    message: On joue, Lou ?
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 15
+    advanced:
+      cooldown: 300
+      messages:
+      - À toi de choisir le jeu !
+      - C’est moi qui commence !
+      trigger: enter
+      mute_sleep: true
+
+  # Musique cuisine
+  - id: r15
+    label: Musique cuisine
+    animations:
+    - music
+    groups:
+    - - entity: media_player.exemple_enceinte_cuisine
+        op: eq
+        target: playing
+    message: J’adore cette chanson !
+    seconds: 90
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 15
+    advanced:
+      cooldown: 300
+      messages:
+      - Ça swingue en cuisine !
+      trigger: enter
+      mute_sleep: true
+
+  # Musique RDC
+  - id: r16
+    label: Musique RDC
+    animations:
+    - guitar
+    groups:
+    - - entity: media_player.exemple_enceinte_salon
+        op: eq
+        target: playing
+    message: Monte le son !
+    seconds: 90
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 15
+    advanced:
+      cooldown: 300
+      messages:
+      - Et maintenant, solo de guitare !
+      trigger: enter
+      mute_sleep: true
+
+  # Télévision du salon
+  - id: r17
+    label: Télévision du salon
+    animations:
+    - tv
+    groups:
+    - - entity: media_player.exemple_television
+        op: eq
+        target: playing
+    message: Qui a pris le pop-corn ?
+    seconds: 120
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 15
+    advanced:
+      cooldown: 300
+      messages:
+      - Je prends le canapé !
+      - On regarde Jurassic Park ?
+      trigger: enter
+      mute_sleep: true
+
+  # Robot • nettoyage
+  - id: r18
+    label: Robot • nettoyage
+    animations:
+    - clean
+    groups:
+    - - entity: vacuum.exemple_robot
+        op: eq
+        target: cleaning
+    message: Attention à ma queue !
+    seconds: 90
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      cooldown: 600
+      messages:
+      - Allez, on fait le ménage !
+      trigger: enter
+      mute_sleep: true
+
+  # Lave-linge • démarrage
+  - id: r19
+    label: Lave-linge • démarrage
+    animations:
+    - mop
+    groups:
+    - - entity: sensor.exemple_lave_linge_w
+        op: ge
+        target: '20'
+    message: C’est le jour de la lessive !
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      start_w: 20
+      stop_w: 5
+      start_s: 120
+      stop_s: 300
+      queue: true
+      messages:
+      - À la chasse aux chaussettes !
+      trigger: cycle_start
+      mute_sleep: true
+
+  # Sèche-linge • démarrage
+  - id: r20
+    label: Sèche-linge • démarrage
+    animations:
+    - iron
+    groups:
+    - - entity: sensor.exemple_seche_linge_w
+        op: ge
+        target: '100'
+    message: Je m’occupe du linge !
+    seconds: 60
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      start_w: 100
+      stop_w: 5
+      start_s: 120
+      stop_s: 300
+      queue: true
+      messages:
+      - Qui veut une serviette chaude ?
+      trigger: cycle_start
+      mute_sleep: true
+
+  # PC • puissance supérieure à 350 W
+  - id: r14
+    label: PC • puissance supérieure à 350 W
+    animations:
+    - console
+    groups:
+    - - entity: sensor.exemple_pc_w
+        op: gt
+        target: '350'
+    message: On joue à quoi ?
+    seconds: 120
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 25
+    advanced:
+      cooldown: 900
+      messages:
+      - J’espère que tu as sauvegardé !
+      - Encore une partie ?
+      trigger: first
+      mute_sleep: true
+
+  # Sieste • maison vide
+  - id: r23
+    label: Sieste • maison vide
+    animations:
+    - tree
+    - hammock
+    groups:
+    - - entity: zone.home
+        op: eq
+        target: '0'
+    message: Enfin tranquille…
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 300
+    amount: 5
+    advanced:
+      messages:
+      - Je surveille la maison les yeux fermés.
+      trigger: state
+      mute_sleep: true
+    gain_mode: hour
+  alerts:
+
+  # Fuite au chauffe-eau
+  - id: a01
+    label: Fuite au chauffe-eau
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_fuite_ballon
+        op: eq
+        target: 'on'
+    message: Eau détectée au chauffe-eau !
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      duration: true
+      trigger: state
+      queue: true
+      color: '#EF4444'
+    priority: 5
+    icon: 💧
+
+  # Fuite sous l’évier
+  - id: a02
+    label: Fuite sous l’évier
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_fuite_evier
+        op: eq
+        target: 'on'
+    message: Eau détectée sous l’évier !
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      duration: true
+      trigger: state
+      queue: true
+      color: '#EF4444'
+    priority: 5
+    icon: 💧
+
+  # Fuite sous la baignoire
+  - id: a03
+    label: Fuite sous la baignoire
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_fuite_baignoire
+        op: eq
+        target: 'on'
+    message: Eau détectée sous la baignoire !
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      duration: true
+      trigger: state
+      queue: true
+      color: '#EF4444'
+    priority: 5
+    icon: 💧
+
+  # Frigo ouvert en continu
+  - id: a04
+    label: Frigo ouvert en continu
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_frigo
+        op: eq
+        target: 'on'
+    message: La porte du frigo est ouverte depuis {durée} !
+    seconds: 20
+    mode: hold
+    repeat: 0
+    delay: 60
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 4
+    icon: 🚪
+
+  # Robot • problème
+  - id: a05
+    label: Robot • problème
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_robot_defaut
+        op: eq
+        target: 'on'
+    message: Le robot a besoin d’aide !
+    seconds: 20
+    mode: repeat
+    repeat: 15
+    delay: 30
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 4
+    icon: 🤖
+
+  # Lave-linge • fin
+  - id: a07
+    label: Lave-linge • fin
+    animations:
+    - info
+    groups:
+    - - entity: sensor.exemple_lave_linge_w
+        op: ge
+        target: '20'
+    message: Le linge est prêt à être étendu !
+    seconds: 90
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      start_w: 20
+      stop_w: 5
+      start_s: 120
+      stop_s: 300
+      queue: true
+      trigger: cycle_end
+      color: '#52C9B0'
+    priority: 3
+    icon: 🧺
+
+  # Sèche-linge • fin
+  - id: a08
+    label: Sèche-linge • fin
+    animations:
+    - info
+    groups:
+    - - entity: sensor.exemple_seche_linge_w
+        op: ge
+        target: '100'
+    message: Le sèche-linge a terminé !
+    seconds: 90
+    mode: once
+    repeat: 0
+    delay: 0
+    amount: 0
+    advanced:
+      start_w: 100
+      stop_w: 5
+      start_s: 120
+      stop_s: 300
+      queue: true
+      trigger: cycle_end
+      color: '#52C9B0'
+    priority: 3
+    icon: 🧺
+
+  # Salle de bain • humidité persistante
+  - id: a06
+    label: Salle de bain • humidité persistante
+    animations:
+    - info
+    groups:
+    - - entity: sensor.exemple_humidite_sdb
+        op: gt
+        target: '75'
+    message: 'Il faudrait aérer la salle de bain ! Humidité : {valeur} %'
+    seconds: 20
+    mode: repeat
+    repeat: 15
+    delay: 1800
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 💨
+
+  # WC • lumière oubliée
+  - id: a14
+    label: WC • lumière oubliée
+    animations:
+    - info
+    groups:
+    - - entity: light.exemple_lumiere_wc
+        op: eq
+        target: 'on'
+    message: La lumière des WC est allumée depuis {durée}.
+    seconds: 20
+    mode: repeat
+    repeat: 5
+    delay: 300
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 💡
+
+  # Téléphone • Alex
+  - id: a15
+    label: Téléphone • Alex
+    animations:
+    - info
+    groups:
+    - - entity: sensor.exemple_telephone_a_batterie
+        op: lt
+        target: '10'
+      - entity: sensor.exemple_telephone_a_charge
+        op: eq
+        target: none
+    message: Alex, il reste {valeur} % sur ton téléphone !
+    seconds: 20
+    mode: repeat
+    repeat: 15
+    delay: 0
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🔋
+
+  # Téléphone • Camille
+  - id: a16
+    label: Téléphone • Camille
+    animations:
+    - info
+    groups:
+    - - entity: sensor.exemple_telephone_b_batterie
+        op: lt
+        target: '10'
+      - entity: sensor.exemple_telephone_b_charge
+        op: eq
+        target: none
+    message: Camille, il reste {valeur} % sur ton téléphone !
+    seconds: 20
+    mode: repeat
+    repeat: 15
+    delay: 0
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🔋
+
+  # Robot • entretien
+  - id: a09
+    label: Robot • entretien
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_robot_entretien
+        op: eq
+        target: 'on'
+    message: Le robot réclame un entretien.
+    seconds: 20
+    mode: repeat
+    repeat: 360
+    delay: 300
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🔧
+
+  # Arrosage • La langue de belle-mère
+  - id: a10
+    label: Arrosage • La langue de belle-mère
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_plante_1_seche
+        op: eq
+        target: 'on'
+    message: La langue de belle-mère a la terre sèche. Tu peux vérifier ?
+    seconds: 20
+    mode: repeat
+    repeat: 360
+    delay: 3600
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🌱
+
+  # Arrosage • Le chlorophytum
+  - id: a11
+    label: Arrosage • Le chlorophytum
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_plante_2_seche
+        op: eq
+        target: 'on'
+    message: Le chlorophytum a la terre sèche. Tu peux vérifier ?
+    seconds: 20
+    mode: repeat
+    repeat: 360
+    delay: 3600
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🌱
+
+  # Arrosage • Le ficus
+  - id: a12
+    label: Arrosage • Le ficus
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_plante_3_seche
+        op: eq
+        target: 'on'
+    message: Le ficus a la terre sèche. Tu peux vérifier ?
+    seconds: 20
+    mode: repeat
+    repeat: 360
+    delay: 3600
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🌱
+
+  # Arrosage • Le monstera
+  - id: a13
+    label: Arrosage • Le monstera
+    animations:
+    - info
+    groups:
+    - - entity: binary_sensor.exemple_plante_4_seche
+        op: eq
+        target: 'on'
+    message: Le monstera a la terre sèche. Tu peux vérifier ?
+    seconds: 20
+    mode: repeat
+    repeat: 360
+    delay: 3600
+    amount: 0
+    advanced:
+      trigger: state
+      queue: true
+      color: '#FFB547'
+    priority: 3
+    icon: 🌱
+  dashboard:
+    layout: right
+    slots: 5
+    elements:
+    - type: button
+      name: Croquettes
+      shape: round
+      icon: puiko:cat
+      color: '#d94347'
+      show_value: false
+      tap_action:
+        action: conditional
+        conditions:
+        - - entity: binary_sensor.exemple_distribution
+            value: 'off'
+        then:
+          action: perform-action
+          perform_action: number.set_value
+          target:
+            entity_id: number.exemple_portions
+          data:
+            value: 1
+        else:
+          action: none
+      cooldown: 30
+      state_entity: binary_sensor.exemple_distribution
+      active_color: '#89334b'
+    - type: button
+      shape: round
+      icon: puiko:shutters
+      color: '#ffd04a'
+      show_value: false
+      hold_action:
+        action: perform-action
+        perform_action: cover.stop_cover
+        target:
+          entity_id:
+          - cover.exemple_volet_1
+          - cover.exemple_volet_2
+          - cover.exemple_volet_3
+          - cover.exemple_volet_4
+      tap_action:
+        action: cover-cycle
+        target:
+          entity_id:
+          - cover.exemple_volet_1
+          - cover.exemple_volet_2
+          - cover.exemple_volet_3
+          - cover.exemple_volet_4
+    - type: button
+      name: Éteindre
+      shape: round
+      icon: puiko:bulb
+      color: '#128459'
+      show_value: false
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.exemple_eclairage_general
+      state_entity: input_boolean.exemple_eclairage_general
+      active_color: '#159769'
+    - type: button
+      name: Cosy
+      shape: round
+      icon: puiko:fire
+      color: '#2468c9'
+      show_value: false
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.toggle
+        target:
+          entity_id: input_boolean.exemple_cosy
+      state_entity: input_boolean.exemple_cosy
+      active_color: '#d46222'
+    - type: button
+      shape: round
+      name: Aspi
+      icon: mdi:robot-vacuum
+      color: '#233f40'
+      show_value: false
+      state_entity: vacuum.exemple_robot
+      active_icon: mdi:home-import-outline
+      active_color: '#098777'
+      active_conditions:
+      - - entity: vacuum.exemple_robot
+          op: in
+          value: cleaning,paused,returning
+      tap_action:
+        action: conditional
+        conditions:
+        - - entity: vacuum.exemple_robot
+            op: in
+            value: cleaning,paused,returning
+        then:
+          action: perform-action
+          perform_action: vacuum.return_to_base
+          target:
+            entity_id: vacuum.exemple_robot
+        else:
+          action: perform-action
+          perform_action: vacuum.start
+          target:
+            entity_id: vacuum.exemple_robot

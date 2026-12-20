@@ -20,6 +20,12 @@ A dinosaur, kitten or capybara shares your dashboard. When the coffee machine st
 | Import or share a configuration | [YAML reference](docs/v08/README.md) · [Complete example](docs/v08/maison.yaml) · [AI editing instructions](docs/v08/AI-GUIDE.md) |
 | Send a message from an automation | [Message action](docs/guides/messages.md) · [Node-RED example](Puiko-Node-RED.json) |
 
+## A complete household setup
+
+[Explore the example](exemples/maison.md) · [Download the YAML](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/exemples/maison.yaml)
+
+One fridge contact can trigger a random snack or drink when opened and a separate alert after 60 seconds. This anonymized configuration includes **26 reactions, 16 alerts and 5 dashboard buttons**. Start with one rule or adapt the entire file. Export your settings before a full import.
+
 ## Install or update
 
 Back up Home Assistant first. Keep the existing Puiko Ultimat integration when upgrading. A YAML export saves settings only. Your full Home Assistant backup also protects your pet’s progress. PikoLife Classic is a separate project.

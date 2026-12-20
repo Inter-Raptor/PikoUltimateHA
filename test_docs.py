@@ -37,3 +37,21 @@ class Guides(unittest.TestCase):
                     self.assertTrue((path.parent / url.split("#")[0]).exists(),url)
             for tag in re.findall(r"pikoultimateha.js\?v=(\d+)",text):
                 self.assertEqual(tag,version.replace(".",""))
+
+class HouseholdExample(unittest.TestCase):
+    def test_household(self):
+        import yaml
+        example = ROOT / 'exemples' / 'maison.yaml'
+        raw = example.read_text()
+        data = yaml.safe_load(raw)['puiko']
+        self.assertEqual((len(data['reactions']), len(data['alerts']), len(data['dashboard']['elements'])), (26,16,5))
+        config = parse(raw, 'full', False)
+        self.assertEqual(parse(dump(config,'full',0),'full',False),config)
+        guide = example.with_suffix('.md').read_text()
+        for key in set(re.findall(r'\b[a-z_]+\.exemple_[a-z0-9_]+',raw)):
+            self.assertIn('`'+key+'`',guide)
+        blocks = re.findall(r'```yaml\n(.*?)```',guide,re.S)
+        self.assertEqual(len(blocks),2)
+        for block, alert in zip(blocks,[False,True]):
+            parse(block,'rule',alert)
+            self.assertIn(yaml.safe_load(block),data['alerts' if alert else 'reactions'])

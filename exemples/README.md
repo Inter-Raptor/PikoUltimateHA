@@ -1,5 +1,7 @@
 # Sept idées à reproduire chez toi
 
+**Une maison avec Puiko** · [26 réactions, 16 alertes, 5 boutons et tableau des entités](maison.md) · [YAML complet anonymisé](maison.yaml)
+
 [Accueil](../README.md) · [Créer une règle](../docs/guides/regles.md)
 
 Toutes les sources sont facultatives. Remplace les exemples par tes propres entités. Observe les valeurs dans **Outils de développement → États** avant de choisir un seuil.
