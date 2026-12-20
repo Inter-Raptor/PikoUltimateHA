@@ -1,0 +1,105 @@
+layout: right
+slots: 5
+elements:
+- type: button
+  name: Croquettes
+  shape: round
+  icon: puiko:cat
+  color: '#d94347'
+  show_value: false
+  tap_action:
+    action: conditional
+    conditions:
+    - - entity: binary_sensor.distribution
+        value: 'off'
+    then:
+      action: perform-action
+      perform_action: number.set_value
+      target:
+        entity_id: number.distributeur_portions
+      data:
+        value: 1
+      confirmation:
+        text: Distribuer une portion de croquettes ?
+    else:
+      action: none
+  cooldown: 30
+  state_entity: binary_sensor.distribution
+  active_color: '#89334b'
+- type: button
+  shape: round
+  icon: puiko:shutters
+  color: '#ffd04a'
+  show_value: false
+  hold_action:
+    action: perform-action
+    perform_action: cover.stop_cover
+    target:
+      entity_id:
+      - cover.volet_nord
+      - cover.volet_sud
+      - cover.volet_est
+      - cover.volet_ouest
+  tap_action:
+    action: cover-cycle
+    target:
+      entity_id:
+      - cover.volet_nord
+      - cover.volet_sud
+      - cover.volet_est
+      - cover.volet_ouest
+- type: button
+  name: Éteindre
+  shape: round
+  icon: puiko:bulb
+  color: '#128459'
+  show_value: false
+  tap_action:
+    action: perform-action
+    perform_action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.lumieres
+  state_entity: input_boolean.lumieres
+  active_color: '#159769'
+- type: button
+  name: Cosy
+  shape: round
+  icon: puiko:fire
+  color: '#2468c9'
+  show_value: false
+  tap_action:
+    action: perform-action
+    perform_action: input_boolean.toggle
+    target:
+      entity_id: input_boolean.cosy
+  state_entity: input_boolean.cosy
+  active_color: '#d46222'
+- type: button
+  shape: round
+  name: Aspi
+  icon: mdi:robot-vacuum
+  color: '#233f40'
+  show_value: false
+  state_entity: vacuum.robot
+  active_icon: mdi:home-import-outline
+  active_color: '#098777'
+  active_conditions:
+  - - entity: vacuum.robot
+      op: in
+      value: cleaning,paused,returning
+  tap_action:
+    action: conditional
+    conditions:
+    - - entity: vacuum.robot
+        op: in
+        value: cleaning,paused,returning
+    then:
+      action: perform-action
+      perform_action: vacuum.return_to_base
+      target:
+        entity_id: vacuum.robot
+    else:
+      action: perform-action
+      perform_action: vacuum.start
+      target:
+        entity_id: vacuum.robot

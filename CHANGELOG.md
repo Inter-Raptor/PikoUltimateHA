@@ -1,0 +1,17 @@
+# Puiko Ultimat 1.0.0 · 20 December 2026
+
+First stable distribution of the Home Assistant integration. The main branch now includes the integration, dashboard card, settings panel, examples and installation package together.
+
+## Upgrading from 0.9.x
+
+Keep your integration entry. The current settings, including a fixed age or a confirmation on a button, stay in place. Update any separately installed dashboard resource to `/puiko-ultimat-assets/pikoultimateha.js?v=100`. The YAML schema stays at version 1. [Instructions in French](docs/v09/FR.md)
+
+* **From 0.9.9** · In the five-button example, a stop request can interrupt a pending cover command. Stationary shutters reporting at least 95% count as open. Device and network latency still apply.
+* **From 0.9.10** · The rain overlay is about 80% lighter. The 52 drops, splash effects and forecast triggers remain.
+* **From 0.9.11** · The game keeps the same behavior. The distribution includes a versioned installer, archive verification and updated documentation.
+
+## Coming from older versions
+
+The integration includes optional dashboard controls, conditional actions, YAML import and export, reaction priorities, alerts, messages, the wardrobe and adjustable growth. Review the [configuration guide](docs/v08/README.md) before importing a full configuration. Old controls are not replaced with the example automatically.
+
+[Previous 0.9.9 build](https://github.com/Inter-Raptor/PikoUltimateHA/tree/test-0.9.9) · [Legacy 0.6.0 archive](downloads/Puiko-Ultimat-0.6.0.zip)

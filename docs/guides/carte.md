@@ -1,5 +1,7 @@
 # Ajouter Puiko à ton tableau de bord personnel
 
+[Guide 1.0 et commande SSH](../v09/FR.md#installation) · [Boutons et plein écran](../v09/BUTTONS.md) · [YAML](../v08/README.md)
+
 [Accueil](../../README.md) · [Dépannage](mise-a-jour.md)
 
 Si le panneau latéral te convient, tu peux sauter cette étape. Pour ajouter la même partie dans une vue existante, commence par ouvrir **Puiko · Réglages → Ma carte**. Le YAML affiché tient compte de l’identifiant réel de ton capteur.
@@ -8,7 +10,7 @@ Si le panneau latéral te convient, tu peux sauter cette étape. Pour ajouter la
 2. Ouvre **Paramètres → Tableaux de bord → ⋮ → Ressources**. Ajoute le module JavaScript ci-dessous une seule fois, ou modifie la ligne existante.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=060
+/puiko-ultimat-assets/pikoultimateha.js?v=100
 ```
 
 3. Recharge la page. Ouvre le tableau de bord où tu veux voir Puiko, puis l’icône du crayon. Dans la section voulue, clique sur **Ajouter une carte → Manuel**.

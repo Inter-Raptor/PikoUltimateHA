@@ -11,7 +11,7 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt
 
-from . import DOMAIN
+from . import DOMAIN, progression
 from .engine import Messages
 from .engine import Pet, degrees, normalize, outlook
 
@@ -20,8 +20,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     store = Store(hass, 1, DOMAIN + "." + entry.entry_id)
     saved = await store.async_load()
     cfg = normalize(dict(entry.options))
-    if cfg != dict(entry.options):
-        hass.config_entries.async_update_entry(entry, options=cfg)
+    if cfg != {k:v for k,v in entry.options.items() if k!="_history"}:
+        hass.config_entries.async_update_entry(entry, options={**cfg,"_history":entry.options.get("_history",[])})
     async_add_entities([Piko(entry, store, cfg, saved)])
 
 
@@ -71,6 +71,15 @@ class Piko(SensorEntity):
         if self.unlisten:
             self.unlisten()
         self.ids = {s for r in cfg["rules"] if r["enabled"] for s in r["sources"]}
+        self.pet.edges.intersection_update(self.pet.d["memory"])
+        self.pet.observed={k:v for k,v in self.pet.observed.items() if k in self.ids}
+        if not any(r.get("advanced",{}).get("debug") for r in cfg['rules']):
+            self.pet.d.pop('technical',None)
+        for r in cfg['rules']:
+            a=r.get('advanced',{})
+            if not r['enabled']:continue
+            if a.get('presence'):self.ids.add(a['presence'])
+            if a.get('sun'):self.ids.add('sun.sun')
         if self.weather != cfg["weather"]:
             self.weather = cfg["weather"]
             self.rows = []
@@ -151,7 +160,11 @@ class Piko(SensorEntity):
             for s in self.ids
             if (x := get(s))
         }
-        events = self.pet.run(values, units, now)
+        meta={s:x.name for s in self.ids if (x:=get(s))}
+        for v in set(values.values()):
+            if v and len(v)<=120 and v.isascii() and v.replace('_','').isalnum() and (zone:=get('zone.'+v.lower())):
+                meta['zone:'+v]=zone.name
+        events = self.pet.run(values, units, now,dt.now(),meta)
         notice = self.messages.current(now, bool(events and events[0]["priority"] == 5))
         if notice:
             events.insert(0, notice)
@@ -176,13 +189,20 @@ class Piko(SensorEntity):
                 s for s, v in values.items() if v in (None, "unknown", "unavailable")
             )[:12],
             levels={k: round(v) for k, v in d["levels"].items()},
-            sleeping=d["until"] > now,
+            sleeping=d["until"] > now or self.pet.auto_sleep,
+            linked_sleep=self.pet.auto_sleep,
             animal=self.cfg["animal"],
             pet_name=self.cfg["name"],
             show=self.cfg["show"],
+            show_shop=self.cfg["show_shop"],
+            show_journal=self.cfg["show_journal"],
             autonomous=self.cfg["auto"],
-            puiko_version="0.6.0",
+            language=self.cfg["language"],
+            wardrobe=progression.state(self.pet,now),
+            puiko_version="1.0.0",
         )
+        if self.cfg["dashboard"]["layout"]!="off":
+            info["dashboard"]=self.cfg["dashboard"]
         if info != self._attr_extra_state_attributes:
             self._attr_extra_state_attributes = info
             self._attr_native_value = events[0]["action"] if events else "idle"

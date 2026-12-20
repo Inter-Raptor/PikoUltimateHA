@@ -1,0 +1,308 @@
+{
+  "food": {
+    "name": "Repas",
+    "need": "food",
+    "random": true
+  },
+  "water": {
+    "name": "Boire",
+    "need": "water",
+    "random": true
+  },
+  "coffee": {
+    "name": "Café",
+    "need": "water",
+    "random": true
+  },
+  "sleep": {
+    "name": "Dormir",
+    "need": "rest",
+    "random": true
+  },
+  "wash": {
+    "name": "Douche",
+    "need": "wash",
+    "random": true
+  },
+  "play": {
+    "name": "Jouer",
+    "need": "play",
+    "random": true
+  },
+  "music": {
+    "name": "Musique",
+    "need": "play",
+    "random": true
+  },
+  "toilet": {
+    "name": "Toilettes",
+    "need": "",
+    "random": true
+  },
+  "hello": {
+    "name": "Arrivée",
+    "need": "",
+    "random": false
+  },
+  "clean": {
+    "name": "Aspirateur",
+    "need": "",
+    "random": true
+  },
+  "power": {
+    "name": "Électricité",
+    "need": "",
+    "random": true
+  },
+  "charge": {
+    "name": "En charge",
+    "need": "",
+    "random": true
+  },
+  "clock": {
+    "name": "Réveil",
+    "need": "",
+    "random": true
+  },
+  "mail": {
+    "name": "Courrier",
+    "need": "",
+    "random": true
+  },
+  "done": {
+    "name": "Cycle terminé",
+    "need": "",
+    "random": true
+  },
+  "sun": {
+    "name": "Soleil",
+    "need": "",
+    "random": true
+  },
+  "heat": {
+    "name": "Chaleur",
+    "need": "",
+    "random": true
+  },
+  "cold": {
+    "name": "Froid",
+    "need": "",
+    "random": true
+  },
+  "air": {
+    "name": "Air / CO₂",
+    "need": "",
+    "random": true
+  },
+  "sneeze": {
+    "name": "Pollen",
+    "need": "",
+    "random": true
+  },
+  "leak": {
+    "name": "Fuite",
+    "need": "",
+    "random": false
+  },
+  "fire": {
+    "name": "Fumée",
+    "need": "",
+    "random": false
+  },
+  "info": {
+    "name": "Message personnalisé",
+    "need": "",
+    "random": false
+  },
+  "pizza": {
+    "name": "Pizza",
+    "need": "food",
+    "random": true
+  },
+  "burger": {
+    "name": "Hamburger",
+    "need": "food",
+    "random": true
+  },
+  "sandwich": {
+    "name": "Sandwich",
+    "need": "food",
+    "random": true
+  },
+  "soup": {
+    "name": "Soupe",
+    "need": "food",
+    "random": true
+  },
+  "pasta": {
+    "name": "Pâtes",
+    "need": "food",
+    "random": true
+  },
+  "cereal": {
+    "name": "Céréales",
+    "need": "food",
+    "random": true
+  },
+  "icecream": {
+    "name": "Glace",
+    "need": "food",
+    "random": true
+  },
+  "tea": {
+    "name": "Thé",
+    "need": "water",
+    "random": true
+  },
+  "cocoa": {
+    "name": "Chocolat chaud",
+    "need": "water",
+    "random": true
+  },
+  "milk": {
+    "name": "Lait",
+    "need": "water",
+    "random": true
+  },
+  "juice": {
+    "name": "Jus de fruits",
+    "need": "water",
+    "random": true
+  },
+  "soda": {
+    "name": "Soda",
+    "need": "water",
+    "random": true
+  },
+  "brush": {
+    "name": "Brossage des dents",
+    "need": "wash",
+    "random": true
+  },
+  "bath": {
+    "name": "Bain moussant",
+    "need": "wash",
+    "random": true
+  },
+  "dryer": {
+    "name": "Sèche-cheveux",
+    "need": "wash",
+    "random": true
+  },
+  "bed": {
+    "name": "Lit",
+    "need": "rest",
+    "random": true
+  },
+  "hammock": {
+    "name": "Hamac",
+    "need": "rest",
+    "random": true
+  },
+  "sofa": {
+    "name": "Canapé",
+    "need": "rest",
+    "random": true
+  },
+  "tree": {
+    "name": "Sieste sous un arbre",
+    "need": "rest",
+    "random": true
+  },
+  "console": {
+    "name": "Console",
+    "need": "play",
+    "random": true
+  },
+  "pc": {
+    "name": "Ordinateur",
+    "need": "play",
+    "random": true
+  },
+  "ballgame": {
+    "name": "Ballon",
+    "need": "play",
+    "random": true
+  },
+  "rope": {
+    "name": "Corde à sauter",
+    "need": "play",
+    "random": true
+  },
+  "car": {
+    "name": "Voiture",
+    "need": "play",
+    "random": true
+  },
+  "book": {
+    "name": "Lecture",
+    "need": "play",
+    "random": true
+  },
+  "tv": {
+    "name": "Télévision",
+    "need": "play",
+    "random": true
+  },
+  "guitar": {
+    "name": "Guitare",
+    "need": "play",
+    "random": true
+  },
+  "draw": {
+    "name": "Dessin",
+    "need": "play",
+    "random": true
+  },
+  "dance": {
+    "name": "Danse",
+    "need": "play",
+    "random": true
+  },
+  "cook": {
+    "name": "Cuisine",
+    "need": "",
+    "random": true
+  },
+  "mop": {
+    "name": "Ménage",
+    "need": "",
+    "random": true
+  },
+  "diy": {
+    "name": "Bricolage",
+    "need": "",
+    "random": true
+  },
+  "garden": {
+    "name": "Jardinage",
+    "need": "",
+    "random": true
+  },
+  "iron": {
+    "name": "Repassage",
+    "need": "",
+    "random": true
+  },
+  "umbrella": {
+    "name": "Parapluie",
+    "need": "",
+    "random": true
+  },
+  "snowman": {
+    "name": "Bonhomme de neige",
+    "need": "",
+    "random": true
+  },
+  "sunbathe": {
+    "name": "Bronzage",
+    "need": "",
+    "random": true
+  },
+  "bike": {
+    "name": "Vélo",
+    "need": "",
+    "random": true
+  },
+  "shopping": {"name":"Faire les courses","need":"","random":true}
+}

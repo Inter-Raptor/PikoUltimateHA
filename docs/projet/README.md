@@ -1,9 +1,16 @@
-# Contenu et vérification de la bêta 0.6.0
+# Vérifier Puiko Ultimat 1.0.0
 
-Le dossier [custom_components/pikoultimateha](../../custom_components/pikoultimateha/) contient l’intégration. Le moteur de règles est dans engine.py. Le capteur et la persistance sont dans sensor.py. Le dossier frontend contient les panneaux, la carte et la scène animée. Les anciens fichiers du dossier www sont conservés pour référence au prototype. Utilise les fichiers frontend livrés avec cette version.
+Le [composant](../../custom_components/pikoultimateha/) regroupe le moteur, le capteur, les panneaux et la scène animée. Les tests utilisent des entités fictives. Les essais de commandes ne pilotent aucun appareil.
 
-Sur une copie du dépôt, lance `python test_engine.py` depuis la racine. Les 24 tests vérifient notamment les conditions, le sommeil, les gains progressifs, les priorités, la file de messages et les prévisions. Le moteur peut être testé sans installer Home Assistant.
+Depuis la racine du dépôt, avec Python, PyYAML, Playwright et Chromium installés, lance séparément les vérifications suivantes.
 
-Des essais ont été effectués sur une instance isolée de Home Assistant Core 2025.1.4 avec des entités simulées. La douche a été vérifiée avec deux lumières et rechargement de la configuration. Le matériel réel, les autres versions de Home Assistant et le flux Node-RED de chaque utilisateur restent à vérifier.
+```bash
+python -m unittest discover
+python check_install.py
+python check_panel.py
+sha256sum -c SHA256SUMS
+```
 
-Puiko est une interface ludique. Les alertes ne remplacent aucun système de sécurité. Cette bêta n’intègre pas de mises à jour automatiques, de catalogue HACS ni les collections annuelles de PikoLife.
+Les 79 tests Python vérifient notamment les règles, les sauvegardes, la progression, les exemples et les actions. Le test du panneau contrôle 80 dispositions et simule les commandes des volets et de l’aspirateur. Utilise la variable CHROMIUM pour choisir un exécutable local. Le test d’installation simule le téléchargement et la commande ha dans un dossier temporaire. Il couvre la première installation, la mise à jour, une archive corrompue et les échecs de vérification avant et après copie.
+
+Sur une vraie instance, vérifie aussi la version du capteur après redémarrage, la conservation de la partie, l’affichage du panneau et les autorisations du compte. Le comportement physique des appareils dépend de leur intégration et du réseau. Les alertes ludiques ne remplacent pas les dispositifs de sécurité.

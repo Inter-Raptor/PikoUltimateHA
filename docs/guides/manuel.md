@@ -1,4 +1,6 @@
-# Puiko Ultimat · Manuel illustré 0.6.0
+# Puiko Ultimat · Manuel illustré 1.0.0
+
+[Guide 1.0 et commande SSH](../v09/FR.md#installation) · [Boutons et plein écran](../v09/BUTTONS.md) · [YAML](../v08/README.md)
 
 [Accueil](../../README.md) · [Galerie des réactions](../animations/README.md)
 
@@ -18,7 +20,7 @@ Commence par le premier chapitre si tu découvres Puiko. Pour une installation e
 
 ### 1. Choisir le bon fichier
 
-Télécharge **[Puiko-Ultimat-0.6.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-0.6.0.zip)**. Le bouton vert Code de GitHub télécharge tout le dépôt, avec une arborescence différente.
+Télécharge **[Puiko-Ultimat-1.0.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip)**. Le bouton vert Code de GitHub télécharge tout le dépôt, avec une arborescence différente.
 
 Prévois un compte administrateur et une sauvegarde récente de Home Assistant. Si tu as seulement PikoLife classique, suis la première installation. Si tu as déjà le dossier `custom_components/pikoultimateha`, lis [la mise à jour](mise-a-jour.md).
 
@@ -58,7 +60,7 @@ Prévois un compte administrateur et une sauvegarde récente de Home Assistant. 
 3. Copie cette ligne complète puis appuie sur Entrée.
 
 ```sh
-cd /config && test ! -e custom_components/pikoultimateha && unzip -n Puiko-Ultimat-0.6.0.zip 'custom_components/pikoultimateha/*' && test -f custom_components/pikoultimateha/manifest.json && echo "Puiko copié"
+cd /config && test ! -e custom_components/pikoultimateha && unzip -n Puiko-Ultimat-1.0.0.zip 'custom_components/pikoultimateha/*' && test -f custom_components/pikoultimateha/manifest.json && echo "Puiko copié"
 ```
 
 Attends **Puiko copié**. Si rien ne s’affiche, le dossier existe peut-être déjà. En cas d’erreur, consulte [le dépannage](mise-a-jour.md) avant de poursuivre.
@@ -272,7 +274,7 @@ Si le panneau latéral te convient, tu peux sauter cette étape. Pour ajouter la
 2. Ouvre **Paramètres → Tableaux de bord → ⋮ → Ressources**. Ajoute le module JavaScript ci-dessous une seule fois, ou modifie la ligne existante.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=060
+/puiko-ultimat-assets/pikoultimateha.js?v=100
 ```
 
 3. Recharge la page. Ouvre le tableau de bord où tu veux voir Puiko, puis l’icône du crayon. Dans la section voulue, clique sur **Ajouter une carte → Manuel**.
@@ -305,17 +307,17 @@ Si tu vois seulement la température actuelle, vérifie que ton fournisseur prop
 
 ### Mise à jour depuis la 0.2.0, 0.3.0, 0.4.0 ou 0.5.0
 
-1. Sauvegarde Home Assistant. Conserve l’entrée d’intégration pour garder la partie et les règles. Télécharge [Puiko-Ultimat-0.6.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-0.6.0.zip).
+1. Sauvegarde Home Assistant. Conserve l’entrée d’intégration pour garder la partie et les règles. Télécharge [Puiko-Ultimat-1.0.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip).
 2. **Avec un gestionnaire de fichiers**, décompresse le ZIP et remplace uniquement `/config/custom_components/pikoultimateha/` avec son contenu complet. Passe directement à l’étape 4.
 3. **Avec Terminal & SSH**, dépose le ZIP entier dans `/config/` et lance la ligne suivante. Elle archive le code actuel, extrait le composant puis vérifie la configuration. La copie du code ne contient pas les sauvegardes de la partie.
 
 ```sh
-cd /config && test -f custom_components/pikoultimateha/manifest.json && tar -czf "puiko-avant-060-$(date +%Y%m%d-%H%M%S).tar.gz" custom_components/pikoultimateha && unzip -o Puiko-Ultimat-0.6.0.zip 'custom_components/pikoultimateha/*' && ha core check
+cd /config && test -f custom_components/pikoultimateha/manifest.json && tar -czf "puiko-avant-100-$(date +%Y%m%d-%H%M%S).tar.gz" custom_components/pikoultimateha && unzip -o Puiko-Ultimat-1.0.0.zip 'custom_components/pikoultimateha/*' && ha core check
 ```
 
 4. Si le contrôle échoue, lis l’erreur et corrige-la avant de redémarrer. Après succès, redémarre Home Assistant, attends la reconnexion, puis recharge avec Ctrl + F5 sur PC. Sur mobile, ferme puis rouvre l’application.
-5. Si tu utilises aussi la carte personnelle, édite **la ressource existante** pour obtenir `/puiko-ultimat-assets/pikoultimateha.js?v=060`. Évite de créer une seconde ligne. Le panneau intégré utilise déjà cette version.
-6. Vérifie dans **Outils de développement → États** que l’attribut `puiko_version` du capteur indique `0.6.0`. Dans Réactions, ouvre une ancienne règle. Elle conserve son gain instantané. Choisis **Par minute d’activité** pour passer au nouveau fonctionnement et enregistre.
+5. Si tu utilises aussi la carte personnelle, édite **la ressource existante** pour obtenir `/puiko-ultimat-assets/pikoultimateha.js?v=100`. Évite de créer une seconde ligne. Le panneau intégré utilise déjà cette version.
+6. Vérifie dans **Outils de développement → États** que l’attribut `puiko_version` du capteur indique `1.0.0`. Dans Réactions, ouvre une ancienne règle. Elle conserve son gain instantané. Choisis **Par minute d’activité** pour passer au nouveau fonctionnement et enregistre.
 
 ### Cas du prototype 0.1.x
 
@@ -330,9 +332,9 @@ Après sauvegarde, remplace son dossier pikoultimateha et redémarre. Conserve l
 | Rien après la commande de première installation | Le dossier existe peut-être déjà. Vérifie `ls /config/custom_components/pikoultimateha/`. |
 | Intégration introuvable | Vérifie le chemin de manifest.json, le redémarrage puis les journaux de Home Assistant. |
 | Jeu visible mais réglages absents | Vérifie le compte administrateur et les entrées masquées dans la barre latérale. |
-| Ancienne interface après mise à jour | Compare puiko_version avec la ressource ?v=060, recharge sans cache, vérifie les doublons. |
+| Ancienne interface après mise à jour | Compare puiko_version avec la ressource ?v=100, recharge sans cache, vérifie les doublons. |
 | Erreur de carte juste après le redémarrage | Attends le retour complet du serveur puis actualise. Si elle reste, vérifie le module JavaScript et le YAML dans Ma carte. |
-| Pas d’animal | Vérifie les trois fichiers du sous-dossier frontend. Essaie le panneau intégré et un autre navigateur. |
+| Pas d’animal | Vérifie le contenu du sous-dossier frontend. Essaie le panneau intégré et un autre navigateur. |
 | Aucune réaction | Vérifie l’état brut, l’unité, le délai, les groupes ET/OU, la suspension et l’ordre de la liste. |
 | Animation présente mais jauge inchangée | Vérifie le plafond de 100, le gain choisi, le mode Test et l’arrondi. Le gain instantané nécessite une nouvelle activation. |
 | Aucune prévision | Vérifie le fournisseur météo et ses prévisions du jour. |

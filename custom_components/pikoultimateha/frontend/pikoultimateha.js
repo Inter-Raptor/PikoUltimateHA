@@ -1,3 +1,4 @@
+import {translator} from './i18n.js?v=100'
 const icons = {
   hello: '👋',
   done: '✅',
@@ -64,13 +65,13 @@ class Ultimate extends HTMLElement {
  :host{display:block;color:#fff9e6;font:600 14px system-ui}
  article{position:relative;overflow:hidden;border-radius:5cqw;background:#124542;container-type:inline-size;aspect-ratio:1}
  iframe,.veil,.fx{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
- .snow{background:#a3ceff28}.hot{background:linear-gradient(#ff922595,#ffdb5b22 70%)}.rain{background:#34446944}
+ .snow{background:#a3ceff28}.hot{background:linear-gradient(#ff922595,#ffdb5b22 70%)}
  .fx .drop{top:-8%;width:var(--size);height:calc(var(--size)*1.58);animation:pour var(--time) linear infinite;opacity:var(--opacity)}
  .drop svg{width:100%;height:100%;overflow:visible}
  @keyframes pour{0%{transform:translate(0,0) rotate(9deg)}100%{transform:translate(-14cqw,110cqw) rotate(9deg)}}
  .fx .splash{top:var(--y);height:1.3cqw;width:5cqw;border:1.5px solid #d4faff;border-radius:100%;animation:ripple 1.65s ease-out infinite}
  @keyframes ripple{0%{opacity:0;transform:scale(.1)}12%{opacity:.9}52%,100%{opacity:0;transform:scale(1.15)}}
- .rain{background:linear-gradient(#2c517379,#21587925 60%,#0d344937)}
+ .rain{background:linear-gradient(#2c517318,#21587907 60%,#0d34490b)}
  .fx i{position:absolute;top:-10%;animation:fall linear infinite;color:white;font-style:normal;text-shadow:0 1px 5px #3477}
  @keyframes fall{to{transform:translate(5cqw,115cqw) rotate(60deg)}}
  header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;gap:2cqw}
@@ -92,7 +93,8 @@ class Ultimate extends HTMLElement {
  footer{bottom:20%;font-size:3.1cqw;padding:1.45cqw 2.6cqw;left:8%;right:8%}
  .compact footer{bottom:4%}.compact .meters{display:none}
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
- </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><button>Journal ☰</button></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
+ .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
+ </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
         ['water', '💧', 'Soif', '#54cffa', 'Donner à boire'],
@@ -113,7 +115,7 @@ class Ultimate extends HTMLElement {
               action: key
             })
           } catch (e) {
-            this.q('output').textContent = e.message || 'Soin indisponible'
+            this.q('output').textContent = e.message || this.tr('Soin indisponible')
           } finally {
             this.pending = false
           }
@@ -122,16 +124,38 @@ class Ultimate extends HTMLElement {
       }
       this.q('header button').onclick = () => this.q('aside').hidden = false
       this.q('aside button').onclick = () => this.q('aside').hidden = true
+      const openCloset=async gift=>{
+        try{
+          this.closet??=(await import('./closet.js?v=100')).closet(this)
+          this.closet.show(gift)
+        }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
+      }
+      this.q('.closetBtn').onclick=()=>openCloset(false)
+      this.q('.giftBtn').onclick=()=>openCloset(true)
+      this.updateCloset=()=>{
+        let v=this.wardrobe,b=this.q('.giftBtn')
+        b.hidden=!v?.pending;b.textContent='🎁 '+(v?.pending||0)
+        b.title=this.tr('Cadeaux')
+        this.q('.closetBtn').title=this.tr('Garde-robe')
+        this.q('.closetBtn').hidden=!v||!this.showShop
+      }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=060', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=100', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
   }
   send() {
+    const fitting=this.fitting
+    let wardrobe=this.wardrobe
+    if(fitting&&wardrobe){
+      const wear=wardrobe.wear.slice()
+      wear[fitting.slot]=fitting.item
+      wardrobe={...wardrobe,wear}
+    }
     this.q('iframe').contentWindow?.postMessage({
-      ultimate: true,
-      act: this.act || '',
+      ultimate:true,wardrobe,fitting:fitting?.slot??-1,
+      act:fitting?(fitting.slot===8?'play':''):(this.act||''),
       pet: Math.max(0, ['dino', 'chat', 'capybara'].indexOf(this.cfg.animal || this.pet))
     }, '*')
   }
@@ -139,19 +163,55 @@ class Ultimate extends HTMLElement {
     this.h = h;
     if (!this.cfg) return
     const state = this.cfg.entity ? h.states[this.cfg.entity] : h.states['sensor.puiko_ultimat'] || Object.values(h.states).find(x => x.attributes?.puiko_version)
+    const previousLang=this.trLang
+    this.trLang=state?.attributes?.language;this.tr=translator(this.trLang)
+    const layout=state?.attributes?.dashboard
+    const side=['left','right'].includes(layout?.layout),vertical=['top','bottom'].includes(layout?.layout)
+    const n=layout?.slots||4,count=n%5===0?5:4,ratio=1+n/(count*count)
+    this.style.setProperty('--aspect',side?ratio:vertical?1/ratio:1)
+    this.style.setProperty('--offset',vertical?(4*n/(count*count))+'px':'0px')
+    this.style.setProperty('--extra',side?'4px':'0px')
+    if(this.cfg.fit_screen===true){
+      this.style.width='min(100%, calc((100dvh - var(--header-height,56px) - 16px - var(--offset))*var(--aspect) + var(--extra)))'
+      this.style.margin='0 auto'
+      this.fitted=true
+    }else if(this.fitted){this.style.width=this.style.margin='';this.fitted=false}
+    this.latestBoard=layout
+    if(layout&&layout.layout!=="off"){
+      if(this.boardFn)this.boardFn(this,layout,h)
+      else if(!this.loadingBoard)this.loadingBoard=import('./board.js?v=100').then(({board})=>{
+        this.boardFn=board
+        if(this.latestBoard&&this.latestBoard.layout!=="off")board(this,this.latestBoard,this.h)
+      }).catch(()=>{this.loadingBoard=null;this.q("output").textContent=this.tr('Cases indisponibles')})
+    }else if(this.deck){
+      this.deck.remove();this.deck=null;this.boardKey=null
+      for(const k of ["display","gridTemplateColumns","gap"])this.style[k]=""
+    }
     if (state === this.prev) return
     this.prev = state
     const attrs = state?.attributes || {}
+    const T=this.tr=translator(attrs.language)
+    const previous=this.wardrobe
+    if(this.showShop&&!attrs.show_shop&&attrs.show_shop===false)this.closet?.dismiss()
+    this.showShop=attrs.show_shop!==false
+    this.q('header button').hidden=!attrs.show_journal
+    if(!attrs.show_journal)this.q('aside').hidden=true
+    this.wardrobe=attrs.wardrobe
+    this.updateCloset()
+    if(previousLang!==this.trLang||previous?.pending!==this.wardrobe?.pending||previous?.unlock_all!==this.wardrobe?.unlock_all||previous?.opened!==this.wardrobe?.opened)this.closet?.refresh()
+    this.q('header button').textContent=T('Journal')
+    this.q('aside h3').textContent=T('Journal')
+    this.q('aside button').textContent=T('Fermer')
     this.pet = attrs.animal
     this.q('article').classList.toggle('compact', !attrs.show)
     for (const [key, icon, label, color, action] of this.stats) {
       const btn = this.q('[data-key=' + key + ']'),
         n = attrs.levels?.[key] ?? 0
       btn.querySelector('span').style.width = n + '%'
-      btn.querySelector('label').textContent = key === 'rest' && attrs.sleeping ? 'Réveil' : label
-      btn.title = (key === 'rest' && attrs.sleeping ? 'Réveiller' : action) + ' · ' + n + ' %'
+      btn.querySelector('label').textContent = key === 'rest' && attrs.sleeping ? T('Réveil') : T(label)
+      btn.title = (key === 'rest' && attrs.sleeping ? T('Réveiller') : T(action)) + ' · ' + n + ' %'
       btn.setAttribute('aria-label', btn.title)
-      btn.disabled = !attrs.levels || !!attrs.sleeping && key !== 'rest' || !!this.cfg.preview
+      btn.disabled = attrs.linked_sleep || !attrs.levels || !!attrs.sleeping && key !== 'rest' || !!this.cfg.preview
     }
     this.q('header small').textContent = attrs.pet_name || 'Puiko'
 
@@ -160,7 +220,7 @@ class Ultimate extends HTMLElement {
       sky = a.sky || [],
       cur = a.current,
       events = a.events || [],
-      ex = events[0], animation = events.find(e => e.action !== "info")
+      ex = events.find(e=>e.action==='info'&&e.rule_id&&e.priority===5)||events[0], animation = events.find(e => e.action !== "info")
     const has = (...keys) => keys.some(k => sky.includes(k)),
       snow = has('snowy', 'snowy-rainy') || cur?.includes('snowy'),
       hot = Math.max(a.temp ?? -100, a.high ?? -100) >= a.limit
@@ -194,19 +254,31 @@ class Ultimate extends HTMLElement {
         }
       }
     }
-    q('strong').textContent = [skies[cur] || (a.weather_set ? 'Indisponible' : 'Maison'), a.temp != null ? a.temp + ' °C' : ''].join(' ')
-    let title = sky.length || a.high != null ? [has('snowy', 'snowy-rainy') ? 'Neige prévue' : has('lightning', 'lightning-rainy') ? 'Orages prévus' : hot ? 'Forte chaleur' : has('rainy', 'pouring') ? 'Pluie prévue' : skies[sky[0]] || 'Prévisions', a.high != null ? 'jusqu’à ' + a.high + ' °C' : ''].filter(Boolean).join(' · ') : a.weather_set ? 'Prévisions indisponibles' : a.levels ? this.stats.map(([k, _, label]) => [label, a.levels[k]]).sort((a, b) => a[1] - b[1])[0].join(' · ') + ' %' : 'Puiko Ultimat'
+    q('strong').textContent = [T(skies[cur]) || (a.weather_set ? T('Indisponible') : T('Maison')), a.temp != null ? a.temp + ' °C' : ''].join(' ')
+    let title = sky.length || a.high != null ? [has('snowy', 'snowy-rainy') ? T('Neige prévue') : has('lightning', 'lightning-rainy') ? T('Orages prévus') : hot ? T('Forte chaleur') : has('rainy', 'pouring') ? T('Pluie prévue') : T(skies[sky[0]]) || T('Prévisions'), a.high != null ? T('jusqu’à')+' ' + a.high + ' °C' : ''].filter(Boolean).join(' · ') : a.weather_set ? T('Prévisions indisponibles') : a.levels ? this.stats.map(([k, _, label]) => [T(label), a.levels[k]]).sort((a, b) => a[1] - b[1])[0].join(' · ') + ' %' : 'Puiko Ultimat'
     q('footer span').textContent = title
-    q('footer small').textContent = a.forecast_type ? 'Aujourd’hui' : !a.weather_set && a.levels ? (a.autonomous ? 'Autonome' : 'Manuel') : ''
+    q('footer small').textContent = a.forecast_type ? T('Aujourd’hui') : !a.weather_set && a.levels ? (a.autonomous ? T('Autonome') : T('Manuel')) : ''
     const bad = !state || ['unknown', 'unavailable'].includes(state.state)
-    q('output').textContent = bad ? 'Vérifie le capteur Puiko Ultimat' : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? 'Forte chaleur · Pense à boire !' : a.missing?.length ? 'Capteur indisponible · Voir journal' : ''
+    q('output').textContent = bad ? this.tr('Vérifie le capteur Puiko Ultimat') : ex ? ex.text + (events.length > 1 ? ' (+' + (events.length - 1) + ')' : '') : hot ? this.tr('Forte chaleur · Pense à boire !') : a.missing?.length ? this.tr(attrs.show_journal?'Capteur indisponible · Voir journal':'Capteur indisponible') : ''
     q('output').className = ex?.priority >= 5 ? 'danger' : ''
     this.act = animation?.action || (hot ? 'heat' : cur === 'sunny' ? 'sun' : '')
     const info = ex?.action === 'info'
     if (info) q('output').textContent = (ex.icon || '💬') + '  ' + ex.text
+    const out=q('output')
+    out.style.borderLeft=info&&ex.color?'1.8cqw solid '+ex.color:''
+    if(info&&ex.rule_id&&!this.cfg.preview){
+      const row=document.createElement('div')
+      for(const [pause,label] of [[false,T('Acquitter')],[true,T('Suspendre')+' '+(ex.snooze%60?ex.snooze+' s':ex.snooze/60+' min')]]){
+        const b=document.createElement('button')
+        b.style.cssText='padding:1.6cqw;margin:1cqw;font-size:3cqw;border-radius:2cqw'
+        b.textContent=label;b.onclick=async()=>{try{await h.callWS({type:'pikoultimateha/notice',rule:ex.rule_id,at:ex.at,pause})}catch{b.textContent=T('Action impossible, réessaie.')}}
+        row.append(b)
+      }
+      out.append(row)
+    }
     q('b').textContent = info || ['coffee','heat','wash','sun','food','play','water'].includes(this.act) ? '' : animation?.icon || icons[this.act] || ''
     if (!info && ((!ex && hot && !bad) || (['coffee','heat','wash'].includes(this.act) && ex?.priority < 5 && ['Pause café','Sous la douche','Il fait chaud','Il fait chaud au salon'].includes(ex.text)))) q('output').textContent=''
-    const frameKey = [this.pet, this.act, animation?.at].join(':')
+    const frameKey = [this.pet,this.wardrobe?.stage,this.wardrobe?.plants?.join(","),...(this.wardrobe?.wear||[]), this.act, animation?.at].join(':')
     if (this.frameKey !== frameKey) {
       this.frameKey = frameKey;
       this.send()
@@ -218,11 +290,11 @@ class Ultimate extends HTMLElement {
       p.textContent = t;
       list.append(p)
     }
-    if (a.levels) line(this.stats.map(([k, _, label]) => label + ' ' + a.levels[k] + ' %').join(' · '))
-    for (let e of events) line('En cours · ' + e.text)
-    for (let s of a.missing || []) line('Indisponible · ' + s)
-    for (let e of a.journal || []) line(new Date(e.at * 1000).toLocaleTimeString('fr-FR') + ' · ' + e.text)
-    if (!list.children.length) line('Aucun événement')
+    if (a.levels) line(this.stats.map(([k, _, label]) => T(label) + ' ' + a.levels[k] + ' %').join(' · '))
+    for (let e of events) line(T('En cours')+' · ' + e.text)
+    for (let s of a.missing || []) line(T('Indisponible')+' · ' + s)
+    for (let e of a.journal || []) line(new Date(e.at * 1000).toLocaleTimeString(this.trLang) + ' · ' + e.text)
+    if (!list.children.length) line(T('Aucun événement'))
   }
 }
 if (!customElements.get('puiko-ultimat-card')) {
