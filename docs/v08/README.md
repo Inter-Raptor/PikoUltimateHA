@@ -1,4 +1,4 @@
-# Puiko 1.0.0 · Guide du YAML et des cases
+# Puiko 1.0.1 · Guide du YAML et des cases
 
 **Une maison avec Puiko** · [26 réactions, 16 alertes, 5 boutons et tableau des entités](../../exemples/maison.md) · [YAML complet anonymisé](../../exemples/maison.yaml)
 
@@ -8,7 +8,7 @@
 
 **Cette version remplace Puiko Ultimat sur ton instance.** Elle conserve le domaine pikoultimateha. Elle ne modifie pas PikoLife classique. Pour comparer deux versions simultanément, utilise une instance de test.
 
-[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
+[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.1.zip) · [Exemple complet](maison.yaml) · [Consignes pour une IA](AI-GUIDE.md) · [Catalogue des animations](animations.json)
 
 ## 1. Où coller le YAML ?
 

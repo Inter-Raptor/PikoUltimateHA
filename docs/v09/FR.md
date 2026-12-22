@@ -1,8 +1,10 @@
-# Puiko Ultimat 1.0.0 · Guide français
+# Puiko Ultimat 1.0.1 · Guide français
+
+La version 1.0.1 corrige les boutons tactiles. Après la mise à jour, modifie la ressource existante en `/puiko-ultimat-assets/pikoultimateha.js?v=101` puis recharge le kiosque.
 
 **Une maison avec Puiko** · [26 réactions, 16 alertes, 5 boutons et tableau des entités](../../exemples/maison.md) · [YAML complet anonymisé](../../exemples/maison.yaml)
 
-[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip)
+[Télécharger le ZIP](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.1.zip)
 
 [Installer ou mettre à jour](#installation) · [Boutons et plein écran](BUTTONS.md) · [Réactions avancées](RULES.md) · [Configuration YAML](../v08/README.md)
 
@@ -19,17 +21,17 @@
 <a id="installation"></a>
 ## Installer ou mettre à jour
 
-Fais une sauvegarde complète de Home Assistant et télécharge-la sur ton PC. Si tu as déjà Puiko, exporte aussi ton YAML. Il contient les réglages, tandis que la sauvegarde complète garde aussi ta partie. **Conserve l’entrée d’intégration** pour garder ta progression. Aucune réimportation du YAML n’est nécessaire pour passer de la 0.9.x à la 1.0.0.
+Fais une sauvegarde complète de Home Assistant et télécharge-la sur ton PC. Si tu as déjà Puiko, exporte aussi ton YAML. Il contient les réglages, tandis que la sauvegarde complète garde aussi ta partie. **Conserve l’entrée d’intégration** pour garder ta progression. Aucune réimportation du YAML n’est nécessaire pour passer de la 0.9.x à la 1.0.1.
 
 ### Méthode A · Terminal & SSH sur Home Assistant OS
 
 Dans le terminal de Home Assistant ou dans PuTTY connecté à cette application, colle cette commande sur une seule ligne.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/install-1.0.0.sh -o /tmp/puiko-100.sh && sh /tmp/puiko-100.sh
+curl -fsSL https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/install-1.0.1.sh -o /tmp/puiko-101.sh && sh /tmp/puiko-101.sh
 ```
 
-[Lire le script](../../install-1.0.0.sh). Il télécharge le ZIP, contrôle son empreinte SHA-256, sauvegarde le dossier du composant s’il existe et vérifie la configuration. En cas d’échec de la vérification finale, il rétablit les fichiers précédents. Il laisse les autres composants en place. Il ne redémarre rien automatiquement.
+[Lire le script](../../install-1.0.1.sh). Il télécharge le ZIP, contrôle son empreinte SHA-256, sauvegarde le dossier du composant s’il existe et vérifie la configuration. En cas d’échec de la vérification finale, il rétablit les fichiers précédents. Il laisse les autres composants en place. Il ne redémarre rien automatiquement.
 
 Si le terminal confirme la réussite, lance la commande suivante quand une brève interruption des automatisations est acceptable.
 
@@ -45,7 +47,7 @@ Extrais le ZIP. Copie son dossier `custom_components/pikoultimateha` dans le dos
 
 1. **Première installation uniquement** — dans Paramètres → Appareils et services → Ajouter une intégration, cherche **Puiko Ultimat**.
 2. Actualise le navigateur avec Ctrl + F5. Ouvre **Puiko Ultimat** dans la barre latérale, puis **Puiko · Réglages** avec un compte administrateur.
-3. Dans Outils de développement → États, vérifie que l’attribut `puiko_version` du capteur Puiko affiche `1.0.0`.
+3. Dans Outils de développement → États, vérifie que l’attribut `puiko_version` du capteur Puiko affiche `1.0.1`.
 4. Si tu as une carte personnelle, remplace l’adresse de sa ressource existante par celle ci-dessous. Le panneau latéral fonctionne sans cette étape.
 
 ## Ajouter une carte à ton tableau de bord personnel
@@ -53,7 +55,7 @@ Extrais le ZIP. Copie son dossier `custom_components/pikoultimateha` dans le dos
 Le panneau latéral suffit pour jouer. Pour afficher aussi Puiko sur un autre tableau de bord, active le mode avancé dans ton profil. Dans Paramètres → Tableaux de bord → ⋮ → Ressources, ajoute une ressource de type **Module JavaScript**. Si elle existe déjà, remplace son adresse pour éviter un doublon.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=100
+/puiko-ultimat-assets/pikoultimateha.js?v=101
 ```
 
 Recharge avec Ctrl + F5 ou ferme complètement l’appli mobile. Ouvre le tableau de bord, choisis Modifier → Ajouter une carte → Manuel. Copie le bloc de **Puiko · Réglages → Ma carte**. Avec le nom du capteur par défaut, le bloc est le suivant.
@@ -180,7 +182,7 @@ puiko:
 | Symptôme | Vérification |
 |---|---|
 | Aucune entrée dans la barre latérale | Vérifie le chemin du manifeste, le redémarrage et l’ajout de l’intégration. |
-| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=100 et le nom du capteur dans Ma carte. Actualise sans cache. |
+| Seule la carte personnelle affiche une erreur | Vérifie le module avec v=101 et le nom du capteur dans Ma carte. Actualise sans cache. |
 | Les réglages sont invisibles | Utilise un compte administrateur. |
 | Le capteur ne déclenche rien | Vérifie l’état brut, l’unité, le délai et les règles plus haut dans la liste. |
 | Tu retrouves un ancien rythme | Une mise à jour conserve le réglage précédent. Sélectionne ×5 et enregistre. |

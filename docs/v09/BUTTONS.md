@@ -1,4 +1,4 @@
-# Puiko 1.0.0 · Boutons et plein écran
+# Puiko 1.0.1 · Boutons et plein écran
 
 [Installation et mise à jour](FR.md) · [Exemple de cinq boutons](buttons.yaml)
 
@@ -16,7 +16,7 @@ Sur un tableau de bord personnel, choisis une vue **Panneau** à une seule carte
 fit_screen: true
 ```
 
-Une vue en sections peut limiter la largeur de la carte. Pour les anciennes cartes, remplace le numéro de version de la ressource existante par `?v=100`, puis actualise sans cache.
+Une vue en sections peut limiter la largeur de la carte. Pour les anciennes cartes, remplace le numéro de version de la ressource existante par `?v=101`, puis actualise sans cache.
 
 ## Créer la colonne
 

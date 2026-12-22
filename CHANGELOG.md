@@ -1,3 +1,9 @@
+# Puiko Ultimat 1.0.1 · 22 December 2026
+
+Touch and pen actions now run on release. The following browser click is ignored to prevent duplicate commands. Dragging away still cancels the gesture. Mouse clicks, keyboard activation, double taps and long presses remain available.
+
+Keep the existing Home Assistant integration and your YAML. Install the updated files, restart Home Assistant and edit the existing dashboard resource to `/puiko-ultimat-assets/pikoultimateha.js?v=101`. Reload each display. [Mise à jour en français](docs/guides/mise-a-jour.md)
+
 # Puiko Ultimat 1.0.0 · 20 December 2026
 
 First stable distribution of the Home Assistant integration. The main branch now includes the integration, dashboard card, settings panel, examples and installation package together.

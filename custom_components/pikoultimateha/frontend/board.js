@@ -1,4 +1,4 @@
-import {setIcon} from './illustrations.js?v=100'
+import {setIcon} from './illustrations.js?v=101'
 const unknown=x=>x==null||['unknown','unavailable',''].includes(x)
 const list=x=>x==null?[]:Array.isArray(x)?x:[x]
 // One direction for the whole group. Never toggle each cover independently.
@@ -150,7 +150,7 @@ function bind(card,b,o,index){
  b.oncontextmenu=e=>{if(enabled('hold'))e.preventDefault()}
  b.onpointerdown=e=>{
   if(e.button!==0||e.isPrimary===false)return
-  ignore=false;down={at:performance.now(),x:e.clientX,y:e.clientY}
+  ignore=false;down={id:e.pointerId,at:performance.now(),x:e.clientX,y:e.clientY}
   if(single)clearTimeout(single)
   const tap=o.tap_action,hold=o.hold_action
   if(tap?.action==='cover-cycle'&&!enabled('double_tap')&&!o.confirm&&!tap.confirmation&&!o.cooldown&&
@@ -159,16 +159,32 @@ function bind(card,b,o,index){
     ignore=true;down=null;clear();run('tap')
   }
  }
- b.onpointermove=e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>15){ignore=true;down=null;clear()}}
- b.onpointercancel=()=>{ignore=true;down=null;clear()}
- b.onpointerleave=()=>{if(down)b.onpointercancel()}
+ const cancel=()=>{ignore=true;down=null;clear()}
+ b.onpointermove=e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>15)cancel()}
+ b.onpointercancel=()=>cancel()
+ // Touch devices can emit pointerleave after release, before click.
+ b.onpointerup=e=>{
+  if(!down||e.pointerId!==down.id||e.isPrimary===false||e.button!==0)return
+  const r=b.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom||
+     Math.hypot(e.clientX-down.x,e.clientY-down.y)>15)return b.onpointercancel()
+  down.released=performance.now()
+  if(e.pointerType==='touch'||e.pointerType==='pen'){
+   ignore=true
+   activate(true)
+  }
+ }
+ b.onpointerleave=()=>{if(down&&down.released==null)cancel()}
  b.onclick=e=>{
-  if(blocked(card,b))return
-  if(ignore&&e.detail){ignore=false;return}
-  const long=down&&performance.now()-down.at>=550
+  if(blocked(card,b))return report("Bouton bloqué")
+  if(ignore&&(e.detail||e.pointerType))return
+  activate(!!e.detail)
+ }
+ function activate(detail){
+  const long=down&&detail&&(down.released??performance.now())-down.at>=550
   down=null
   if(long&&enabled('hold')){clear();return run('hold')}
-  if(!enabled('double_tap')||!e.detail)return run('tap')
+  if(!enabled('double_tap')||!detail)return run('tap')
   if(single){clear();return run('double_tap')}
   single=setTimeout(()=>{single=null;run('tap')},320)
  }

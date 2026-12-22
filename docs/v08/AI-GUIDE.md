@@ -1,4 +1,4 @@
-# Générer du YAML pour Puiko Ultimat 1.0.0
+# Générer du YAML pour Puiko Ultimat 1.0.1
 
 **Une maison avec Puiko** · [26 réactions, 16 alertes, 5 boutons et tableau des entités](../../exemples/maison.md) · [YAML complet anonymisé](../../exemples/maison.yaml)
 

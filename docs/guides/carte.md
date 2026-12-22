@@ -10,7 +10,7 @@ Si le panneau latéral te convient, tu peux sauter cette étape. Pour ajouter la
 2. Ouvre **Paramètres → Tableaux de bord → ⋮ → Ressources**. Ajoute le module JavaScript ci-dessous une seule fois, ou modifie la ligne existante.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=100
+/puiko-ultimat-assets/pikoultimateha.js?v=101
 ```
 
 3. Recharge la page. Ouvre le tableau de bord où tu veux voir Puiko, puis l’icône du crayon. Dans la section voulue, clique sur **Ajouter une carte → Manuel**.

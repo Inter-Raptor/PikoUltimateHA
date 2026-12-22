@@ -6,7 +6,7 @@
 
 ## 1. Choisir le bon fichier
 
-Télécharge **[Puiko-Ultimat-1.0.0.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.0.zip)**. Le bouton vert Code de GitHub télécharge tout le dépôt, avec une arborescence différente.
+Télécharge **[Puiko-Ultimat-1.0.1.zip](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.1.zip)**. Le bouton vert Code de GitHub télécharge tout le dépôt, avec une arborescence différente.
 
 Prévois un compte administrateur et une sauvegarde récente de Home Assistant. Si tu as seulement PikoLife classique, suis la première installation. Si tu as déjà le dossier `custom_components/pikoultimateha`, lis [la mise à jour](mise-a-jour.md).
 
@@ -46,7 +46,7 @@ Prévois un compte administrateur et une sauvegarde récente de Home Assistant. 
 3. Copie cette ligne complète puis appuie sur Entrée.
 
 ```sh
-cd /config && test ! -e custom_components/pikoultimateha && unzip -n Puiko-Ultimat-1.0.0.zip 'custom_components/pikoultimateha/*' && test -f custom_components/pikoultimateha/manifest.json && echo "Puiko copié"
+cd /config && test ! -e custom_components/pikoultimateha && unzip -n Puiko-Ultimat-1.0.1.zip 'custom_components/pikoultimateha/*' && test -f custom_components/pikoultimateha/manifest.json && echo "Puiko copié"
 ```
 
 Attends **Puiko copié**. Si rien ne s’affiche, le dossier existe peut-être déjà. En cas d’erreur, consulte [le dépannage](mise-a-jour.md) avant de poursuivre.
