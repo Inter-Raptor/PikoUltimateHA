@@ -98,40 +98,45 @@ class Ultimate extends HTMLElement {
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
  /* Opt-in 60/40 panoramic card. The scene uses the full left viewport. */
- article.landscape{--edge:6px;--stage-width:calc(60cqw - 9px);--panel-left:calc(60cqw + 3px);--info-h:39px;--commands-h:49px;aspect-ratio:auto;height:var(--puiko-wide-height);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
+ article.landscape{--edge:6px;--stage-width:calc(60cqw - 9px);--panel-left:calc(60cqw + 3px);--info-h:clamp(45px,18cqh,80px);--commands-h:clamp(52px,22cqh,100px);container-type:size;aspect-ratio:auto;height:var(--puiko-wide-height);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
  .landscape iframe,.landscape .veil,.landscape .fx{inset:var(--edge) auto auto var(--edge);width:var(--stage-width);height:calc(100% - 2*var(--edge));border-radius:9px;overflow:hidden}
  .landscape .fx{container-type:size}
  .landscape header{display:contents}
  .landscape header>div,.landscape footer,.landscape .meters,.landscape .corner{position:absolute;left:var(--panel-left);right:var(--edge)}
- .landscape header>div{top:var(--edge);height:var(--info-h);background:#0b3739ed;padding:3px 6px;box-sizing:border-box;line-height:1.05;border-radius:6px;overflow:hidden}
- .landscape header small{display:block;font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .landscape header strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .landscape footer{top:calc(var(--edge) + 28px);bottom:auto;height:10px;box-sizing:border-box;font-size:8px;padding:0 6px;background:none;border-radius:0;gap:3px;line-height:1}
+ .landscape header>div{top:var(--edge);height:var(--info-h);background:#0b3739ed;padding:5px 8px;box-sizing:border-box;line-height:1.12;border-radius:6px;overflow:hidden}
+ .landscape header small{display:block;font-size:clamp(11px,min(2.1cqw,4.6cqh),20px);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape header strong{font-size:clamp(14px,min(2.7cqw,6cqh),25px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape footer{top:calc(var(--edge) + var(--info-h) - clamp(13px,5cqh,24px));bottom:auto;height:clamp(13px,5cqh,24px);box-sizing:border-box;font-size:clamp(10px,min(1.7cqw,4cqh),17px);padding:0 8px;background:none;border-radius:0;gap:3px;line-height:1}
  .landscape footer small{display:none}
  .landscape footer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .landscape .meters{top:calc(var(--edge) + var(--info-h) + 4px);bottom:calc(var(--edge) + var(--commands-h) + 4px);height:auto;flex-direction:column;gap:1px;padding:2px;background:#0b3739ed;border-radius:6px;box-sizing:border-box}
+ .landscape .meters{top:calc(var(--edge) + var(--info-h) + 4px);bottom:calc(var(--edge) + var(--commands-h) + 4px);height:auto;flex-direction:column;gap:2px;padding:4px;background:#0b3739ed;border-radius:6px;box-sizing:border-box}
  .landscape.compact .meters{display:none}
- .landscape .meters button{display:grid;grid-template-columns:16px minmax(0,1fr) minmax(25px,1.3fr);align-items:center;gap:3px;text-align:left;background:transparent;font-size:9px;border-radius:4px;padding:0 3px;box-sizing:border-box;line-height:1;min-height:0;overflow:hidden}
+ .landscape .meters button{display:grid;grid-template-columns:clamp(16px,3.8cqw,34px) minmax(0,1fr) minmax(25px,1.2fr);align-items:center;gap:5px;text-align:left;background:transparent;font-size:clamp(11px,min(2.25cqw,5.2cqh),23px);border-radius:4px;padding:0 3px;box-sizing:border-box;line-height:1;min-height:0;overflow:hidden}
  .landscape .meters button:active{background:#ffffff24;transform:none}
- .landscape .meters em{font-size:12px;line-height:1}
+ .landscape .meters em{font-size:clamp(13px,min(3.1cqw,7cqh),32px);line-height:1}
  .landscape .meters label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .landscape .meters i{height:5px;margin:0;border-radius:3px}
+ .landscape .meters i{height:clamp(7px,4cqh,18px);margin:0;border-radius:99px}
  .landscape .corner{bottom:var(--edge);height:var(--commands-h);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
- .landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{font-size:11px;min-width:0;min-height:0;padding:2px 3px;border-radius:6px;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{font-size:clamp(12px,min(2.3cqw,5.4cqh),22px);min-width:0;min-height:0;padding:3px 5px;border-radius:6px;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  .landscape .corner button:first-child{grid-column:1/-1;grid-row:1}
  .landscape .corner .giftBtn{grid-column:1;grid-row:2}
  .landscape .corner .closetBtn{grid-column:2;grid-row:2}
- .landscape .corner .closetBtn::after{content:' ' attr(title);font-size:10px}
+ .landscape .corner .closetBtn::after{content:' ' attr(title);font-size:inherit}
  .landscape .corner .giftBtn[hidden]+.closetBtn{grid-column:1/-1}
  .landscape .corner:has(.closetBtn[hidden]) .giftBtn{grid-column:1/-1}
+ article.landscape:has(.corner button:first-child[hidden]){--commands-h:clamp(30px,12cqh,56px)}
+ .landscape .corner:has(button:first-child[hidden]){grid-template-rows:1fr}
+ .landscape .corner:has(button:first-child[hidden]) :is(.giftBtn,.closetBtn){grid-row:1}
+ article.landscape:not(:has(.corner button:not([hidden]))){--commands-h:0px}
+ .landscape .corner:not(:has(button:not([hidden]))){display:none}
  .landscape.compact footer{bottom:auto}
  .landscape b{left:28%;top:46%;font-size:24px}
- .landscape output{z-index:4;top:10px;left:10px;right:calc(40% + 10px);max-height:calc(100% - 20px);font-size:12px;padding:5px;border-radius:7px;box-sizing:border-box}
+ .landscape output{z-index:4;top:10px;left:10px;right:calc(40% + 10px);max-height:calc(100% - 20px);font-size:clamp(12px,2cqw,21px);padding:6px;border-radius:7px;box-sizing:border-box}
  .landscape output button{font-size:11px!important;padding:4px 6px!important;margin:2px!important;border-radius:5px!important}
  .wide-overlay:popover-open{position:fixed;inset:0;margin:auto;width:min(92vw,86dvh,560px);height:min(92vw,86dvh,560px);max-height:none;max-width:none;aspect-ratio:1;border:0;padding:0;color:#fff9e6;box-shadow:0 12px 50px #0007}
  .wide-overlay::backdrop,.wide-dialog::backdrop{background:#092528b5}
  .wide-dialog{padding:0;border:0;border-radius:20px;max-width:none;width:min(92vw,86dvh,560px);max-height:92dvh;background:transparent;color:inherit;overflow:visible}
- @container (max-width:380px){.landscape .meters button{grid-template-columns:14px minmax(0,1fr) minmax(20px,1fr);gap:2px;font-size:8px}.landscape .corner .closetBtn::after{display:none}}
+ @container (max-width:380px){.landscape .meters button{grid-template-columns:14px minmax(0,1fr) minmax(20px,1fr);gap:2px;font-size:10px}.landscape .corner .closetBtn::after{display:none}}
  </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
