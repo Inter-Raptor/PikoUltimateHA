@@ -98,7 +98,7 @@ class Ultimate extends HTMLElement {
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
  /* Opt-in 60/40 panoramic card. The scene uses the full left viewport. */
- article.landscape{--edge:6px;--stage-width:calc(60cqw - 9px);--panel-left:calc(60cqw + 3px);--info-h:clamp(45px,18cqh,80px);--commands-h:clamp(52px,22cqh,100px);container-type:size;aspect-ratio:auto;height:var(--puiko-wide-height);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
+ article.landscape{--edge:6px;--stage-width:calc(60cqw - 9px);--panel-left:calc(60cqw + 3px);--info-h:clamp(45px,18cqh,80px);--gift-h:clamp(34px,min(10cqw,24cqh),96px);--journal-h:clamp(24px,6cqh,42px);--commands-h:calc(var(--gift-h) + var(--journal-h) + 3px);container-type:size;aspect-ratio:auto;height:var(--puiko-wide-height);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
  .landscape iframe,.landscape .veil,.landscape .fx{inset:var(--edge) auto auto var(--edge);width:var(--stage-width);height:calc(100% - 2*var(--edge));border-radius:9px;overflow:hidden}
  .landscape .fx{container-type:size}
  .landscape header{display:contents}
@@ -116,15 +116,16 @@ class Ultimate extends HTMLElement {
  .landscape .meters em{font-size:clamp(13px,min(3.1cqw,7cqh),32px);line-height:1}
  .landscape .meters label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .landscape .meters i{height:clamp(7px,4cqh,18px);margin:0;border-radius:99px}
- .landscape .corner{bottom:var(--edge);height:var(--commands-h);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+ .landscape .corner{bottom:var(--edge);height:var(--commands-h);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:var(--journal-h) var(--gift-h);gap:3px}
  .landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{font-size:clamp(12px,min(2.3cqw,5.4cqh),22px);min-width:0;min-height:0;padding:3px 5px;border-radius:6px;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  .landscape .corner button:first-child{grid-column:1/-1;grid-row:1}
  .landscape .corner .giftBtn{grid-column:1;grid-row:2}
  .landscape .corner .closetBtn{grid-column:2;grid-row:2}
+ .landscape .corner :is(.giftBtn,.closetBtn){width:100%;height:100%;max-width:calc(2 * var(--gift-h));justify-self:center;box-sizing:border-box;aspect-ratio:2/1;border-radius:clamp(8px,1.4cqw,16px);font-size:clamp(12px,min(2.1cqw,5.5cqh),22px)}
  .landscape .corner .closetBtn::after{content:' ' attr(title);font-size:inherit}
  .landscape .corner .giftBtn[hidden]+.closetBtn{grid-column:1/-1}
  .landscape .corner:has(.closetBtn[hidden]) .giftBtn{grid-column:1/-1}
- article.landscape:has(.corner button:first-child[hidden]){--commands-h:clamp(30px,12cqh,56px)}
+ article.landscape:has(.corner button:first-child[hidden]){--commands-h:var(--gift-h)}
  .landscape .corner:has(button:first-child[hidden]){grid-template-rows:1fr}
  .landscape .corner:has(button:first-child[hidden]) :is(.giftBtn,.closetBtn){grid-row:1}
  article.landscape:not(:has(.corner button:not([hidden]))){--commands-h:0px}
