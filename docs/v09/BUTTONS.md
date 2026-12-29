@@ -18,6 +18,19 @@ fit_screen: true
 
 Une vue en sections peut limiter la largeur de la carte. Pour les anciennes cartes, remplace le numéro de version de la ressource existante par `?v=101`, puis actualise sans cache.
 
+## Format panoramique (branche de développement)
+
+Le format de chaque carte peut être choisi indépendamment dans son YAML. Le carré reste le format par défaut. Pour un tableau de bord tactile avec peu de hauteur :
+
+```yaml
+type: custom:puiko-ultimat-card
+entity: sensor.puiko_ultimat
+layout: landscape
+height: 110px
+```
+
+L’animal reste carré à gauche ; les soins et les informations s’affichent à droite. Le journal, la garde-robe et les cadeaux s’ouvrent dans un panneau agrandi. `height` accepte un nombre de pixels ou une chaîne en `px` (96 à 360 px, 110 px par défaut ; préférer au moins 110 px pour le tactile). Le format panoramique ne montre pas les cases domotiques facultatives et ignore `fit_screen`. Les réglages partagés et les autres cartes restent inchangés. Cette option nécessite le frontend de cette branche ; elle n’est pas comprise dans l’archive 1.0.1 publiée.
+
 ## Créer la colonne
 
 1. Dans **Puiko · Réglages → Ma carte**, copie d’abord **YAML de toutes les cases** pour garder ta disposition. La mise à jour seule conserve les cases.
