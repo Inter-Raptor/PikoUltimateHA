@@ -52,10 +52,13 @@ class Ultimate extends HTMLElement {
     }
   }
   getCardSize() {
-    return 7
+    return this.landscape ? Math.max(2, Math.ceil(this.landscapeHeight / 50)) : 7
   }
   setConfig(c) {
     this.cfg = c
+    const px = typeof c.height === 'number' ? c.height : /^\d+(?:\.\d+)?px$/.test(c.height || '') ? Number.parseFloat(c.height) : 110
+    this.landscape = c.layout === 'landscape'
+    this.landscapeHeight = Number.isFinite(px) ? Math.min(360, Math.max(96, px)) : 110
     if (!this.shadowRoot) {
       const root = this.attachShadow({
         mode: 'open'
@@ -94,6 +97,33 @@ class Ultimate extends HTMLElement {
  .compact footer{bottom:4%}.compact .meters{display:none}
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
+ /* Opt-in format for a dashboard card; the original square is untouched. */
+ article.landscape{--stage-width:min(var(--puiko-wide-height),34cqw);--panel-left:calc(var(--stage-width) + 8px);aspect-ratio:auto;height:var(--puiko-wide-height);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
+ .landscape iframe,.landscape .veil,.landscape .fx{inset:50% auto auto 0;width:var(--stage-width);height:var(--stage-width);aspect-ratio:1;transform:translateY(-50%);border-radius:10px;overflow:hidden}
+ .landscape .fx{container-type:inline-size}
+ .landscape header,.landscape footer,.landscape .meters{left:var(--panel-left);right:6px;gap:4px}
+ .landscape header{top:4px;height:30px}
+ .landscape header div{background:none;padding:0;min-width:0;line-height:1.05;border-radius:0}
+ .landscape header small{display:block;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape header strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape .corner{gap:4px;flex-shrink:0}
+ .landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{font-size:13px;min-width:32px;min-height:30px;padding:3px 5px;border-radius:7px;line-height:1}
+ .landscape .meters{top:38px;bottom:19px;height:auto}
+ .landscape .meters button{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1px;font-size:10px;border-radius:7px;padding:2px;box-sizing:border-box;line-height:1.1;overflow:hidden}
+ .landscape .meters em{font-size:17px;line-height:1.12}
+ .landscape .meters label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape .meters i{height:4px;min-height:4px;margin:2px 3px 0;border-radius:3px}
+ .landscape footer{bottom:2px;height:15px;box-sizing:border-box;font-size:10px;padding:1px 5px;border-radius:5px;line-height:1}
+ .landscape footer small{font-size:9px;white-space:nowrap}
+ .landscape footer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .landscape.compact footer{bottom:6px}
+ .landscape b{left:12%;top:46%;font-size:24px}
+ .landscape output{z-index:4;top:3px;left:var(--panel-left);right:6px;max-height:calc(100% - 6px);font-size:12px;padding:5px;border-radius:7px;box-sizing:border-box}
+ .landscape output button{font-size:11px!important;padding:4px 6px!important;margin:2px!important;border-radius:5px!important}
+ .wide-overlay:popover-open{position:fixed;inset:0;margin:auto;width:min(92vw,86dvh,560px);height:min(92vw,86dvh,560px);max-height:none;max-width:none;aspect-ratio:1;border:0;padding:0;color:#fff9e6;box-shadow:0 12px 50px #0007}
+ .wide-overlay::backdrop,.wide-dialog::backdrop{background:#092528b5}
+ .wide-dialog{padding:0;border:0;border-radius:20px;max-width:none;width:min(92vw,86dvh,560px);max-height:92dvh;background:transparent;color:inherit;overflow:visible}
+ @container (max-width:380px){.landscape header strong{font-size:11px}.landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{min-width:25px;padding:3px;font-size:12px}.landscape .meters label{font-size:9px}.landscape footer small{display:none}}
  </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
@@ -122,13 +152,26 @@ class Ultimate extends HTMLElement {
         }
         this.q('.meters').append(btn)
       }
-      this.q('header button').onclick = () => this.q('aside').hidden = false
-      this.q('aside button').onclick = () => this.q('aside').hidden = true
+      this.q('header button').onclick = () => {
+        this.q('aside').hidden = false
+        this.openWideOverlay()
+      }
+      this.q('aside button').onclick = () => {
+        this.q('aside').hidden = true
+        this.syncWideOverlay()
+      }
+      this.q('article').addEventListener('keydown', e => {
+        if (e.key === 'Escape' && this.wideOverlay) {
+          e.preventDefault()
+          this.dismissWideOverlay()
+        }
+      })
       const openCloset=async gift=>{
         try{
           this.closet??=(await import('./closet.js?v=101')).closet(this)
           this.closet.show(gift)
-        }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
+          if (this.q('.closet')) this.openWideOverlay()
+        }catch(e){this.syncWideOverlay();this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
       this.q('.closetBtn').onclick=()=>openCloset(false)
       this.q('.giftBtn').onclick=()=>openCloset(true)
@@ -142,8 +185,69 @@ class Ultimate extends HTMLElement {
       this.q('iframe').onload = () => this.send()
       this.q('iframe').src = new URL('piko-stage.html?v=101', import.meta.url).href
     }
+    if (!this.landscape && this.wideOverlay) this.dismissWideOverlay()
+    this.q('article').classList.toggle('landscape', this.landscape && !this.wideOverlay)
+    this.style.setProperty('--puiko-wide-height', this.landscapeHeight + 'px')
+    this.style.minHeight = this.landscape ? this.landscapeHeight + 'px' : ''
     this.prev = null
     if (this.h) this.hass = this.h
+  }
+  // The animated scene stays square inside the panoramic card. Complex
+  // controls temporarily open the same native article in the top layer;
+  // no second pet instance, duplicated actions, or altered shared settings.
+  openWideOverlay() {
+    if (!this.landscape || this.wideOverlay) return
+    const article = this.q('article')
+    this.wideOverlay = true
+    article.classList.remove('landscape')
+    article.classList.add('wide-overlay')
+    if (typeof article.showPopover === 'function') {
+      article.setAttribute('popover', 'manual')
+      try { article.showPopover() } catch { article.removeAttribute('popover') }
+    }
+    if (!article.hasAttribute('popover')) {
+      const dialog = document.createElement('dialog')
+      dialog.className = 'wide-dialog'
+      dialog.addEventListener('cancel', e => { e.preventDefault(); this.dismissWideOverlay() })
+      this.shadowRoot.append(dialog)
+      dialog.append(article)
+      this.wideDialog = dialog
+      dialog.showModal()
+    }
+    article.querySelector('.closet button:not([hidden]), aside:not([hidden]) button')?.focus()
+    this.wideObserver = new MutationObserver(() => this.syncWideOverlay())
+    this.wideObserver.observe(article, {childList:true})
+    this.wideObserver.observe(this.q('aside'), {attributes:true,attributeFilter:['hidden']})
+  }
+  syncWideOverlay() {
+    if (!this.wideOverlay || !this.q('aside').hidden || this.q('.closet')) return
+    this.closeWideOverlay()
+  }
+  dismissWideOverlay() {
+    this.closet?.dismiss()
+    this.q('aside').hidden = true
+    this.closeWideOverlay()
+  }
+  closeWideOverlay() {
+    if (!this.wideOverlay) return
+    this.wideObserver?.disconnect()
+    const article = this.q('article')
+    if (article.hasAttribute('popover')) {
+      try { article.hidePopover() } catch {}
+      article.removeAttribute('popover')
+    }
+    if (this.wideDialog) {
+      this.wideDialog.close()
+      this.shadowRoot.append(article)
+      this.wideDialog.remove()
+      this.wideDialog = null
+    }
+    this.wideOverlay = false
+    article.classList.remove('wide-overlay')
+    article.classList.toggle('landscape', this.landscape)
+  }
+  disconnectedCallback() {
+    if (this.wideOverlay) this.dismissWideOverlay()
   }
   send() {
     const fitting=this.fitting
@@ -165,13 +269,15 @@ class Ultimate extends HTMLElement {
     const state = this.cfg.entity ? h.states[this.cfg.entity] : h.states['sensor.puiko_ultimat'] || Object.values(h.states).find(x => x.attributes?.puiko_version)
     const previousLang=this.trLang
     this.trLang=state?.attributes?.language;this.tr=translator(this.trLang)
-    const layout=state?.attributes?.dashboard
+    // Optional home-control tiles belong to the shared square layout.
+    // The panoramic card contains only the pet and its native controls.
+    const layout=this.landscape?null:state?.attributes?.dashboard
     const side=['left','right'].includes(layout?.layout),vertical=['top','bottom'].includes(layout?.layout)
     const n=layout?.slots||4,count=n%5===0?5:4,ratio=1+n/(count*count)
     this.style.setProperty('--aspect',side?ratio:vertical?1/ratio:1)
     this.style.setProperty('--offset',vertical?(4*n/(count*count))+'px':'0px')
     this.style.setProperty('--extra',side?'4px':'0px')
-    if(this.cfg.fit_screen===true){
+    if(this.cfg.fit_screen===true&&!this.landscape){
       this.style.width='min(100%, calc((100dvh - var(--header-height,56px) - 16px - var(--offset))*var(--aspect) + var(--extra)))'
       this.style.margin='0 auto'
       this.fitted=true
