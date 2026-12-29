@@ -39,7 +39,7 @@ def check(page):
         card.setConfig({entity,...c});card.hass=h
         return card
       }
-      window.wide = make({layout:'landscape',height:'110px'},540)
+      window.wide = make({layout:'landscape',height:'180px'},540)
       window.square = make({},540)
     }""")
     page.wait_for_function("!!square.deck")
@@ -49,13 +49,24 @@ def check(page):
       return {article:a,stage:s,meters:[...wide.q('.meters').children].map(dims),
         wideDeck:!!wide.deck,squareDeck:!!square.deck,square:dims(square.q('article'))}
     }""")
-    assert sizes["article"]["w"] == 540 and sizes["article"]["h"] == 110, sizes
-    assert abs(sizes["stage"]["w"] - sizes["stage"]["h"]) < 1, sizes
-    assert sizes["stage"]["w"] == 110, sizes
+    assert sizes["article"]["w"] == 540 and sizes["article"]["h"] == 180, sizes
+    assert abs(sizes["stage"]["w"] - (540 * .60 - 9)) < 1, sizes
+    assert sizes["stage"]["h"] == 168, sizes
     assert len(sizes["meters"]) == 5 and not sizes["wideDeck"] and sizes["squareDeck"], sizes
     assert abs(sizes["square"]["w"] - sizes["square"]["h"]) < 1, sizes
-    assert all(m["w"] >= 40 and m["h"] >= 44 and m["b"] <= sizes["article"]["b"] for m in sizes["meters"]), sizes
-    print("540 x 110 px, 5 touch targets, square unchanged:", sizes)
+    assert all(m["w"] >= 90 and m["h"] >= 12 and m["b"] <= sizes["article"]["b"] for m in sizes["meters"]), sizes
+    print("540 x 180 px, 5 stacked care targets, square unchanged:", sizes)
+    # The scene fills the rectangular iframe; the drawing buffer and CSS
+    # canvas have the same aspect ratio, so the animal is not stretched.
+    frame = page.locator("puiko-ultimat-card").first.locator("iframe").content_frame
+    frame.locator("header canvas").wait_for()
+    scene = frame.locator("header").evaluate("""e => {
+      const c=e.querySelector('canvas'), a=e.getBoundingClientRect(), r=c.getBoundingClientRect()
+      return { w:a.width,h:a.height,visual:r.width/r.height,buffer:c.width/c.height }
+    }""")
+    assert abs(scene["w"] - sizes["stage"]["w"]) < 2, scene
+    assert abs(scene["h"] - sizes["stage"]["h"]) < 2, scene
+    assert abs(scene["visual"] - scene["buffer"]) < .03, scene
     page.evaluate("wide.q('[data-key=food]').click()")
     page.wait_for_function("calls.length === 1")
     assert page.evaluate("calls[0]") == {"type": "pikoultimateha/care", "action": "food"}
@@ -76,7 +87,7 @@ def check(page):
     page.wait_for_function("!wide.wideOverlay && !wide.q('.closet')")
     print("Care call mocked; original journal, wardrobe and gift UI open and close.")
     for width in (360, 540, 800):
-        for height in (110, 150, 210):
+        for height in (150, 180, 240):
             dims = page.evaluate("""([width,height]) => {
                 wide.parentElement.style.width=width+'px';
                 wide.setConfig({entity:'sensor.puiko_ultimat',layout:'landscape',height});
@@ -86,13 +97,14 @@ def check(page):
                     overflows:buttons.some(b=>b.right>a.right+1||b.bottom>a.bottom+1||b.top<a.top-1)}
             }""", [width, height])
             assert dims["width"] == width and dims["height"] == height and not dims["overflows"], dims
-            assert abs(dims["stage"][0]-dims["stage"][1]) < 1, dims
+            assert abs(dims["stage"][0] - (width * .60 - 9)) < 1, dims
+            assert abs(dims["stage"][1] - (height - 12)) < 1, dims
     page.evaluate("wide.setConfig({entity:'sensor.puiko_ultimat',layout:'landscape',height:'not-css'})")
-    assert page.evaluate("wide.q('article').getBoundingClientRect().height") == 110
+    assert page.evaluate("wide.q('article').getBoundingClientRect().height") == 180
     page.evaluate("wide.setConfig({entity:'sensor.puiko_ultimat'})")
     page.wait_for_function("!!wide.deck")
     assert page.evaluate("!wide.q('article').classList.contains('landscape')")
-    page.evaluate("wide.setConfig({entity:'sensor.puiko_ultimat',layout:'landscape',height:'110px'})")
+    page.evaluate("wide.setConfig({entity:'sensor.puiko_ultimat',layout:'landscape',height:'180px'})")
     assert page.evaluate("!wide.deck && wide.q('article').classList.contains('landscape')")
     assert page.evaluate("attrs.dashboard.layout") == "right"
     print("9 responsive size pairs, invalid height and switching layout passed; shared settings unchanged.")
