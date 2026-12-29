@@ -26,10 +26,10 @@ Le format de chaque carte peut être choisi indépendamment dans son YAML. Le ca
 type: custom:puiko-ultimat-card
 entity: sensor.puiko_ultimat
 layout: landscape
-height: 110px
+height: 180px
 ```
 
-L’animal reste carré à gauche ; les soins et les informations s’affichent à droite. Le journal, la garde-robe et les cadeaux s’ouvrent dans un panneau agrandi. `height` accepte un nombre de pixels ou une chaîne en `px` (96 à 360 px, 110 px par défaut ; préférer au moins 110 px pour le tactile). Le format panoramique ne montre pas les cases domotiques facultatives et ignore `fit_screen`. Les réglages partagés et les autres cartes restent inchangés. Cette option nécessite le frontend de cette branche ; elle n’est pas comprise dans l’archive 1.0.1 publiée.
+La scène 3D occupe environ 60 % de la largeur à gauche, sans étirer l’animal. La météo, les cinq jauges empilées et les commandes occupent les 40 % à droite. Le journal, la garde-robe et les cadeaux s’ouvrent dans un panneau agrandi. `height` accepte un nombre de pixels ou une chaîne en `px` (150 à 360 px, 180 px par défaut ; augmenter la hauteur pour rendre les jauges plus faciles à toucher). Le format panoramique ne montre pas les cases domotiques facultatives et ignore `fit_screen`. Les réglages partagés et les autres cartes restent inchangés. Cette option nécessite le frontend de cette branche ; elle n’est pas comprise dans l’archive 1.0.1 publiée.
 
 ## Créer la colonne
 
