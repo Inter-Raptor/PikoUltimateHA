@@ -54,6 +54,38 @@ class Ultimate extends HTMLElement {
   getCardSize() {
     return 7
   }
+  connectedCallback() {
+    this.stageMessage ??= e => {
+      if(e.source!==this.q?.('iframe')?.contentWindow||typeof e.data?.puikoStageReady!=='boolean')return
+      this.stageReady=e.data.puikoStageReady
+      this.stageWait=0
+      if(this.stageReady)this.send()
+    }
+    window.addEventListener('message',this.stageMessage)
+    this.stageWatch ??= setInterval(()=>this.checkStage(),1000)
+  }
+  disconnectedCallback() {
+    window.removeEventListener('message',this.stageMessage)
+    clearInterval(this.stageWatch)
+    this.stageWatch=null
+    this.stageWait=0
+  }
+  checkStage() {
+    const frame=this.q?.('iframe')
+    if(!frame||this.stageReady||this.stageRetried||document.hidden)return
+    const r=frame.getBoundingClientRect()
+    if(r.width<2||r.height<2||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth){
+      this.stageWait=0
+      return
+    }
+    this.stageWait=(this.stageWait||0)+1
+    if(this.stageWait<15)return
+    // Reload only the animation iframe, never the dashboard or Home Assistant state.
+    this.stageRetried=true
+    const url=new URL('piko-stage.html?v=102',import.meta.url)
+    url.searchParams.set('retry',Date.now().toString())
+    frame.src=url.href
+  }
   setConfig(c) {
     this.cfg = c
     if (!this.shadowRoot) {
@@ -140,7 +172,7 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=101', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=102', import.meta.url).href
     }
     this.prev = null
     if (this.h) this.hass = this.h
