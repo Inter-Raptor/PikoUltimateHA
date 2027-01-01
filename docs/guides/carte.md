@@ -10,7 +10,7 @@ Si le panneau latéral te convient, tu peux sauter cette étape. Pour ajouter la
 2. Ouvre **Paramètres → Tableaux de bord → ⋮ → Ressources**. Ajoute le module JavaScript ci-dessous une seule fois, ou modifie la ligne existante.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=101
+/puiko-ultimat-assets/pikoultimateha.js?v=102
 ```
 
 3. Recharge la page. Ouvre le tableau de bord où tu veux voir Puiko, puis l’icône du crayon. Dans la section voulue, clique sur **Ajouter une carte → Manuel**.
@@ -24,3 +24,7 @@ entity: sensor.puiko_ultimat
 5. Enregistre la carte et termine l’édition. Si tu as renommé le capteur, corrige la ligne entity.
 
 Tu peux retirer cette carte sans supprimer Puiko. Les soins effectués depuis cette carte et ceux du panneau latéral concernent le même animal.
+
+## Carte panoramique
+
+Ajoute `layout: landscape` et, si souhaité, `height: 360px`. Le dinosaure reste à gauche, avec les jauges, la garde-robe ou les cadeaux à droite. Retour manuel avec « Retour », ou automatique après 2 minutes d’inactivité. La taille de la carte reste identique.

@@ -10,9 +10,9 @@ export function closet(card){
  layer.className='closet'
  const css=document.createElement('style')
  css.textContent=`
- .fitting>header,.fitting>footer,.fitting>.meters,.fitting>.fx,.fitting>.veil,.fitting>b,.fitting>output:not(.danger){visibility:hidden}
- .fitting>output.danger{z-index:9;pointer-events:none}
- .zoomFit>iframe{transform:scale(1.38);transform-origin:50% 56%}
+ .fitting .scene>header,.fitting .scene>footer,.fitting .scene>.fx,.fitting .scene>.veil,.fitting .scene>b,.fitting .scene>output:not(.danger),.fitting .meters{visibility:hidden}
+ .fitting .scene>output.danger{z-index:9;pointer-events:none}
+ .zoomFit .scene>iframe{transform:scale(1.38);transform-origin:50% 56%}
  .closet.tryOn{background:none;inset:0;padding:4cqw}
  .tryOn .row{padding:1cqw;background:#102f34ec;border-radius:4cqw}
  .tryOn .focus{font-size:4cqw}
@@ -32,11 +32,23 @@ export function closet(card){
  .closet .grid button{font-size:7cqw;padding:.5cqw;gap:.35cqw}
  .closet .grid img,.closet .grid i{flex:1;min-height:0;width:100%;height:0;display:grid;place-items:center;font-style:normal}
  .closet .grid span{font:650 3cqw/1.1 system-ui;white-space:nowrap;display:block}
+ .landscape .closet{inset:2%;padding:2cqw;background:#102f34;gap:1.5cqw;overflow:auto;container-type:inline-size}
+ .landscape .closet.tryOn{inset:2%;padding:2cqw;background:#102f34}
+ .landscape .closet .row{min-height:10%;flex-shrink:0}
+ .landscape .closet .grid{min-height:0;grid-template-rows:repeat(4,minmax(0,1fr))}
+ .landscape .closet .cats{min-height:0;grid-template-rows:repeat(3,minmax(0,1fr))}
+ .landscape .closet .cats i{font-size:7cqw}
+ .landscape .closet .reveal{min-height:0}
+ .landscape .closet .reveal img{max-height:100%}
+ .landscape .closet button{touch-action:manipulation}
  .closet .focus{flex:1;text-align:center;font-size:3.2cqw;overflow-wrap:anywhere}
  `
  card.shadowRoot.append(css)
  const cats=['Tête','Yeux','Dos','Cou','Compagnons','Tenues','Plantes','Lieux','Jouets'],icons=['🧢','👓','🎒','🧣','🐸','👕','🌻','🏝️','⚽']
- let section=-1,page=0,busy=false,opened=false,focus=null
+ let section=-1,page=0,busy=false,opened=false,focus=null,idle=null
+ const idleMs=120000
+ function touch(){clearTimeout(idle);if(layer.isConnected)idle=setTimeout(()=>{if(busy)touch();else close()},idleMs)}
+ for(const event of ['pointerdown','keydown','wheel','scroll'])layer.addEventListener(event,touch,{passive:true})
  const node=(p,tag,cl='',text='')=>{let e=document.createElement(tag);e.className=cl;e.textContent=text;p.append(e);return e}
  const btn=(p,label,fn)=>{const b=node(p,'button','',label);b.onclick=()=>{if(!busy)fn()};return b}
  function preview(slot,item){
@@ -46,7 +58,7 @@ export function closet(card){
    layer.classList.toggle('tryOn',!!card.fitting)
    card.send()
  }
- const close=()=>{layer.remove();preview();section=-1;opened=false;focus=null;card.q('.closetBtn').focus()}
+ const close=()=>{clearTimeout(idle);idle=null;layer.remove();host.classList.remove('shopOpen');preview();section=-1;opened=false;focus=null;card.q('.closetBtn').focus()}
  layer.onkeydown=e=>{if(e.key==='Escape')close()}
  function draw(){
   const v=card.wardrobe,T=card.tr
@@ -58,7 +70,7 @@ export function closet(card){
   const top=node(layer,'div','row')
   if(section!==-1&&card.showShop)btn(top,'‹',()=>{if(focus!=null)focus=null;else section=-1;opened=false;draw()}).title=T('Retour')
   const title=node(top,'div','focus',T(section===-1?'Garde-robe':section===9?'Cadeaux':cats[section]))
-  btn(top,'×',close).title=T('Fermer')
+  const back=btn(top,card.landscape?'← '+T('Retour'):'×',close);back.title=T('Fermer');back.setAttribute('aria-label',T('Fermer'))
   const pic=(p,s,i)=>{
     if(!i)node(p,'i','','⊘')
     else if(s>=7||s===0&&i>40)node(p,'i','',art[s][i])
@@ -71,8 +83,8 @@ export function closet(card){
      const updated=await card.h.callWS({type:'pikoultimateha/wardrobe',op,slot,item,opened:v.opened})
      card.wardrobe=updated;card.send();card.updateCloset?.()
      opened=false
-     if(op==='store'&&updated.pending){section=9;draw()}
-     else close()
+     if(layer.isConnected){if(op==='store'&&updated.pending){section=9;draw();touch()}
+     else close()}
     }catch{node(layer,'div','focus',T('Action impossible, réessaie.'))}
     finally{busy=false}
   }
@@ -119,5 +131,5 @@ export function closet(card){
     if(ids.length>16*(page+1))btn(row,'›',()=>{page++;focus=null;draw()})
   }
  }
- return {dismiss(){if(layer.isConnected)close()},show(gift){focus=null;section=gift?9:-1;opened=false;host.append(layer);draw();layer.querySelector('button')?.focus()},refresh(){if(layer.isConnected){focus=null;opened=false;draw()}}}
+ return {dismiss(){if(layer.isConnected)close()},show(gift){focus=null;section=gift?9:-1;opened=false;(card.landscape?card.q('.side'):host).append(layer);host.classList.add('shopOpen');draw();touch();layer.querySelector('button')?.focus()},refresh(){if(layer.isConnected){focus=null;opened=false;draw()}}}
 }

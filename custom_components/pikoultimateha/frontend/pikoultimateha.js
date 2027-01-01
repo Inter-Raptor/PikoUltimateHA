@@ -54,8 +54,42 @@ class Ultimate extends HTMLElement {
   getCardSize() {
     return 7
   }
+  connectedCallback() {
+    this.stageMessage ??= e => {
+      if(e.source!==this.q?.('iframe')?.contentWindow||typeof e.data?.puikoStageReady!=='boolean')return
+      this.stageReady=e.data.puikoStageReady
+      this.stageWait=0
+      if(this.stageReady)this.send()
+    }
+    window.addEventListener('message',this.stageMessage)
+    this.stageWatch ??= setInterval(()=>this.checkStage(),1000)
+  }
+  disconnectedCallback() {
+    window.removeEventListener('message',this.stageMessage)
+    clearInterval(this.stageWatch)
+    this.stageWatch=null
+    this.stageWait=0
+    this.closet?.dismiss()
+  }
+  checkStage() {
+    const frame=this.q?.('iframe')
+    if(!frame||this.stageReady||this.stageRetried||document.hidden||!this.isConnected)return
+    const r=frame.getBoundingClientRect()
+    if(r.width<2||r.height<2||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth){
+      this.stageWait=0
+      return
+    }
+    this.stageWait=(this.stageWait||0)+1
+    if(this.stageWait<15)return
+    // Reload only the animation iframe, never the dashboard or Home Assistant state.
+    this.stageRetried=true
+    const url=new URL('piko-stage.html?v=102',import.meta.url)
+    url.searchParams.set('retry',Date.now().toString())
+    frame.src=url.href
+  }
   setConfig(c) {
     this.cfg = c
+    this.landscape = c.layout==='landscape'
     if (!this.shadowRoot) {
       const root = this.attachShadow({
         mode: 'open'
@@ -64,6 +98,7 @@ class Ultimate extends HTMLElement {
       root.innerHTML = `<style>
  :host{display:block;color:#fff9e6;font:600 14px system-ui}
  article{position:relative;overflow:hidden;border-radius:5cqw;background:#124542;container-type:inline-size;aspect-ratio:1}
+ .scene{position:absolute;inset:0;container-type:inline-size;overflow:hidden}.side{display:contents}
  iframe,.veil,.fx{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
  .snow{background:#a3ceff28}.hot{background:linear-gradient(#ff922595,#ffdb5b22 70%)}
  .fx .drop{top:-8%;width:var(--size);height:calc(var(--size)*1.58);animation:pour var(--time) linear infinite;opacity:var(--opacity)}
@@ -94,7 +129,16 @@ class Ultimate extends HTMLElement {
  .compact footer{bottom:4%}.compact .meters{display:none}
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
- </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
+
+ article.landscape{aspect-ratio:2/1;height:var(--piko-height,auto);min-height:0;border-radius:12px}
+ .landscape .scene{inset:0 50% 0 0;background:#124542}
+ .landscape .side{position:absolute;inset:0 0 0 50%;display:block;container-type:inline-size;background:#102f34;border-left:1px solid #ffffff22;min-width:0;overflow:hidden}
+ .landscape footer{bottom:4%}
+ .landscape .meters{position:absolute;inset:3%;height:auto;flex-direction:column;gap:2cqw}
+ .landscape .meters button{display:grid;grid-template-columns:12% 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;text-align:left;padding:1.6cqw 3cqw;font-size:4cqw;border-radius:3cqw;min-height:0}
+ .landscape .meters em{grid-row:1/3;font-size:6cqw}.landscape .meters label{font-size:4cqw}.landscape .meters i{grid-column:2;height:2cqw;margin:.7cqw 0 0}
+ .landscape.shopOpen .meters{visibility:hidden}
+ </style><article><div class="scene"><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></div><div class="side"><div class="meters"></div></div></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
         ['water', '💧', 'Soif', '#54cffa', 'Donner à boire'],
@@ -126,8 +170,9 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closet??=(await import('./closet.js?v=101')).closet(this)
-          this.closet.show(gift)
+          this.closetPromise??=import('./closet.js?v=102').then(({closet})=>this.closet??=closet(this)).catch(e=>{this.closetPromise=null;throw e})
+          const wardrobe=await this.closetPromise
+          if(this.isConnected)wardrobe.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
       }
       this.q('.closetBtn').onclick=()=>openCloset(false)
@@ -140,8 +185,14 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=101', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=102', import.meta.url).href
     }
+    const article=this.q('article')
+    if(article.classList.contains('landscape')!==this.landscape)this.closet?.dismiss()
+    article.classList.toggle('landscape',this.landscape)
+    const raw=typeof c.height==='number'&&Number.isFinite(c.height)?c.height+'px':c.height
+    const height=typeof raw==='string'&&/^[1-9]\d*(?:\.\d+)?(?:px|rem|vh|dvh)$/.test(raw)?raw:''
+    article.style.setProperty('--piko-height',this.landscape&&height?height:'auto')
     this.prev = null
     if (this.h) this.hass = this.h
   }

@@ -1108,7 +1108,7 @@ window.addEventListener('message',e=>{
  if(wardrobe&&Array.isArray(wardrobe.wear)){
    const old=data.e[2]
    data.e=wardrobe.wear.slice(0,5)
-   data.n=Math.min(364,7*wardrobe.stage)
+   if(Number.isFinite(wardrobe.stage))data.n=Math.max(0,Math.min(364,7*wardrobe.stage))
    outfit=wardrobe.wear[5]||0
    data.p=wardrobe.wear[6]??1
    data.l=wardrobe.wear[7]??1
@@ -1177,8 +1177,26 @@ function software3D(){
 }
 try{R=new T.WebGLRenderer({alpha:true,antialias:true})}catch{R=software3D()}
 let canvas=R.domElement;$('header').append(canvas);R.setPixelRatio(Math.max(1.2,Math.min(1.7,devicePixelRatio)))
-function resize(){let w=$('header').clientWidth,h=Math.round(w*.73);C.right=3.3*w/Math.max(1,h);C.left=-C.right;C.updateProjectionMatrix();R.setSize(w,h,false)}
-new ResizeObserver(resize).observe($('header'));resize()
+let renderReady=false,contextLost=false,lastWidth=0,lastHeight=0
+function resize(){
+ const w=$('header').clientWidth,h=Math.round(w*.73)
+ if(w<1||h<1||innerWidth<1||innerHeight<1)return false
+ if(w!==lastWidth||h!==lastHeight){
+   C.right=3.3*w/h;C.left=-C.right;C.updateProjectionMatrix()
+   R.setSize(w,h,false);lastWidth=w;lastHeight=h
+ }
+ return true
+}
+function reportStage(ready){if(window!==parent)parent.postMessage({puikoStageReady:ready},'*')}
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();contextLost=true;renderReady=false;reportStage(false)
+})
+canvas.addEventListener('webglcontextrestored',()=>{
+ contextLost=false;lastWidth=lastHeight=0;renderReady=false;resize()
+})
+new ResizeObserver(resize).observe($('header'))
+window.addEventListener('resize',resize)
+resize()
 C.position.set(0,5.6,13);C.lookAt(0,1.95,0)
 S.add(new T.HemisphereLight(0xfffaff,0xffdbac,1.82))
 let sun=new T.DirectionalLight(0xfff4da,2.1);sun.position.set(-5,8,4);S.add(sun)
@@ -1801,7 +1819,7 @@ canvas.onpointerdown=e=>{down=e.clientX;origin=yaw;canvas.setPointerCapture(e.po
 canvas.onpointermove=e=>{if(down!==null)yaw=origin+(e.clientX-down)*.014}
 canvas.onpointerup=e=>{if(!page10&&!game&&screen3==='home'&&Math.abs(e.clientX-down)<6)care(4);down=null}
 canvas.onpointercancel=()=>down=null
-new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible)pauseLife()}).observe(canvas)
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible)pauseLife();else last=0}).observe(canvas)
 document.addEventListener("visibilitychange",pauseLife)
 // Outdoor shower in scene coordinates
 const shower=group(S), suds=group(head), spray=[], drops3=[], beads=[]
@@ -2185,7 +2203,11 @@ return (t)=>{
 })()
 
 function frame(ms){
-requestAnimationFrame(frame);if((screen3!=='home'&&!$('#console').classList.contains('split'))||!$('#parcel').hidden||!visible||ms-last<(R.software?64:40))return;last=ms
+requestAnimationFrame(frame)
+ if((screen3!=='home'&&!$('#console').classList.contains('split'))||!$('#parcel').hidden||document.hidden||contextLost||(!visible&&renderReady)||ms-last<(R.software?64:40))return
+ if(!resize())return
+ if(!renderReady)fitPiko()
+ last=ms
 let t=ms/1000,u=(now()-start)/1000,a=u<1.6?act:-1,asleep=reaction==='sleep',play=reaction==='play',eat=reaction==='food',bath=a===2,pet=a===4
 let target=fitting>=0?(fitting===2?-2.92:-.18):page10==='adopt'?-.29:now()<flip?-2.75:-.56
 if(down===null)yaw+=Math.atan2(sin(target-yaw),cos(target-yaw))*.14
@@ -2226,6 +2248,8 @@ if(reaction&&(ms<untilHA||['play','food'].includes(reaction))){
  if(['food','charge','info','power'].includes(reaction)){head.rotation.x=.17+.17*h;arms[0].rotation.x=-1.5+.25*h}
  if(reaction==='toilet'){root.position.y-=.22;head.rotation.z=.12*h}
 }
-showerFrame(t);actProps(t);R.render(S,C)}
+showerFrame(t);actProps(t);R.render(S,C)
+ if(!renderReady&&!R.getContext?.().isContextLost()){renderReady=true;reportStage(true)}
+}
 requestAnimationFrame(frame)
 </script><style>main>*:not(header),header>*:not(#land,canvas,span){display:none!important}header canvas{pointer-events:none}body{pointer-events:none}</style></html>

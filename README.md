@@ -2,9 +2,9 @@
 
 [Français](docs/v09/FR.md) · [English](#install-or-update) · [Español](docs/v09/ES.md) · [Deutsch](docs/v09/DE.md)
 
-**[Download Puiko Ultimat 1.0.1](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.1.zip)** · [Release notes](CHANGELOG.md) · [SHA-256](SHA256SUMS) · [Report a bug](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new)
+**[Download Puiko Ultimat 1.0.2](https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/downloads/Puiko-Ultimat-1.0.2.zip)** · [Release notes](CHANGELOG.md) · [SHA-256](SHA256SUMS) · [Report a bug](https://github.com/Inter-Raptor/PikoUltimateHA/issues/new)
 
-**1.0.1 fixes touchscreen buttons.** After updating, change the existing dashboard resource to `/puiko-ultimat-assets/pikoultimateha.js?v=101` and reload the kiosk.
+**1.0.2 improves first-load rendering and adds an in-card landscape wardrobe.** After updating, change the existing dashboard resource to `/puiko-ultimat-assets/pikoultimateha.js?v=102` and reload the kiosk.
 
 A dinosaur, kitten or capybara shares your dashboard. When the coffee machine starts, your companion takes a coffee break. When the vacuum starts cleaning, Puiko shows you what’s happening. You choose which devices to connect. You can also start without any sensors.
 
@@ -32,21 +32,21 @@ One fridge contact can trigger a random snack or drink when opened and a separat
 
 Back up Home Assistant first. Keep the existing Puiko Ultimat integration when upgrading. A YAML export saves settings only. Your full Home Assistant backup also protects your pet’s progress. PikoLife Classic is a separate project.
 
-**Home Assistant OS with Terminal & SSH** · [Review the installer](install-1.0.1.sh), then run the following command from the Home Assistant terminal.
+**Home Assistant OS with Terminal & SSH** · [Review the installer](install-1.0.2.sh), then run the following command from the Home Assistant terminal.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/install-1.0.1.sh -o /tmp/puiko-101.sh && sh /tmp/puiko-101.sh
+curl -fsSL https://raw.githubusercontent.com/Inter-Raptor/PikoUltimateHA/main/install-1.0.2.sh -o /tmp/puiko-102.sh && sh /tmp/puiko-102.sh
 ```
 
 The installer verifies the archive, preserves the existing component directory and checks your configuration. If the final check fails, it restores the previous files. It does not restart Home Assistant. After a successful check, run `ha core restart` when a short interruption is convenient.
 
-**Manual installation** · Extract the [1.0.1 ZIP](downloads/Puiko-Ultimat-1.0.1.zip). Copy `custom_components/pikoultimateha` into your configuration folder, replacing the component files. Check that `/config/custom_components/pikoultimateha/manifest.json` exists. Validate your configuration and restart Home Assistant.
+**Manual installation** · Extract the [1.0.2 ZIP](downloads/Puiko-Ultimat-1.0.2.zip). Copy `custom_components/pikoultimateha` into your configuration folder, replacing the component files. Check that `/config/custom_components/pikoultimateha/manifest.json` exists. Validate your configuration and restart Home Assistant.
 
 **After restarting**
 
 1. On a new installation, open **Settings → Devices & services → Add integration** and search for **Puiko Ultimat**. Skip this step when updating.
 2. Refresh the browser. Open **Puiko · Réglages → Vie du jeu** as an administrator. Choose your pet’s name and language, then click **Enregistrer**. All dashboards share the same pet. Some advanced settings are in French.
-3. Open **Puiko Ultimat** to play. In Developer Tools → States, check the Puiko sensor’s `puiko_version` attribute for `1.0.1`.
+3. Open **Puiko Ultimat** to play. In Developer Tools → States, check the Puiko sensor’s `puiko_version` attribute for `1.0.2`.
 4. If you have a separate dashboard card, edit the existing resource as shown below. The built-in sidebar needs no extra resource.
 
 ## Optional dashboard card
@@ -54,7 +54,7 @@ The installer verifies the archive, preserves the existing component directory a
 In dashboard resources, add the JavaScript module below once. Update the existing URL if you already have the card. Refresh the browser.
 
 ```text
-/puiko-ultimat-assets/pikoultimateha.js?v=101
+/puiko-ultimat-assets/pikoultimateha.js?v=102
 ```
 
 Add a manual card using **My card**. If your entity has the default name, this works directly.
@@ -63,6 +63,8 @@ Add a manual card using **My card**. If your entity has the default name, this w
 type: custom:puiko-ultimat-card
 entity: sensor.puiko_ultimat
 ```
+
+For a wide touchscreen card, add `layout: landscape` and optionally `height: 360px`. The wardrobe and gifts temporarily replace the care meters; the companion stays visible. Return with the back button or after two minutes without interaction.
 
 ## Five buttons, one companion
 

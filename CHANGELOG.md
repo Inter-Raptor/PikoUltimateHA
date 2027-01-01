@@ -1,3 +1,9 @@
+# Puiko Ultimat 1.0.2 · 1 January 2027
+
+- The 3D stage waits for valid dimensions, reports the first rendered frame and recovers after a WebGL context loss. If a visible card remains unready for 15 seconds, it retries only the stage once.
+- Landscape cards (`layout: landscape`, optionally `height: 360px`) show Piko on the left and care meters on the right. The wardrobe and gifts replace those meters without resizing the card. Return manually or after two minutes without interaction.
+- Existing square cards and saved pet progress remain compatible. Update the dashboard resource to `/puiko-ultimat-assets/pikoultimateha.js?v=102`.
+
 # Puiko Ultimat 1.0.1 · 22 December 2026
 
 Touch and pen actions now run on release. The following browser click is ignored to prevent duplicate commands. Dragging away still cancels the gesture. Mouse clicks, keyboard activation, double taps and long presses remain available.
