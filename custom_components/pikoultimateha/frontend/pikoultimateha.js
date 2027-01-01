@@ -83,7 +83,7 @@ class Ultimate extends HTMLElement {
     if(this.stageWait<15)return
     // Reload only the animation iframe, never the dashboard or Home Assistant state.
     this.stageRetried=true
-    const url=new URL('piko-stage.html?v=102',import.meta.url)
+    const url=new URL('piko-stage.html?v=103',import.meta.url)
     url.searchParams.set('retry',Date.now().toString())
     frame.src=url.href
   }
@@ -98,7 +98,6 @@ class Ultimate extends HTMLElement {
       root.innerHTML = `<style>
  :host{display:block;color:#fff9e6;font:600 14px system-ui}
  article{position:relative;overflow:hidden;border-radius:5cqw;background:#124542;container-type:inline-size;aspect-ratio:1}
- .scene{position:absolute;inset:0;container-type:inline-size;overflow:hidden}.side{display:contents}
  iframe,.veil,.fx{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
  .snow{background:#a3ceff28}.hot{background:linear-gradient(#ff922595,#ffdb5b22 70%)}
  .fx .drop{top:-8%;width:var(--size);height:calc(var(--size)*1.58);animation:pour var(--time) linear infinite;opacity:var(--opacity)}
@@ -130,15 +129,48 @@ class Ultimate extends HTMLElement {
  aside{z-index:5}article{width:100%}output{top:21%;font-size:3.6cqw}
  .corner{display:flex;gap:1cqw;align-items:center}.corner button{padding:1.75cqw;border-radius:4cqw;font-size:3.3cqw}.corner .closetBtn,.corner .giftBtn{font-size:5cqw;min-width:10cqw;min-height:10cqw;color:#ffefb6}.corner .giftBtn{background:#ffdf75;color:#12383a}.corner button[hidden]{display:none}
 
- article.landscape{aspect-ratio:2/1;height:var(--piko-height,auto);min-height:0;border-radius:12px}
- .landscape .scene{inset:0 50% 0 0;background:#124542}
- .landscape .side{position:absolute;inset:0 0 0 50%;display:block;container-type:inline-size;background:#102f34;border-left:1px solid #ffffff22;min-width:0;overflow:hidden}
- .landscape footer{bottom:4%}
- .landscape .meters{position:absolute;inset:3%;height:auto;flex-direction:column;gap:2cqw}
- .landscape .meters button{display:grid;grid-template-columns:12% 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;text-align:left;padding:1.6cqw 3cqw;font-size:4cqw;border-radius:3cqw;min-height:0}
- .landscape .meters em{grid-row:1/3;font-size:6cqw}.landscape .meters label{font-size:4cqw}.landscape .meters i{grid-column:2;height:2cqw;margin:.7cqw 0 0}
- .landscape.shopOpen .meters{visibility:hidden}
- </style><article><div class="scene"><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></div><div class="side"><div class="meters"></div></div></article>`
+
+ /* Keep the established panoramic (60/40) wall-dashboard geometry. */
+ article.landscape{--edge:6px;--stage-width:calc(60cqw - 9px);--panel-left:calc(60cqw + 3px);--info-h:clamp(45px,18cqh,80px);--gift-h:clamp(34px,min(10cqw,24cqh),96px);--journal-h:clamp(24px,6cqh,42px);--commands-h:calc(var(--gift-h) + var(--journal-h) + 3px);container-type:size;aspect-ratio:auto;height:var(--puiko-wide-height,360px);border-radius:12px;background:linear-gradient(115deg,#124542,#174c4d)}
+ .landscape iframe,.landscape .veil,.landscape .fx{inset:var(--edge) auto auto var(--edge);width:var(--stage-width);height:calc(100% - 2*var(--edge));border-radius:9px;overflow:hidden}
+ .landscape .fx{container-type:size}
+ .landscape header{display:contents}
+ .landscape header>div,.landscape footer,.landscape .meters,.landscape .corner{position:absolute;left:var(--panel-left);right:var(--edge)}
+ .landscape header>div{top:var(--edge);height:var(--info-h);background:#0b3739ed;padding:5px 8px;box-sizing:border-box;line-height:1.12;border-radius:6px;overflow:hidden;text-align:center}
+ .landscape header small{display:block;font-size:clamp(11px,min(2.1cqw,4.6cqh),20px);line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape header strong{font-size:clamp(14px,min(2.7cqw,6cqh),25px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape footer{top:calc(var(--edge) + var(--info-h) - clamp(13px,5cqh,24px));bottom:auto;height:clamp(13px,5cqh,24px);box-sizing:border-box;font-size:clamp(10px,min(1.7cqw,4cqh),17px);padding:0 8px;background:none;border-radius:0;gap:3px;line-height:1}
+ .landscape footer small{display:none}
+ .landscape footer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .landscape .meters{top:calc(var(--edge) + var(--info-h) + 4px);bottom:calc(var(--edge) + var(--commands-h) + 4px);height:auto;flex-direction:column;gap:2px;padding:4px;background:#0b3739ed;border-radius:6px;box-sizing:border-box}
+ .landscape.compact .meters{display:none}
+ .landscape .meters button{display:grid;grid-template-columns:clamp(16px,3.8cqw,34px) minmax(0,1fr) minmax(25px,1.2fr);align-items:center;gap:5px;text-align:left;background:transparent;font-size:clamp(11px,min(2.25cqw,5.2cqh),23px);border-radius:4px;padding:0 3px;box-sizing:border-box;line-height:1;min-height:0;overflow:hidden}
+ .landscape .meters button:active{background:#ffffff24;transform:none}
+ .landscape .meters em{font-size:clamp(13px,min(3.1cqw,7cqh),32px);line-height:1}
+ .landscape .meters label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .landscape .meters i{height:clamp(7px,4cqh,18px);margin:0;border-radius:99px}
+ .landscape .corner{bottom:var(--edge);height:var(--commands-h);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:var(--journal-h) var(--gift-h);gap:3px}
+ .landscape .corner button,.landscape .corner .giftBtn,.landscape .corner .closetBtn{font-size:clamp(12px,min(2.3cqw,5.4cqh),22px);min-width:0;min-height:0;padding:3px 5px;border-radius:6px;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .landscape .corner button:first-child{grid-column:1/-1;grid-row:1}
+ .landscape .corner .giftBtn{grid-column:1;grid-row:2}
+ .landscape .corner .closetBtn{grid-column:2;grid-row:2}
+ .landscape .corner :is(.giftBtn,.closetBtn){width:100%;height:100%;max-width:calc(2 * var(--gift-h));justify-self:center;box-sizing:border-box;aspect-ratio:2/1;border-radius:clamp(8px,1.4cqw,16px);font-size:clamp(12px,min(2.1cqw,5.5cqh),22px)}
+ .landscape .corner .closetBtn::after{content:' ' attr(title);font-size:inherit}
+ .landscape .corner .giftBtn[hidden]+.closetBtn{grid-column:1/-1}
+ .landscape .corner:has(.closetBtn[hidden]) .giftBtn{grid-column:1/-1}
+ article.landscape:has(.corner button:first-child[hidden]){--commands-h:var(--gift-h)}
+ .landscape .corner:has(button:first-child[hidden]){grid-template-rows:1fr}
+ .landscape .corner:has(button:first-child[hidden]) :is(.giftBtn,.closetBtn){grid-row:1}
+ article.landscape:not(:has(.corner button:not([hidden]))){--commands-h:0px}
+ .landscape .corner:not(:has(button:not([hidden]))){display:none}
+ .landscape.shopOpen .meters,.landscape.shopOpen .corner{visibility:hidden}
+ .landscape.compact footer{bottom:auto}
+ .landscape b{left:28%;top:46%;font-size:24px}
+ .landscape output{z-index:4;top:10px;left:10px;right:calc(40% + 10px);max-height:calc(100% - 20px);font-size:clamp(12px,2cqw,21px);padding:6px;border-radius:7px;box-sizing:border-box}
+ .landscape output button{font-size:11px!important;padding:4px 6px!important;margin:2px!important;border-radius:5px!important}
+ .landscape aside{inset:var(--edge) var(--edge) var(--edge) var(--panel-left)}
+ @container (max-width:380px){.landscape .meters button{grid-template-columns:14px minmax(0,1fr) minmax(20px,1fr);gap:2px;font-size:10px}.landscape .corner .closetBtn::after{display:none}}
+ </style><article><iframe sandbox="allow-scripts" title="Piko en 3D"></iframe><div class="veil"></div><div class="fx"></div><header><div><small>MAINTENANT</small><strong></strong></div><section class="corner"><button hidden>Journal</button><button class="giftBtn" hidden></button><button class="closetBtn" hidden>☰</button></section></header><output aria-live="polite"></output><b></b><footer><span></span><small></small></footer><div class="meters"></div><aside hidden><button>Fermer</button><h3>Journal de la maison</h3><div></div></aside></article>`
       this.stats = [
         ['food', '🍎', 'Faim', '#ffac67', 'Nourrir'],
         ['water', '💧', 'Soif', '#54cffa', 'Donner à boire'],
@@ -170,7 +202,7 @@ class Ultimate extends HTMLElement {
       this.q('aside button').onclick = () => this.q('aside').hidden = true
       const openCloset=async gift=>{
         try{
-          this.closetPromise??=import('./closet.js?v=102').then(({closet})=>this.closet??=closet(this)).catch(e=>{this.closetPromise=null;throw e})
+          this.closetPromise??=import('./closet.js?v=103').then(({closet})=>this.closet??=closet(this)).catch(e=>{this.closetPromise=null;throw e})
           const wardrobe=await this.closetPromise
           if(this.isConnected)wardrobe.show(gift)
         }catch(e){this.q('output').textContent=this.tr('Action impossible, réessaie.')}
@@ -185,14 +217,20 @@ class Ultimate extends HTMLElement {
         this.q('.closetBtn').hidden=!v||!this.showShop
       }
       this.q('iframe').onload = () => this.send()
-      this.q('iframe').src = new URL('piko-stage.html?v=102', import.meta.url).href
+      this.q('iframe').src = new URL('piko-stage.html?v=103', import.meta.url).href
     }
     const article=this.q('article')
     if(article.classList.contains('landscape')!==this.landscape)this.closet?.dismiss()
     article.classList.toggle('landscape',this.landscape)
     const raw=typeof c.height==='number'&&Number.isFinite(c.height)?c.height+'px':c.height
     const height=typeof raw==='string'&&/^[1-9]\d*(?:\.\d+)?(?:px|rem|vh|dvh)$/.test(raw)?raw:''
-    article.style.setProperty('--piko-height',this.landscape&&height?height:'auto')
+    if(this.landscape){
+      this.style.setProperty('--puiko-wide-height',height||'360px')
+      this.style.minHeight=height||'360px'
+    }else{
+      this.style.removeProperty('--puiko-wide-height')
+      this.style.minHeight=''
+    }
     this.prev = null
     if (this.h) this.hass = this.h
   }

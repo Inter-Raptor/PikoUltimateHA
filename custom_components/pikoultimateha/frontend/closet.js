@@ -10,9 +10,9 @@ export function closet(card){
  layer.className='closet'
  const css=document.createElement('style')
  css.textContent=`
- .fitting .scene>header,.fitting .scene>footer,.fitting .scene>.fx,.fitting .scene>.veil,.fitting .scene>b,.fitting .scene>output:not(.danger),.fitting .meters{visibility:hidden}
- .fitting .scene>output.danger{z-index:9;pointer-events:none}
- .zoomFit .scene>iframe{transform:scale(1.38);transform-origin:50% 56%}
+ .fitting:not(.landscape)>header,.fitting:not(.landscape)>footer,.fitting>.fx,.fitting>.veil,.fitting>b,.fitting>output:not(.danger),.fitting>.meters{visibility:hidden}
+ .fitting>output.danger{z-index:9;pointer-events:none}
+ .zoomFit:not(.landscape)>iframe{transform:scale(1.38);transform-origin:50% 56%}
  .closet.tryOn{background:none;inset:0;padding:4cqw}
  .tryOn .row{padding:1cqw;background:#102f34ec;border-radius:4cqw}
  .tryOn .focus{font-size:4cqw}
@@ -32,13 +32,17 @@ export function closet(card){
  .closet .grid button{font-size:7cqw;padding:.5cqw;gap:.35cqw}
  .closet .grid img,.closet .grid i{flex:1;min-height:0;width:100%;height:0;display:grid;place-items:center;font-style:normal}
  .closet .grid span{font:650 3cqw/1.1 system-ui;white-space:nowrap;display:block}
- .landscape .closet{inset:2%;padding:2cqw;background:#102f34;gap:1.5cqw;overflow:auto;container-type:inline-size}
- .landscape .closet.tryOn{inset:2%;padding:2cqw;background:#102f34}
- .landscape .closet .row{min-height:10%;flex-shrink:0}
- .landscape .closet .grid{min-height:0;grid-template-rows:repeat(4,minmax(0,1fr))}
- .landscape .closet .cats{min-height:0;grid-template-rows:repeat(3,minmax(0,1fr))}
- .landscape .closet .cats i{font-size:7cqw}
+ .landscape .closet,.landscape .closet.tryOn{inset:calc(var(--edge) + var(--info-h) + 4px) var(--edge) var(--edge) var(--panel-left);padding:5px;background:#102f34;border-radius:6px;gap:5px;overflow:auto;container-type:inline-size;font-size:clamp(11px,2.4cqw,16px)}
+ .landscape .closet .row{min-height:32px;flex-shrink:0;gap:4px}
+ .landscape .closet .row button{min-width:26px;padding:5px;font-size:clamp(10px,4.7cqw,14px);border-radius:5px}
+ .landscape .closet .grid{min-height:100px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px}
+ .landscape .closet .cats{min-height:100px;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;font-size:clamp(10px,4.7cqw,14px)}
+ .landscape .closet .cats i{font-size:clamp(16px,10cqw,27px)}
+ .landscape .closet .grid button{font-size:clamp(16px,10cqw,28px);padding:2px;border-radius:5px}
+ .landscape .closet .grid span{font-size:clamp(9px,4.4cqw,12px)!important;width:100%;overflow:hidden;text-overflow:ellipsis}
+ .landscape .closet .focus{font-size:clamp(10px,4.7cqw,14px)}
  .landscape .closet .reveal{min-height:0}
+ .landscape .closet .reveal i{font-size:clamp(32px,22cqw,80px)}
  .landscape .closet .reveal img{max-height:100%}
  .landscape .closet button{touch-action:manipulation}
  .closet .focus{flex:1;text-align:center;font-size:3.2cqw;overflow-wrap:anywhere}
@@ -115,10 +119,10 @@ export function closet(card){
     btn(row,T('Retour'),()=>{focus=null;draw()})
     btn(row,T(i?'Équiper':'Retirer'),()=>send('wear',s,i)).className='chosen'
   }else{
-    const s=section,ids=[0,...starter.concat(v.unlock_all?gifts:(v.claimed??gifts.slice(0,v.opened))).filter(x=>x[0]===s).map(x=>x[1])].sort((a,b)=>a-b),grid=node(layer,'div','grid')
+    const perPage=card.landscape?9:16,s=section,ids=[0,...starter.concat(v.unlock_all?gifts:(v.claimed??gifts.slice(0,v.opened))).filter(x=>x[0]===s).map(x=>x[1])].sort((a,b)=>a-b),grid=node(layer,'div','grid')
     const measure=document.createElement('canvas').getContext('2d')
     measure.font='650 100px system-ui'
-    ids.slice(page*16,page*16+16).forEach(i=>{
+    ids.slice(page*perPage,page*perPage+perPage).forEach(i=>{
       const b=btn(grid,'',()=>{focus=i;draw()})
       b.title=T(names[s][i]);b.setAttribute('aria-label',b.title);pic(b,s,i)
       const label=node(b,'span','',caption(card.trLang,s,i))
@@ -128,8 +132,8 @@ export function closet(card){
     const row=node(layer,'div','row')
     if(page)btn(row,'‹',()=>{page--;focus=null;draw()})
     node(row,'div','focus',T(names[s][focus??v.wear[s]])+(s===6&&(focus??v.wear[s])?' · '+v.plants[(focus??v.wear[s])-1]+'/30':''))
-    if(ids.length>16*(page+1))btn(row,'›',()=>{page++;focus=null;draw()})
+    if(ids.length>perPage*(page+1))btn(row,'›',()=>{page++;focus=null;draw()})
   }
  }
- return {dismiss(){if(layer.isConnected)close()},show(gift){focus=null;section=gift?9:-1;opened=false;(card.landscape?card.q('.side'):host).append(layer);host.classList.add('shopOpen');draw();touch();layer.querySelector('button')?.focus()},refresh(){if(layer.isConnected){focus=null;opened=false;draw()}}}
+ return {dismiss(){if(layer.isConnected)close()},show(gift){focus=null;section=gift?9:-1;opened=false;host.append(layer);host.classList.add('shopOpen');draw();touch();layer.querySelector('button')?.focus()},refresh(){if(layer.isConnected){focus=null;opened=false;draw()}}}
 }

@@ -1,3 +1,9 @@
+# Puiko Ultimat 1.0.3 · 1 January 2027
+
+- Preserve the existing 60/40 panoramic design, weather header and `--puiko-wide-height` customization.
+- On landscape cards, the wardrobe replaces the right-side care controls with nine large selectable items per page; the companion remains visible and the card does not resize.
+- Includes the first-load recovery and two-minute inactivity timeout from 1.0.2. Update the existing card resource to `/puiko-ultimat-assets/pikoultimateha.js?v=103`.
+
 # Puiko Ultimat 1.0.2 · 1 January 2027
 
 - The 3D stage waits for valid dimensions, reports the first rendered frame and recovers after a WebGL context loss. If a visible card remains unready for 15 seconds, it retries only the stage once.
